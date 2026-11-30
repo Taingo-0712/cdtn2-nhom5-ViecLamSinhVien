@@ -1,0 +1,203 @@
+{
+  "status": "PASS",
+  "captured_at": "2026-11-25T11:23:13.704Z",
+  "frontend": "http://localhost:5182",
+  "backend": "http://localhost:8092",
+  "database": "d02_fixture + TEMP d01_fixture on 127.0.0.1:55437",
+  "checks": [
+    {
+      "name": "Guest sees one login form, no role selector or public Admin registration",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "Password reveal is explicit and reversible",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "Password hidden again",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "Wrong credentials show generic message, stay on login without session",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "Correct landing for student",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "Reload preserves tab session for student",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "Wrong role route redirects student to own landing",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "Logout clears session for student",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "Correct landing for employer",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "Reload preserves tab session for employer",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "Wrong role route redirects employer to own landing",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "Logout clears session for employer",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "Correct landing for admin",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "Reload preserves tab session for admin",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "Wrong role route redirects admin to own landing",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "Logout clears session for admin",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "Guest protected route requires login and preserves internal path",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "Student cannot use Admin return-to",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "Reject unsafe return-to https://evil.invalid/path",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "Reject unsafe return-to //evil.invalid",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "Reject unsafe return-to /%2f%2fevil.invalid",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "Reject unsafe return-to /login",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "Reject unsafe return-to /jobs/01",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "Guest apply preserves exact job ID",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "Student returns to exact job and re-fetches API-10 with verified Bearer",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "Returning never submits CV/application or opens an application form",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "Employer apply return-to goes to employer landing",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "Job changed visibility after login shows 404 and no application",
+      "status": "PASS",
+      "type": "NETWORK_MOCK_404"
+    },
+    {
+      "name": "Real invalid-signature 401 clears session and protected page",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "ACCOUNT_LOCKED response clears session and protected page",
+      "status": "PASS",
+      "type": "NETWORK_MOCK_403"
+    },
+    {
+      "name": "Expired persisted session is discarded on reload",
+      "status": "PASS",
+      "type": "CLIENT_EXPIRY_FIXTURE"
+    },
+    {
+      "name": "Login requests contain only email/password",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "Login responsive no overflow at 360",
+      "status": "PASS",
+      "type": "REAL_BROWSER_LAYOUT"
+    },
+    {
+      "name": "Login responsive no overflow at 390",
+      "status": "PASS",
+      "type": "REAL_BROWSER_LAYOUT"
+    },
+    {
+      "name": "Login responsive no overflow at 768",
+      "status": "PASS",
+      "type": "REAL_BROWSER_LAYOUT"
+    },
+    {
+      "name": "Login responsive no overflow at 1440",
+      "status": "PASS",
+      "type": "REAL_BROWSER_LAYOUT"
+    },
+    {
+      "name": "No JavaScript runtime errors",
+      "status": "PASS",
+      "type": "REAL_BROWSER_RUNTIME"
+    }
+  ],
+  "runtime_errors": [],
+  "application_posts": 0,
+  "login_request_count": 16,
+  "source_database": "NOT_USED",
+  "pending_regression": [
+    "D03 registration",
+    "D15 API-37 integration",
+    "D08/D16 real application flow"
+  ]
+}

@@ -1,0 +1,342 @@
+{
+  "status": "PASS",
+  "captured_at": "2026-11-25T11:32:18.928Z",
+  "base_sha": "61d153a6a382f72004a46a34204c1fa75d8282cc",
+  "branch": "main",
+  "checkpoint_sha": null,
+  "technical_blockers": [],
+  "commit": "AUTHORIZED_BY_TAI_IF_GATES_PASS",
+  "zip": "NOT_CREATED_PER_USER_REQUEST",
+  "source_database": "NOT_CONNECTED_OR_WRITTEN",
+  "legacy_preservation": [
+    {
+      "table": "administrative_provinces",
+      "count": 34,
+      "digest": "8c2a46cb6ffdd0240caed6759c76e2cb",
+      "unchanged": true
+    },
+    {
+      "table": "administrative_wards",
+      "count": 3321,
+      "digest": "3b588925bd6ca4bee7bad0fecd85e9e5",
+      "unchanged": true
+    },
+    {
+      "table": "application_selected_slots",
+      "count": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e",
+      "unchanged": true
+    },
+    {
+      "table": "applications",
+      "count": 1,
+      "digest": "0eb840055ba5edb74d218c4b3565d542",
+      "unchanged": true
+    },
+    {
+      "table": "employer_profiles",
+      "count": 3,
+      "digest": "45e7622cc2642627fddc5ead20b0208f",
+      "unchanged": true
+    },
+    {
+      "table": "job_categories",
+      "count": 3,
+      "digest": "02e4917e05e219ad66aa27d0f7b65005",
+      "unchanged": true
+    },
+    {
+      "table": "job_posts",
+      "count": 4,
+      "digest": "334d836063c409d2b030cba83e82cc21",
+      "unchanged": true
+    },
+    {
+      "table": "job_time_slots",
+      "count": 2,
+      "digest": "492bbf76071ff87ceda21fc0a21c9ea7",
+      "unchanged": true
+    },
+    {
+      "table": "notifications",
+      "count": 1,
+      "digest": "e70a05e7dd6d54fcd169ad24346801c5",
+      "unchanged": true
+    },
+    {
+      "table": "reviews",
+      "count": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e",
+      "unchanged": true
+    },
+    {
+      "table": "student_availability_slots",
+      "count": 2,
+      "digest": "a85842f1a768e7e438f5efb9e224f0c9",
+      "unchanged": true
+    },
+    {
+      "table": "student_profiles",
+      "count": 4,
+      "digest": "e50338b75bb0928cf76c4ab1b836dc85",
+      "unchanged": true
+    },
+    {
+      "table": "users",
+      "count": 8,
+      "digest": "6d9fc9167013d22bf80b096cf5b6ad04",
+      "unchanged": true
+    }
+  ],
+  "migration_checksums": [
+    {
+      "version": "001",
+      "filename": "V001__create_users_profiles_categories.sql",
+      "checksum": "4532259fbb270350dcbb780fa6461662426ea41b25207f1621c34efe4ec6c318"
+    },
+    {
+      "version": "002",
+      "filename": "V002__create_job_posts.sql",
+      "checksum": "d7a39d3bf55743d47a1542be2005895776ee0875e87d14acf2604f63a6ad600e"
+    },
+    {
+      "version": "003",
+      "filename": "V003__create_applications.sql",
+      "checksum": "a3e2fabbbf0588fb19f19ef42f5fbe9f4205395583cd4086e775030072545ebd"
+    },
+    {
+      "version": "004",
+      "filename": "V004__create_reviews.sql",
+      "checksum": "861cf0dfe1a53bc38b246761ca8fed7a829da7944a7c9046ff9d0e722dbeefbe"
+    },
+    {
+      "version": "005",
+      "filename": "V005__add_demo_indexes.sql",
+      "checksum": "0455f4b3a3c09708d554ec2200bd507c7451bd53e866d96d5ec6db3f2886d090"
+    },
+    {
+      "version": "006",
+      "filename": "V006__full_e2e_schedule_applications.sql",
+      "checksum": "5d00b3e99ccd4e90dfc4d6bcf8257507da17bc53861191b70e52d6b7b4361e9a"
+    },
+    {
+      "version": "007",
+      "filename": "V007__create_administrative_catalogs.sql",
+      "checksum": "13acfb96162403bf4126ddc3b2d855e26b7a3f976a21ec6646c979a1ce00a077"
+    },
+    {
+      "version": "008",
+      "filename": "V008__seed_administrative_catalogs_20261124.sql",
+      "checksum": "ecf723247a2eb3431b57f122910d2246ee1776dfa3e1fa5f00a8095984d2f884"
+    },
+    {
+      "version": "009",
+      "filename": "V009__extend_users_account_status.sql",
+      "checksum": "956749b317b09cce960ebaa22cd53d52df49418083305cbfea44c422b97881ff"
+    }
+  ],
+  "old_sql_unchanged": [
+    {
+      "file": "V001__create_users_profiles_categories.sql",
+      "unchanged": true
+    },
+    {
+      "file": "V002__create_job_posts.sql",
+      "unchanged": true
+    },
+    {
+      "file": "V003__create_applications.sql",
+      "unchanged": true
+    },
+    {
+      "file": "V004__create_reviews.sql",
+      "unchanged": true
+    },
+    {
+      "file": "V005__add_demo_indexes.sql",
+      "unchanged": true
+    },
+    {
+      "file": "V006__full_e2e_schedule_applications.sql",
+      "unchanged": true
+    },
+    {
+      "file": "V007__create_administrative_catalogs.sql",
+      "unchanged": true
+    },
+    {
+      "file": "V008__seed_administrative_catalogs_20261124.sql",
+      "unchanged": true
+    }
+  ],
+  "existing_roles": [
+    {
+      "role": "ADMIN",
+      "count": 1
+    },
+    {
+      "role": "EMPLOYER",
+      "count": 3
+    },
+    {
+      "role": "STUDENT",
+      "count": 4
+    }
+  ],
+  "code_hashes": [
+    {
+      "file": "backend/.env.example",
+      "sha256": "e3418e0f6893633b5a66a026edbd78300f365a3c8cffeec8eb9d03f5c18ff94b"
+    },
+    {
+      "file": "backend/migrations/V009__extend_users_account_status.sql",
+      "sha256": "956749b317b09cce960ebaa22cd53d52df49418083305cbfea44c422b97881ff"
+    },
+    {
+      "file": "backend/src/app.js",
+      "sha256": "7327dc00ec08f6673a3c6b68596a0b5a96543d29d5e2e024b37f2cbcc38adc48"
+    },
+    {
+      "file": "backend/src/config/jwt.js",
+      "sha256": "89da3fb858216c39a58004a1c14c96cff1f3658173b4eb2b74a91c3fc644a0ec"
+    },
+    {
+      "file": "backend/src/controllers/authController.js",
+      "sha256": "d605901cde2711c268b220ad3e0c595c722859a3092da587b2f2201b51327ddc"
+    },
+    {
+      "file": "backend/src/controllers/jobController.js",
+      "sha256": "7f1a5061cd8cd6a3334797c6a4d29f09dafefca40063f082f3f544ef31a12e08"
+    },
+    {
+      "file": "backend/src/middleware/errorHandler.js",
+      "sha256": "b2fe8ec5e7eb0cf3fb2065222f6fa0b00a7fe7665bd0255cee70f22d01b7543d"
+    },
+    {
+      "file": "backend/src/middleware/requireAuth.js",
+      "sha256": "d701470a807522a9bc0c2e060fffa1f2e544d4009673ee3f46b165974a7b3566"
+    },
+    {
+      "file": "backend/src/middleware/requireRole.js",
+      "sha256": "5b537c7999ae8567890b6ec3e5c4d549f434dafb222b95bb5d435c568998ce3b"
+    },
+    {
+      "file": "backend/src/repositories/userRepository.js",
+      "sha256": "509ef7bc25b8bc37f7a06cda8e74254f6bff5fb00f70ed173ff6ac58f391a2a8"
+    },
+    {
+      "file": "backend/src/routes/authRoutes.js",
+      "sha256": "7eec413b3203d29381ccba6964c63fe651f5e2b288c66f6fce1f59292ecc9c6a"
+    },
+    {
+      "file": "backend/src/routes/jobRoutes.js",
+      "sha256": "89b8b1e083022fc2aff52d37c73010592142b10910d556d5a8c6f7b9e3bf0ec1"
+    },
+    {
+      "file": "backend/src/server.js",
+      "sha256": "8676c4281c54855e1cdbec79e9bf05ce5e08ff852478c5b71681104cb34549f2"
+    },
+    {
+      "file": "backend/src/services/authService.js",
+      "sha256": "a62dd7ccbccd47266e5476a812a98baa3b18139979560c0d486a9a6f2ccb6ec8"
+    },
+    {
+      "file": "backend/src/validators/loginValidator.js",
+      "sha256": "887ae4ffe01502eb202fa46f1db2c8d0c31aab8926b2cafcbc64990fd4a547e7"
+    },
+    {
+      "file": "backend/tests/auth.test.js",
+      "sha256": "0afb976e59db4fa748083be80f20d1716fc45b7c5cd08c36f1fcbb7687679955"
+    },
+    {
+      "file": "backend/tests/frontendAuth.test.js",
+      "sha256": "c25d8719109099a45d792ffda9b56908a1e05b25c76c6d020bff25487255024d"
+    },
+    {
+      "file": "backend/tests/helpers/authFixture.js",
+      "sha256": "3034627d86879c964c3a3e17a6fbe9c8e569130591b35b17d121ebae712cd61a"
+    },
+    {
+      "file": "backend/tests/helpers/jobFixture.js",
+      "sha256": "2b9b64596d0285880dab000c7eda5ee590d759d455175f69870484145642b428"
+    },
+    {
+      "file": "backend/tests/serveAuthPreview.cjs",
+      "sha256": "47551fda7aef9cce9b1f431d9b3e1927af46c858a3206c301a524654bbb453a4"
+    },
+    {
+      "file": "backend/tests/setupAuthDatabase.cjs",
+      "sha256": "efc517cdc3230415f02ba244e7eaf634db77ebdbda03d18e41018b93e8a06d4a"
+    },
+    {
+      "file": "frontend/src/App.jsx",
+      "sha256": "38275078b7a88c2988a2e06bfcbca2ced1c7bf2dc2d6666c1dd98d960cb7a59f"
+    },
+    {
+      "file": "frontend/src/api/authApi.js",
+      "sha256": "c1d78857adad45d579ca9f3483efb024294f64c70a40d7a9088e611b9a13893f"
+    },
+    {
+      "file": "frontend/src/api/httpClient.js",
+      "sha256": "20dacffe94cf381f87a264187f83a45fb9a5a238e3b43abcbe2febde7d02cd44"
+    },
+    {
+      "file": "frontend/src/auth/AuthContext.jsx",
+      "sha256": "565a9474c9b48a3de0876b709b3efdfa37d4ec3bf15d3d048f482c75e0459978"
+    },
+    {
+      "file": "frontend/src/auth/returnTo.js",
+      "sha256": "b176bcca7ad26d2e3a8c032d0db2b29fefaf1aa67253dec23c50d3f5ae7c2787"
+    },
+    {
+      "file": "frontend/src/auth/session.js",
+      "sha256": "48b8e52078a0e7566ab8287d43e494508267c120d8dcf731961c8deb3d1b9393"
+    },
+    {
+      "file": "frontend/src/components/JobLayout.jsx",
+      "sha256": "19cc51c558f8dbf89e6f425996bb3065054e13da797bb167b435c04086edde64"
+    },
+    {
+      "file": "frontend/src/pages/auth/AccountHomePage.jsx",
+      "sha256": "e342b903ac75eb2c47fd98dec321564f56eeb4a6ed88e1d63993cd9c64432cc1"
+    },
+    {
+      "file": "frontend/src/pages/auth/LoginPage.jsx",
+      "sha256": "44d3134f1ef6dab8527c121f85dc0323d945948aa17f5c1e91170d0f7d597083"
+    },
+    {
+      "file": "frontend/src/pages/jobs/JobDetailPage.jsx",
+      "sha256": "4f14d7ac26e235c1537d85990e042e2df88bfb2b014e5ee3bc8470e4870c41c5"
+    },
+    {
+      "file": "frontend/src/routes/RequireRole.jsx",
+      "sha256": "43727ca03809a0c5b3001c649a1a46cd403830196a11d82fb5ce01e9ec2d96c0"
+    },
+    {
+      "file": "frontend/src/styles/auth.css",
+      "sha256": "9b36e0964218233cf337378acde5c667f8292293a8b8d183a4ca6d9b23a844b0"
+    },
+    {
+      "file": "frontend/tests/auth-ui.playwright.js",
+      "sha256": "b674584803851bc405d3a665b5ca1ddd7af117a3902edbc180089cebb16afbb6"
+    },
+    {
+      "file": "frontend/tests/auth.playwright.js",
+      "sha256": "518d0d8435ac7aad958c7c566bb462a4052fa55d6e1aafcbef682f00942631ee"
+    }
+  ],
+  "changes": {
+    "ADD": 35,
+    "MODIFY": 11,
+    "DELETE": 0
+  },
+  "excluded_local_change": {
+    "path": "docs/planning/d00-kiem-ke.md",
+    "sha256": "311922b09c963e2388deac193d88140cb90edffd8b372627387fac57c2cf8665"
+  },
+  "security_scan": "PASS runtime secret comparison, secret patterns, paths, .env.example placeholder; fixtures are synthetic",
+  "index": "EMPTY",
+  "diff_check": "PASS",
+  "checkpoint_resolution": "Commit containing this report; actual SHA recorded in local progress after commit to avoid self-reference.",
+  "authorization_verified_at": "2026-11-25T11:38:48.873Z"
+}

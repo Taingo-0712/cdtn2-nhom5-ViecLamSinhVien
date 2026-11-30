@@ -1,0 +1,22 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+test('D02 FE return-to allowlist: đúng role/ID; chặn redirect ngoài, encoded, traversal và route chưa có', async () => {
+  const { safeReturnTo, loginDestination } = await import('../../frontend/src/auth/returnTo.js');
+  assert.equal(safeReturnTo('/jobs/301', 'STUDENT'), '/jobs/301');
+  assert.equal(safeReturnTo('/?keyword=abc&evil=1', 'STUDENT'), '/?keyword=abc');
+  for (const role of ['STUDENT', 'EMPLOYER', 'ADMIN']) assert.equal(loginDestination(null, role), '/' + role.toLowerCase());
+  for (const value of ['https://evil.invalid', '//evil.invalid', '/\\evil.invalid', '/%2f%2fevil.invalid', '/jobs/01', '/jobs/0', '/jobs/9223372036854775808', '/jobs/301?return_url=https://evil.invalid', '/login', '/register', '/admin', '/jobs/301#apply', '/jobs/../admin', '\n/admin']) assert.equal(safeReturnTo(value, 'STUDENT'), null, value);
+  assert.equal(loginDestination('/jobs/301', 'EMPLOYER'), '/employer');
+  assert.equal(loginDestination('/jobs/301', 'ADMIN'), '/admin');
+});
+test('D02 FE session: hết hạn/sai shape, logout, response token cũ không xóa session mới', async () => {
+  const { getSession, setSession, clearSessionForToken } = await import('../../frontend/src/auth/session.js');
+  const make = exp => ({ access_token: 'fixture.' + Buffer.from(JSON.stringify({ sub: '101', role: 'STUDENT', exp })).toString('base64url') + '.fixture', user: { user_id: '101', role: 'STUDENT', account_status: 'ACTIVE' } });
+  setSession(make(Math.floor(Date.now() / 1000) - 1)); assert.equal(getSession(), null);
+  setSession({ access_token: 'bad', user: { role: 'ADMIN' } }); assert.equal(getSession(), null);
+  const first = make(Math.floor(Date.now() / 1000) + 3000), second = make(Math.floor(Date.now() / 1000) + 3500);
+  setSession(first); assert.equal(getSession().user.role, 'STUDENT'); setSession(second);
+  clearSessionForToken(first.access_token); assert.equal(getSession().access_token, second.access_token);
+  clearSessionForToken(second.access_token); assert.equal(getSession(), null);
+});

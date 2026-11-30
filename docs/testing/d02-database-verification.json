@@ -1,0 +1,222 @@
+{
+  "status": "PASS",
+  "captured_at": "2026-11-25T11:17:58.596Z",
+  "base_sha": "61d153a6a382f72004a46a34204c1fa75d8282cc",
+  "environment": {
+    "database": "student_jobs_nhom5_v4",
+    "port": 5432,
+    "postgresql": "16.15",
+    "timezone": "Asia/Ho_Chi_Minh"
+  },
+  "backup": {
+    "bytes": 75165,
+    "sha256": "26f0bb2af9908774af5747f652e2ee76b7101729e9824579eaf6d0e1a3aa04d8",
+    "archive_list": "PASS",
+    "location": "local ignored ai-context/d02; not a code handoff"
+  },
+  "applied": [
+    "V009__extend_users_account_status.sql"
+  ],
+  "rerun_skipped": 9,
+  "legacy_preservation": [
+    {
+      "table": "administrative_provinces",
+      "count": 34,
+      "digest": "8c2a46cb6ffdd0240caed6759c76e2cb",
+      "unchanged": true
+    },
+    {
+      "table": "administrative_wards",
+      "count": 3321,
+      "digest": "3b588925bd6ca4bee7bad0fecd85e9e5",
+      "unchanged": true
+    },
+    {
+      "table": "application_selected_slots",
+      "count": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e",
+      "unchanged": true
+    },
+    {
+      "table": "applications",
+      "count": 1,
+      "digest": "0eb840055ba5edb74d218c4b3565d542",
+      "unchanged": true
+    },
+    {
+      "table": "employer_profiles",
+      "count": 3,
+      "digest": "45e7622cc2642627fddc5ead20b0208f",
+      "unchanged": true
+    },
+    {
+      "table": "job_categories",
+      "count": 3,
+      "digest": "02e4917e05e219ad66aa27d0f7b65005",
+      "unchanged": true
+    },
+    {
+      "table": "job_posts",
+      "count": 4,
+      "digest": "334d836063c409d2b030cba83e82cc21",
+      "unchanged": true
+    },
+    {
+      "table": "job_time_slots",
+      "count": 2,
+      "digest": "492bbf76071ff87ceda21fc0a21c9ea7",
+      "unchanged": true
+    },
+    {
+      "table": "notifications",
+      "count": 1,
+      "digest": "e70a05e7dd6d54fcd169ad24346801c5",
+      "unchanged": true
+    },
+    {
+      "table": "reviews",
+      "count": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e",
+      "unchanged": true
+    },
+    {
+      "table": "student_availability_slots",
+      "count": 2,
+      "digest": "a85842f1a768e7e438f5efb9e224f0c9",
+      "unchanged": true
+    },
+    {
+      "table": "student_profiles",
+      "count": 4,
+      "digest": "e50338b75bb0928cf76c4ab1b836dc85",
+      "unchanged": true
+    },
+    {
+      "table": "users",
+      "count": 8,
+      "digest": "6d9fc9167013d22bf80b096cf5b6ad04",
+      "unchanged": true
+    }
+  ],
+  "users": {
+    "total": 8,
+    "defaulted": 8
+  },
+  "checksums": [
+    {
+      "version": "001",
+      "filename": "V001__create_users_profiles_categories.sql",
+      "checksum": "4532259fbb270350dcbb780fa6461662426ea41b25207f1621c34efe4ec6c318"
+    },
+    {
+      "version": "002",
+      "filename": "V002__create_job_posts.sql",
+      "checksum": "d7a39d3bf55743d47a1542be2005895776ee0875e87d14acf2604f63a6ad600e"
+    },
+    {
+      "version": "003",
+      "filename": "V003__create_applications.sql",
+      "checksum": "a3e2fabbbf0588fb19f19ef42f5fbe9f4205395583cd4086e775030072545ebd"
+    },
+    {
+      "version": "004",
+      "filename": "V004__create_reviews.sql",
+      "checksum": "861cf0dfe1a53bc38b246761ca8fed7a829da7944a7c9046ff9d0e722dbeefbe"
+    },
+    {
+      "version": "005",
+      "filename": "V005__add_demo_indexes.sql",
+      "checksum": "0455f4b3a3c09708d554ec2200bd507c7451bd53e866d96d5ec6db3f2886d090"
+    },
+    {
+      "version": "006",
+      "filename": "V006__full_e2e_schedule_applications.sql",
+      "checksum": "5d00b3e99ccd4e90dfc4d6bcf8257507da17bc53861191b70e52d6b7b4361e9a"
+    },
+    {
+      "version": "007",
+      "filename": "V007__create_administrative_catalogs.sql",
+      "checksum": "13acfb96162403bf4126ddc3b2d855e26b7a3f976a21ec6646c979a1ce00a077"
+    },
+    {
+      "version": "008",
+      "filename": "V008__seed_administrative_catalogs_20261124.sql",
+      "checksum": "ecf723247a2eb3431b57f122910d2246ee1776dfa3e1fa5f00a8095984d2f884"
+    },
+    {
+      "version": "009",
+      "filename": "V009__extend_users_account_status.sql",
+      "checksum": "956749b317b09cce960ebaa22cd53d52df49418083305cbfea44c422b97881ff"
+    }
+  ],
+  "constraints": [
+    {
+      "conname": "chk_users_account_status",
+      "contype": "c",
+      "convalidated": true
+    },
+    {
+      "conname": "chk_users_email_normalized",
+      "contype": "c",
+      "convalidated": true
+    },
+    {
+      "conname": "chk_users_lock_metadata",
+      "contype": "c",
+      "convalidated": true
+    },
+    {
+      "conname": "chk_users_locked_requires_metadata",
+      "contype": "c",
+      "convalidated": true
+    },
+    {
+      "conname": "chk_users_role",
+      "contype": "c",
+      "convalidated": true
+    },
+    {
+      "conname": "chk_users_token_version",
+      "contype": "c",
+      "convalidated": true
+    },
+    {
+      "conname": "chk_users_unlock_metadata",
+      "contype": "c",
+      "convalidated": true
+    },
+    {
+      "conname": "users_email_key",
+      "contype": "u",
+      "convalidated": true
+    },
+    {
+      "conname": "users_locked_by_fkey",
+      "contype": "f",
+      "convalidated": true
+    },
+    {
+      "conname": "users_pkey",
+      "contype": "p",
+      "convalidated": true
+    },
+    {
+      "conname": "users_unlocked_by_fkey",
+      "contype": "f",
+      "convalidated": true
+    }
+  ],
+  "indexes": [
+    {
+      "indexname": "idx_users_role_account_status_v4"
+    },
+    {
+      "indexname": "users_email_key"
+    },
+    {
+      "indexname": "users_pkey"
+    }
+  ],
+  "source_database": "NO CONNECTION OR WRITE",
+  "storage": "UNCHANGED"
+}

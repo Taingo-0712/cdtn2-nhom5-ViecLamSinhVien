@@ -1,0 +1,28 @@
+{
+  "captured_at": "2026-11-25T11:28:28.681Z",
+  "base_sha": "61d153a6a382f72004a46a34204c1fa75d8282cc",
+  "results": [
+    {
+      "command": "npm test (backend)",
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "378012",
+        "wall_time_seconds": 8.4319376,
+        "exit_code": 0,
+        "original_token_count": 714,
+        "output": "\n> backend@1.0.0 test\n> node --env-file-if-exists=.env --test\n\n✔ D02 API-02: ba role, email chuẩn hóa, password không trim, JWT/DTO/no-store đúng hợp đồng (1079.5277ms)\n✔ D02 AC1.3: email vắng/sai mật khẩu cùng lỗi, LOCKED sai mật khẩu không lộ trạng thái (312.3275ms)\n✔ D02 validation: field lạ/role, JSON, media type, field thiếu, không đăng ký ADMIN (47.8139ms)\n✔ D02 guard: thiếu/sai/hết hạn chữ ký, thuật toán, claims, version, ID và tài khoản không còn tồn tại (44.1063ms)\n✔ D02 BR47 nền: token trước khóa bị chặn khi LOCKED và sau mở, login mới dùng version hiện tại (713.2647ms)\n✔ D02 PostgreSQL: quyền đọc lại DB; kiểm quyền sau lock và rollback dùng cùng client (77.3978ms)\n✔ D02 đồng thời: writer chờ lock user, kiểm lại version sau transaction khóa/mở đã commit (106.8824ms)\n✔ D02 V009 thật: schema sạch + legacy, constraint metadata/FK/version, rollback không để lại schema (160.3079ms)\n✔ Cấu hình từ chối DB nguồn, DB khác, URL sai và query override (5.8154ms)\n✔ Engine migration chặn DB nguồn trước mọi lock/DDL/ghi (client giả lập) (96.5763ms)\n✔ Health thất bại trả 503 và không lộ lỗi DB (probe giả lập) (721.325ms)\n✔ Chưa mount API các đợt sau hoặc route xác minh NTD (76.1307ms)\n✔ PostgreSQL thật: DB đích, timezone, checksum migration và health HTTP (188.4751ms)\n✔ D02 FE return-to allowlist: đúng role/ID; chặn redirect ngoài, encoded, traversal và route chưa có (12.4183ms)\n✔ D02 FE session: hết hạn/sai shape, logout, response token cũ không xóa session mới (9.792ms)\n✔ D01 PostgreSQL + HTTP: default visibility, stable pagination, exact summary DTO (510.1472ms)\n✔ D01 PostgreSQL + HTTP: list predicate differs from detail; five states, pending/rejected/locked hidden (84.4204ms)\n✔ D01 PostgreSQL + HTTP: detail slot shape, night/Sunday, legacy, started+future, no internal metadata (23.5273ms)\n✔ D01 PostgreSQL + HTTP: IDs, pagination, duplicate/unknown query, GET body and auth never downgraded (52.0259ms)\n✔ D01: contract query shapes validated; advanced filtering explicitly deferred, never silently ignored (4.2457ms)\n✔ D01: weekly effective dates, exact start boundary, Sunday night and future opportunities (0.4337ms)\n✔ API-27/28 thật: dữ liệu chính thức, DTO, sort, mã 0 đầu, toàn bộ quan hệ cha (1290.529ms)\n✔ API-27/28 thật: query thiếu/lạ/lặp/bracket/injection/quá dài/GET body trả 400 đúng envelope (59.8387ms)\n✔ PostgreSQL thật: seed lặp, FK ghép, ngừng dùng/đọc lịch sử, rollback trên schema test sạch (448.3938ms)\nℹ tests 24\nℹ suites 0\nℹ pass 24\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 6222.1432\n"
+      }
+    },
+    {
+      "command": "npm run build (frontend)",
+      "status": "fulfilled",
+      "value": {
+        "chunk_id": "0d75a8",
+        "wall_time_seconds": 10.1823521,
+        "exit_code": 0,
+        "original_token_count": 97,
+        "output": "\n> frontend@1.0.0 build\n> vite build\n\nvite v8.3.6 building client environment for production...\ntransforming...\n✓ 45 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.53 kB │ gzip:  0.35 kB\ndist/assets/index-BuWNe2lc.css   22.60 kB │ gzip:  5.63 kB\ndist/assets/index-DZ38_nP-.js   292.86 kB │ gzip: 92.19 kB\n\n✓ built in 966ms\n"
+      }
+    }
+  ]
+}

@@ -45,7 +45,7 @@ test('Health thất bại trả 503 và không lộ lỗi DB (probe giả lập)
 test('Chưa mount API các đợt sau hoặc route xác minh NTD', async () => {
   await withServer(async () => {}, async base => {
     for (const [method, route] of [['GET', '/api/jobs'], ['GET','/api/jobs/301'],
-      ['GET','/api/jobs?preview=true&internal=true'], ['GET','/api/jobs/301?skip_moderation=true'], ['POST', '/api/auth/register'],
+      ['GET','/api/jobs?preview=true&internal=true'], ['GET','/api/jobs/301?skip_moderation=true'],
       ['GET', '/api/admin/employers']]) {
       const res = await fetch(base + route, { method });
       assert.equal(res.status, 404);

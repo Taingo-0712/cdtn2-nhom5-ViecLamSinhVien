@@ -1,0 +1,18 @@
+import { compatibleJobSearch } from '../api/jobSearchParams.js';
+export const roleHome = { STUDENT: '/student', EMPLOYER: '/employer', ADMIN: '/admin' };
+export function safeReturnTo(value, role) {
+  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || /[\\\s%#]/.test(value.split('?')[0])) return null;
+  let url;
+  try { url = new URL(value, 'https://internal.invalid'); } catch { return null; }
+  if (url.origin !== 'https://internal.invalid' || url.hash) return null;
+  if (url.pathname === '/') {
+    const search = compatibleJobSearch(url.search);
+    return '/' + (search.size ? '?' + search : '');
+  }
+  if (url.pathname === roleHome[role] && !url.search) return url.pathname;
+  const job = /^\/jobs\/([1-9]\d{0,18})$/.exec(url.pathname);
+  if (role === 'STUDENT' && job && BigInt(job[1]) <= 9223372036854775807n && !url.search) return url.pathname;
+  return null;
+}
+export function loginDestination(value, role) { return safeReturnTo(value, role) || roleHome[role] || '/'; }
+export function loginUrl(returnTo) { return '/login?' + new URLSearchParams({ return_to: returnTo }); }
