@@ -1,0 +1,2 @@
+# Migration checksums use exact bytes; prevent platform line-ending conversion.
+backend/migrations/*.sql -text

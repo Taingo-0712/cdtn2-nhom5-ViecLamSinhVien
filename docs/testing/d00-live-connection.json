@@ -1,0 +1,11 @@
+{
+  "captured_at": "2026-11-24T10:48:20.149Z",
+  "status": "PASS",
+  "frontend_http": 200,
+  "frontend_client": "Actual Vite-transformed src/api/httpClient.js executed in Node ESM; not a browser test",
+  "backend_http": 200,
+  "database": "connected (real PostgreSQL target, checked inside /health)",
+  "business_route_not_mounted": 404,
+  "cors_origin": "http://localhost:5173",
+  "browser_visual": "PASS via separate Playwright MCP verification on 2026-11-24T11:15:02.279Z"
+}

@@ -1,0 +1,187 @@
+{
+  "status": "PASS",
+  "captured_at": "2026-11-24T11:53:21.011Z",
+  "base_sha": "2aaa84eb28aa549c967e5d7948cb2bbd478bf9a1",
+  "branch": "main",
+  "database": "student_jobs_nhom5_v4",
+  "legacy_preservation": [
+    {
+      "table": "application_selected_slots",
+      "count": 0,
+      "unchanged": true
+    },
+    {
+      "table": "applications",
+      "count": 1,
+      "unchanged": true
+    },
+    {
+      "table": "employer_profiles",
+      "count": 3,
+      "unchanged": true
+    },
+    {
+      "table": "job_categories",
+      "count": 3,
+      "unchanged": true
+    },
+    {
+      "table": "job_posts",
+      "count": 4,
+      "unchanged": true
+    },
+    {
+      "table": "job_time_slots",
+      "count": 2,
+      "unchanged": true
+    },
+    {
+      "table": "notifications",
+      "count": 1,
+      "unchanged": true
+    },
+    {
+      "table": "reviews",
+      "count": 0,
+      "unchanged": true
+    },
+    {
+      "table": "student_availability_slots",
+      "count": 2,
+      "unchanged": true
+    },
+    {
+      "table": "student_profiles",
+      "count": 4,
+      "unchanged": true
+    },
+    {
+      "table": "users",
+      "count": 8,
+      "unchanged": true
+    }
+  ],
+  "migration_history": [
+    {
+      "version": "001",
+      "filename": "V001__create_users_profiles_categories.sql",
+      "checksum": "4532259fbb270350dcbb780fa6461662426ea41b25207f1621c34efe4ec6c318"
+    },
+    {
+      "version": "002",
+      "filename": "V002__create_job_posts.sql",
+      "checksum": "d7a39d3bf55743d47a1542be2005895776ee0875e87d14acf2604f63a6ad600e"
+    },
+    {
+      "version": "003",
+      "filename": "V003__create_applications.sql",
+      "checksum": "a3e2fabbbf0588fb19f19ef42f5fbe9f4205395583cd4086e775030072545ebd"
+    },
+    {
+      "version": "004",
+      "filename": "V004__create_reviews.sql",
+      "checksum": "861cf0dfe1a53bc38b246761ca8fed7a829da7944a7c9046ff9d0e722dbeefbe"
+    },
+    {
+      "version": "005",
+      "filename": "V005__add_demo_indexes.sql",
+      "checksum": "0455f4b3a3c09708d554ec2200bd507c7451bd53e866d96d5ec6db3f2886d090"
+    },
+    {
+      "version": "006",
+      "filename": "V006__full_e2e_schedule_applications.sql",
+      "checksum": "5d00b3e99ccd4e90dfc4d6bcf8257507da17bc53861191b70e52d6b7b4361e9a"
+    },
+    {
+      "version": "007",
+      "filename": "V007__create_administrative_catalogs.sql",
+      "checksum": "13acfb96162403bf4126ddc3b2d855e26b7a3f976a21ec6646c979a1ce00a077"
+    },
+    {
+      "version": "008",
+      "filename": "V008__seed_administrative_catalogs_20261124.sql",
+      "checksum": "ecf723247a2eb3431b57f122910d2246ee1776dfa3e1fa5f00a8095984d2f884"
+    }
+  ],
+  "original_six_sql_bytes_unchanged": true,
+  "catalog_counts": {
+    "provinces": 34,
+    "wards": 3321
+  },
+  "indexes": [
+    {
+      "tablename": "administrative_provinces",
+      "indexname": "administrative_provinces_pkey",
+      "indexdef": "CREATE UNIQUE INDEX administrative_provinces_pkey ON public.administrative_provinces USING btree (province_code)"
+    },
+    {
+      "tablename": "administrative_wards",
+      "indexname": "administrative_wards_pkey",
+      "indexdef": "CREATE UNIQUE INDEX administrative_wards_pkey ON public.administrative_wards USING btree (ward_code)"
+    },
+    {
+      "tablename": "administrative_wards",
+      "indexname": "uq_wards_province_ward",
+      "indexdef": "CREATE UNIQUE INDEX uq_wards_province_ward ON public.administrative_wards USING btree (province_code, ward_code)"
+    }
+  ],
+  "constraints": [
+    {
+      "conname": "administrative_provinces_pkey",
+      "contype": "p",
+      "convalidated": true
+    },
+    {
+      "conname": "administrative_wards_pkey",
+      "contype": "p",
+      "convalidated": true
+    },
+    {
+      "conname": "administrative_wards_province_code_fkey",
+      "contype": "f",
+      "convalidated": true
+    },
+    {
+      "conname": "chk_provinces_code",
+      "contype": "c",
+      "convalidated": true
+    },
+    {
+      "conname": "chk_provinces_name",
+      "contype": "c",
+      "convalidated": true
+    },
+    {
+      "conname": "chk_provinces_source",
+      "contype": "c",
+      "convalidated": true
+    },
+    {
+      "conname": "chk_wards_code",
+      "contype": "c",
+      "convalidated": true
+    },
+    {
+      "conname": "chk_wards_name",
+      "contype": "c",
+      "convalidated": true
+    },
+    {
+      "conname": "chk_wards_source",
+      "contype": "c",
+      "convalidated": true
+    },
+    {
+      "conname": "uq_wards_province_ward",
+      "contype": "u",
+      "convalidated": true
+    }
+  ],
+  "orphans": 0,
+  "post_migration_db_backup": {
+    "bytes": 75165,
+    "sha256": "dcf3263e3d93ca978fdcb6c944d6cdb1c557cfb2529249bf44e0a833045c3026",
+    "stage": "after migrations V007/V008; initial pre-migration attempt failed on Unicode output path; D00 backup retained"
+  },
+  "live_server_latest_code": true
+}

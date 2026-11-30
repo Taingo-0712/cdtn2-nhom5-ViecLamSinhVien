@@ -1,0 +1,65 @@
+{
+  "captured_at": "2026-11-24T11:15:02.279Z",
+  "tool": "Playwright MCP edge-browser",
+  "connection": "PASS",
+  "permission": "MCP calls succeeded; no approval rejection or bypass on this run",
+  "url": "http://localhost:5173/",
+  "isolated_context": "d00-ui-check",
+  "status": "PASS",
+  "checks": [
+    {
+      "test": "Load D00 foundation and live connection status",
+      "status": "PASS",
+      "actual": "Việc làm sinh viên; Kết nối hệ thống sẵn sàng"
+    },
+    {
+      "test": "Desktop 1280x800",
+      "status": "PASS",
+      "actual": "scrollWidth=1280; no horizontal overflow; screenshot visually inspected"
+    },
+    {
+      "test": "Mobile 360x800",
+      "status": "PASS",
+      "actual": "scrollWidth=360; no horizontal overflow, readable text and card; screenshot visually inspected"
+    },
+    {
+      "test": "Loading state",
+      "status": "PASS",
+      "actual": "Đang kiểm tra kết nối… observed while browser-only health response delayed 1200 ms"
+    },
+    {
+      "test": "Connection failure",
+      "status": "PASS",
+      "mock": true,
+      "actual": "Browser route interception returned synthetic HTTP 503; error text and Thử lại button visible; no backend/DB altered"
+    },
+    {
+      "test": "Retry recovery",
+      "status": "PASS",
+      "actual": "Interception removed; clicked Thử lại; actual /health returned 200 and ready status recovered"
+    },
+    {
+      "test": "Unknown route and return home",
+      "status": "PASS",
+      "actual": "/d00-page-does-not-exist shows Trang không tồn tại; Về trang chủ returns / and ready status"
+    },
+    {
+      "test": "Browser network to real backend/database",
+      "status": "PASS",
+      "actual": "Request 68 GET http://localhost:8080/health => 200; response {data:{status:ok,database:connected}}"
+    },
+    {
+      "test": "Normal-page browser console",
+      "status": "PASS",
+      "actual": "0 errors, 0 warnings on initial and final normal navigation; synthetic 503 produced expected resource error during mock case only"
+    }
+  ],
+  "network_note": "Initial health requests canceled by React StrictMode cleanup show ERR_ABORTED; subsequent requests completed HTTP 200. Interception removed before finishing.",
+  "screenshots": [
+    "docs/testing/d00-ui-desktop.png",
+    "docs/testing/d00-ui-mobile.png"
+  ],
+  "initial_issue": "MCP first navigation connected but ERR_CONNECTION_REFUSED because frontend stopped; started npm dev/start in current v4 checkout and retried successfully",
+  "source_changes": "No FE/BE source code, database, SRS or migration changes in this browser test turn",
+  "git": "No stage/commit/push/merge; no D07C"
+}

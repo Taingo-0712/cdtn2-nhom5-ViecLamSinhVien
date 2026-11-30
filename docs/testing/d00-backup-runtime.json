@@ -1,0 +1,9 @@
+{
+  "fixture": "%TEMP%\\cdtn2-d00-fixture-c9f3fbeafddc4e58861e889bac10e0f2\\repo tiếng Việt",
+  "baseline": false,
+  "base": "fd8fd67a84ba6f5f544e1c26998592014948f07c",
+  "head": "84eee08ba8f525ab42a42b5fa8f3728c725a30ba",
+  "exit_code": 0,
+  "output": "CREATED: %TEMP%\\cdtn2-d00-fixture-c9f3fbeafddc4e58861e889bac10e0f2\\CDTN2_Backups\\CDTN2_Nhom5_D00_Runtime_FullBackup_84eee08_20261124-1727.zip\r\nSIZE: 700 bytes | SHA256: B1483C3F8000CA5F4374133860870DDF0E173279E45C12BC8BAFE140A9439DEC\r\nCREATED: %TEMP%\\cdtn2-d00-fixture-c9f3fbeafddc4e58861e889bac10e0f2\\CDTN2_Backups\\CDTN2_Nhom5_D00_Runtime_ChangedFiles_84eee08_20261124-1727.zip\r\nSIZE: 1112 bytes | SHA256: 8D5B91E3A146B453940AAE7F3D1A5324DD3B97FA3F9CFC277F0FDB93A5182001\r\nCheckpoint 84eee08 | ADD: 4 | MODIFY: 1 | DELETE: 2\r\nWARNING: Review Dxx_BAN_GIAO.md and compare ZIP file contents before saying DONE.\r\n",
+  "manifest": "# BAN GIAO DXX — MANIFEST\r\nDCode: D00\r\nFeature: Runtime\r\nBaseSHA: fd8fd67a84ba6f5f544e1c26998592014948f07c\r\nCheckpointSHA: 84eee08ba8f525ab42a42b5fa8f3728c725a30ba\r\nBranch: master\r\nCreated: 2026-11-24 17:27:46 +07:00\r\nNOTE: Auto manifest lists ALL changes between BASE and HEAD. Codex must verify they ONLY belong to this Dxx.\r\nNOTE: DELETE entries require manual removal by recipient; extracting a ZIP will not delete files.\r\n\r\n## ADD\r\n- a.txt\r\n- b.txt\r\n- rename-new.txt\r\n- thư mục/tiếng Việt.txt\r\n\r\n## MODIFY\r\n- keep.txt\r\n\r\n## DELETE\r\n- remove.txt\r\n- rename-old.txt\r\n"
+}

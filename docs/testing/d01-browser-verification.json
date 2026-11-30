@@ -1,0 +1,123 @@
+{
+  "status": "PASS",
+  "captured_at": "2026-11-24T12:38:11.873Z",
+  "browser": "Edge Playwright MCP",
+  "fixture_backend": "http://localhost:8091",
+  "fixture_database": "isolated PostgreSQL16 / 127.0.0.1:55437 / d01_fixture; TEMP tables only",
+  "real_runtime": "http://localhost:5180 + localhost:8090",
+  "checks": [
+    {
+      "name": "Fixture clearly identified, real HTTP list renders six cards",
+      "status": "PASS"
+    },
+    {
+      "name": "Single home, no Jobs navigation or public status dropdown",
+      "status": "PASS"
+    },
+    {
+      "name": "Explore scrolls to the same page list",
+      "status": "PASS"
+    },
+    {
+      "name": "Real HTTP pagination page 2",
+      "status": "PASS"
+    },
+    {
+      "name": "Previous returns to first page",
+      "status": "PASS"
+    },
+    {
+      "name": "D07C selector reused with real catalog and leading zero province",
+      "status": "PASS"
+    },
+    {
+      "name": "Reset clears selected location and URL page",
+      "status": "PASS"
+    },
+    {
+      "name": "Legacy redirect keeps valid grouped query and removes unknown",
+      "status": "PASS"
+    },
+    {
+      "name": "Reset all returns default page 1",
+      "status": "PASS"
+    },
+    {
+      "name": "Invalid legacy query values not propagated",
+      "status": "PASS"
+    },
+    {
+      "name": "Weekly, Sunday overnight, salary and address rendered",
+      "status": "PASS"
+    },
+    {
+      "name": "One-time mixed started/future slots both visible and differentiated",
+      "status": "PASS"
+    },
+    {
+      "name": "Legacy renders empty structured schedule without inferred slots",
+      "status": "PASS"
+    },
+    {
+      "name": "Filled job remains readable in detail",
+      "status": "PASS"
+    },
+    {
+      "name": "Detail 310 safely shows 404 and no previous job",
+      "status": "PASS"
+    },
+    {
+      "name": "Detail 311 safely shows 404 and no previous job",
+      "status": "PASS"
+    },
+    {
+      "name": "Detail 312 safely shows 404 and no previous job",
+      "status": "PASS"
+    },
+    {
+      "name": "Detail 999 safely shows 404 and no previous job",
+      "status": "PASS"
+    },
+    {
+      "name": "Loading state (delayed real HTTP)",
+      "status": "PASS"
+    },
+    {
+      "name": "Empty state (network mock)",
+      "status": "PASS"
+    },
+    {
+      "name": "Error state (network mock)",
+      "status": "PASS"
+    },
+    {
+      "name": "Retry recovers from real HTTP/PostgreSQL",
+      "status": "PASS"
+    },
+    {
+      "name": "Late list response cannot replace reset results",
+      "status": "PASS"
+    },
+    {
+      "name": "Leaving detail aborts stale response without runtime error",
+      "status": "PASS"
+    },
+    {
+      "name": "Real runtime public job list remains closed",
+      "status": "PASS"
+    },
+    {
+      "name": "Real runtime job detail remains closed",
+      "status": "PASS"
+    },
+    {
+      "name": "D00 unknown route regression",
+      "status": "PASS"
+    },
+    {
+      "name": "No JavaScript runtime errors",
+      "status": "PASS"
+    }
+  ],
+  "runtime_errors": []
+}

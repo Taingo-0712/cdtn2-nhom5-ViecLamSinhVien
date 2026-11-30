@@ -1,0 +1,133 @@
+{
+  "captured_at": "2026-11-24T10:39:09.010Z",
+  "status": "PASS",
+  "source": "student_jobs_nhom5",
+  "target": "student_jobs_nhom5_v4",
+  "source_read_only": true,
+  "target_absent_checked_twice": true,
+  "comparison": {
+    "columns": true,
+    "constraints": false,
+    "indexes": true,
+    "migrations": true,
+    "tables": true,
+    "sequences": true,
+    "constraints_semantic_equivalent": true
+  },
+  "constraint_note": "Raw deparse differs only in varchar-array to text-array cast representation after pg_dump/restore. Exact normalization retained in local verifier; no constraint altered.",
+  "table_fingerprints": [
+    {
+      "table": "application_selected_slots",
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "table": "applications",
+      "rows": 1,
+      "sha256": "1ad6370bb0165ae2ed2fc219661ca82516bc5fcf33b507df6aad09ca25f16b39"
+    },
+    {
+      "table": "employer_profiles",
+      "rows": 3,
+      "sha256": "c7c9e6ca891aa084a62e30d2136e122e240f25c8d8bf2227925273cddb0775a8"
+    },
+    {
+      "table": "job_categories",
+      "rows": 3,
+      "sha256": "383781f001fecb451f6b3538abaac6123b8bfc6eb85efc16f8c10204199e5664"
+    },
+    {
+      "table": "job_posts",
+      "rows": 4,
+      "sha256": "3352153ab9b7842156d79757eef7cb08be45f78af1ee64a7ea352175bebb0f53"
+    },
+    {
+      "table": "job_time_slots",
+      "rows": 2,
+      "sha256": "8c6095461d15d6ddf3b8275974e7320d04f005915cbce0d229840e3024f65bca"
+    },
+    {
+      "table": "notifications",
+      "rows": 1,
+      "sha256": "f55c99deeb6aa88816c998e0ed9c8e3f56398d95d3e4db000d876209913eda0a"
+    },
+    {
+      "table": "reviews",
+      "rows": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "table": "schema_migrations",
+      "rows": 6,
+      "sha256": "0041bc8b93dd293f2ba8a62deac5e0a6fd319286948ca993e095d2a4b678b43d"
+    },
+    {
+      "table": "student_availability_slots",
+      "rows": 2,
+      "sha256": "2cf4c6e8db5d393a0be2f36f0bd161a6779c972afdf60811d0b797b08516fe45"
+    },
+    {
+      "table": "student_profiles",
+      "rows": 4,
+      "sha256": "f582f13995d9306fed8afa660e71b012fdc8968fdb56deb0ec21109129b3b080"
+    },
+    {
+      "table": "users",
+      "rows": 8,
+      "sha256": "bbf51faff68fdf76fe77ccf5280e9196bd162f6d48dc9eff77c306ddedd98e99"
+    }
+  ],
+  "sequence_count": 8,
+  "constraint_count": 67,
+  "index_count": 32,
+  "migrations": [
+    {
+      "version": "001",
+      "filename": "V001__create_users_profiles_categories.sql",
+      "checksum": "4532259fbb270350dcbb780fa6461662426ea41b25207f1621c34efe4ec6c318",
+      "applied_at": "2026-11-06T01:28:05.543Z"
+    },
+    {
+      "version": "002",
+      "filename": "V002__create_job_posts.sql",
+      "checksum": "d7a39d3bf55743d47a1542be2005895776ee0875e87d14acf2604f63a6ad600e",
+      "applied_at": "2026-11-06T01:28:05.582Z"
+    },
+    {
+      "version": "003",
+      "filename": "V003__create_applications.sql",
+      "checksum": "a3e2fabbbf0588fb19f19ef42f5fbe9f4205395583cd4086e775030072545ebd",
+      "applied_at": "2026-11-06T01:28:05.595Z"
+    },
+    {
+      "version": "004",
+      "filename": "V004__create_reviews.sql",
+      "checksum": "861cf0dfe1a53bc38b246761ca8fed7a829da7944a7c9046ff9d0e722dbeefbe",
+      "applied_at": "2026-11-06T01:28:05.617Z"
+    },
+    {
+      "version": "005",
+      "filename": "V005__add_demo_indexes.sql",
+      "checksum": "0455f4b3a3c09708d554ec2200bd507c7451bd53e866d96d5ec6db3f2886d090",
+      "applied_at": "2026-11-06T01:28:05.632Z"
+    },
+    {
+      "version": "006",
+      "filename": "V006__full_e2e_schedule_applications.sql",
+      "checksum": "5d00b3e99ccd4e90dfc4d6bcf8257507da17bc53861191b70e52d6b7b4361e9a",
+      "applied_at": "2026-11-13T07:17:54.280Z"
+    }
+  ],
+  "storage": {
+    "target": "storage/v4/cv",
+    "files": 1,
+    "referenced_cv": 1,
+    "all_hashes_match": true
+  },
+  "backup": {
+    "directory": "C:\\HỌC ĐẠI HỌC\\CDTN2\\CDTN2_NHOM5_V4\\CDTN2_DatabaseBackups\\D00_20261124173736",
+    "dump_size": 40927,
+    "dump_sha256": "0f14a605d0cf4085f40b16a5f05c6d73a744552c587c98490b55d56f4b5322e4",
+    "restore_list_checked": true
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "status": "PASS",
+  "captured_at": "2026-11-24T12:34:10.548Z",
+  "browser": "Playwright MCP edge-browser",
+  "real_api": "http://localhost:8090",
+  "checks": [
+    {
+      "name": "34 provinces loaded from real API",
+      "status": "PASS"
+    },
+    {
+      "name": "Ward disabled before province",
+      "status": "PASS"
+    },
+    {
+      "name": "Single preserves leading zeros",
+      "status": "PASS"
+    },
+    {
+      "name": "Changing province immediately clears ward",
+      "status": "PASS"
+    },
+    {
+      "name": "No old province options after change",
+      "status": "PASS"
+    },
+    {
+      "name": "Late response does not replace current province wards",
+      "status": "PASS"
+    },
+    {
+      "name": "Incomplete specific ward group cannot be committed",
+      "status": "PASS"
+    },
+    {
+      "name": "Province A whole plus two wards in province B retained as groups",
+      "status": "PASS"
+    },
+    {
+      "name": "Duplicate province is disabled",
+      "status": "PASS"
+    },
+    {
+      "name": "Grouped URL encoding round-trip",
+      "status": "PASS"
+    },
+    {
+      "name": "Mobile without horizontal overflow",
+      "status": "PASS"
+    },
+    {
+      "name": "Editing group changes parent and clears wards",
+      "status": "PASS"
+    },
+    {
+      "name": "Remove one group",
+      "status": "PASS"
+    },
+    {
+      "name": "Reset all groups",
+      "status": "PASS"
+    },
+    {
+      "name": "201 wards rejected (network fixture)",
+      "status": "PASS"
+    },
+    {
+      "name": "Exactly 200 wards accepted (network fixture)",
+      "status": "PASS"
+    },
+    {
+      "name": "200 limit is across groups (network fixture)",
+      "status": "PASS"
+    },
+    {
+      "name": "34 distinct province groups accepted",
+      "status": "PASS"
+    },
+    {
+      "name": "34 group limit displayed and addition disabled",
+      "status": "PASS"
+    },
+    {
+      "name": "Province error and retry rendered (network mock)",
+      "status": "PASS"
+    },
+    {
+      "name": "Retry recovers using real API",
+      "status": "PASS"
+    },
+    {
+      "name": "Ward empty state (network mock)",
+      "status": "PASS"
+    },
+    {
+      "name": "Ward error disables selection (network mock)",
+      "status": "PASS"
+    },
+    {
+      "name": "Ward retry recovers from real API",
+      "status": "PASS"
+    },
+    {
+      "name": "Province empty state (network mock)",
+      "status": "PASS"
+    },
+    {
+      "name": "D00 unknown route fallback",
+      "status": "PASS"
+    },
+    {
+      "name": "No JavaScript runtime errors",
+      "status": "PASS"
+    }
+  ]
+}

@@ -1,0 +1,199 @@
+{
+  "status": "PASS",
+  "captured_at": "2026-11-24T12:42:41.921Z",
+  "base_sha": "26cd647570b05300303fd2a527c75bea596e6727",
+  "checkpoint_sha": null,
+  "environment": {
+    "database": "student_jobs_nhom5_v4",
+    "postgresql": "16.15",
+    "timezone": "Asia/Ho_Chi_Minh"
+  },
+  "target_queries": "READ ONLY",
+  "legacy_preservation": [
+    {
+      "table": "application_selected_slots",
+      "count": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e",
+      "unchanged": true
+    },
+    {
+      "table": "applications",
+      "count": 1,
+      "digest": "f1680856faf6473333429cc256307af9",
+      "unchanged": true
+    },
+    {
+      "table": "employer_profiles",
+      "count": 3,
+      "digest": "b6938dda700a0e051233755d0935da9d",
+      "unchanged": true
+    },
+    {
+      "table": "job_categories",
+      "count": 3,
+      "digest": "796f3721879d191833c9a5a2dfaed5c2",
+      "unchanged": true
+    },
+    {
+      "table": "job_posts",
+      "count": 4,
+      "digest": "5570705e791a3818ae7ef107a1c455fb",
+      "unchanged": true
+    },
+    {
+      "table": "job_time_slots",
+      "count": 2,
+      "digest": "2bae632a8a2ffde496a448727fec5fe8",
+      "unchanged": true
+    },
+    {
+      "table": "notifications",
+      "count": 1,
+      "digest": "68ea0e3fd62f45b128aaf1dda55e9979",
+      "unchanged": true
+    },
+    {
+      "table": "reviews",
+      "count": 0,
+      "digest": "d41d8cd98f00b204e9800998ecf8427e",
+      "unchanged": true
+    },
+    {
+      "table": "student_availability_slots",
+      "count": 2,
+      "digest": "6739875d4b40340e7ebb2e94cfaf5c5f",
+      "unchanged": true
+    },
+    {
+      "table": "student_profiles",
+      "count": 4,
+      "digest": "9e9deafc803274190cee6d0f0b292539",
+      "unchanged": true
+    },
+    {
+      "table": "users",
+      "count": 8,
+      "digest": "40a51844a48a094c3e8557db753dd501",
+      "unchanged": true
+    }
+  ],
+  "migrations": [
+    {
+      "version": "001",
+      "filename": "V001__create_users_profiles_categories.sql",
+      "checksum": "4532259fbb270350dcbb780fa6461662426ea41b25207f1621c34efe4ec6c318"
+    },
+    {
+      "version": "002",
+      "filename": "V002__create_job_posts.sql",
+      "checksum": "d7a39d3bf55743d47a1542be2005895776ee0875e87d14acf2604f63a6ad600e"
+    },
+    {
+      "version": "003",
+      "filename": "V003__create_applications.sql",
+      "checksum": "a3e2fabbbf0588fb19f19ef42f5fbe9f4205395583cd4086e775030072545ebd"
+    },
+    {
+      "version": "004",
+      "filename": "V004__create_reviews.sql",
+      "checksum": "861cf0dfe1a53bc38b246761ca8fed7a829da7944a7c9046ff9d0e722dbeefbe"
+    },
+    {
+      "version": "005",
+      "filename": "V005__add_demo_indexes.sql",
+      "checksum": "0455f4b3a3c09708d554ec2200bd507c7451bd53e866d96d5ec6db3f2886d090"
+    },
+    {
+      "version": "006",
+      "filename": "V006__full_e2e_schedule_applications.sql",
+      "checksum": "5d00b3e99ccd4e90dfc4d6bcf8257507da17bc53861191b70e52d6b7b4361e9a"
+    },
+    {
+      "version": "007",
+      "filename": "V007__create_administrative_catalogs.sql",
+      "checksum": "13acfb96162403bf4126ddc3b2d855e26b7a3f976a21ec6646c979a1ce00a077"
+    },
+    {
+      "version": "008",
+      "filename": "V008__seed_administrative_catalogs_20261124.sql",
+      "checksum": "ecf723247a2eb3431b57f122910d2246ee1776dfa3e1fa5f00a8095984d2f884"
+    }
+  ],
+  "catalog": {
+    "provinces": 34,
+    "wards": 3321
+  },
+  "missing_future_columns_confirmed": true,
+  "fixture_persistent_business_rows": {
+    "users": 0,
+    "jobs": 0
+  },
+  "fixture_isolation": "Separate PostgreSQL16 cluster port55437; per-connection TEMP tables, no fixture rows persisted.",
+  "git_head": "26cd647570b05300303fd2a527c75bea596e6727",
+  "migration_diff": "",
+  "real_runtime_public_gate": "NOT MOUNTED: normal + preview/internal/skip_moderation requests all 404 NOT_FOUND; no fixture fallback.",
+  "health": "PASS HTTP200 + target DB connected",
+  "browser_functional_checks": 28,
+  "browser_location_regression_checks": 27,
+  "browser_responsive_checks": 10,
+  "tested_working_tree_hashes": {
+    "backend/src/controllers/jobController.js": "a06af0300c337d9f3f0b566054d28590c99e0f8300beb5353e98df0da62a96e8",
+    "backend/src/repositories/jobRepository.js": "30b71e7f5f08e01367dbc1ee8f8988c831a7055659a8c8cfc5b87daf52d64b9a",
+    "backend/src/routes/jobRoutes.js": "a6a534a6f47a9ae213665874bb06edfa17d4155adf4deb525fa8c6ded6a7e60d",
+    "backend/src/services/jobService.js": "af5bcf1fb257280cc4bc58873f5b41b8e4e4c313536cb97696666f1d6f6bffda",
+    "backend/src/services/jobVisibility.js": "de22e5d36ea3c476d28313167260a533d657fef5c4d3339fa22c24658249dda8",
+    "backend/src/validators/jobQueryValidator.js": "4f179e6b5d44617e9054d4bfa9296cb08683ad16cb49c6409d0e773ad7570f68",
+    "backend/tests/helpers/jobFixture.js": "2181dfb44c828dd38cb1132583a72f13c21e8867e2fcd6f36de9871bced68ea3",
+    "backend/tests/helpers/jobTestApp.js": "9f9be56e94c0c843565131b23f409ff8d60306ac5ea514cc5a7b7d9c50c0ee82",
+    "backend/tests/job.test.js": "b17e7f1394f87768f6cb21bae042d083f49f39551fa85d27b303c32c12e94edd",
+    "backend/tests/serveJobPreview.cjs": "99d5fbb61ad0e9953835e252b3407a0550d2d376ed295c5fcd928c61c50d1244",
+    "backend/tests/setupJobDatabase.cjs": "08fecc140b7c28ecd14a9c626173d09129c4a60b8029f54d3b591d695840ab69",
+    "frontend/public/favicon.svg": "2715d9bf8f0e5533f9c1ee544230eafa26ea66f465f42b8a5f0308dc4a988ef2",
+    "frontend/src/api/jobApi.js": "4e097b304e0ab74c7875d519252037d799db5e631bcd24d1b8e7f2a9b8d288d3",
+    "frontend/src/api/jobSearchParams.js": "17462540b205cd76467612ed80d3ed39ded609d6f3a025d57a2668bd500c710f",
+    "frontend/src/components/JobCard.jsx": "180dc634e094a89b4aeb39db525f0d55f0021c5d3835f1394de12f0ab2c5b8bc",
+    "frontend/src/components/JobFilters.jsx": "74ac11e0284a064c2f2745217cecdcb6cb0dd1924df02326c5bf1f1bdc9e6e98",
+    "frontend/src/components/JobLayout.jsx": "42070733a9b6e70e997fdd69b014d08f1f07f1ba39922762e19d58686619e366",
+    "frontend/src/components/JobSchedule.jsx": "648c55bf9abe2182455d84f20d6d31474cc38d18a0f0e6eae7e797e3a1f9828d",
+    "frontend/src/pages/jobs/HomePage.jsx": "e249a08d17d268b7dd558a672fc8c44eb4085a0a9adcd5323fbf362a6d28bee8",
+    "frontend/src/pages/jobs/JobDetailPage.jsx": "2e647274abb73956fad186cf36103a103c5199dc11f2767a4f4603df10b95364",
+    "frontend/src/styles/jobs.css": "151511a65a14ec06ccb98daf13475e0eab88823ba0bc908015d190120c6138f7",
+    "frontend/tests/job-responsive.playwright.js": "e1d9fc38daa447fb4d79baa60626ae4789326a3bd449abb42ea8939450d13f9c",
+    "frontend/tests/job.playwright.js": "4ef85cabd098ba975e22f048c8d69723a233e163640de4fe2eedb7a9fe500f9d",
+    "backend/src/app.js": "df34228f0e6533938ef91477757057446c74fc843f69247e6cb0882419657cac",
+    "backend/tests/foundation.test.js": "b2484566083b1debd758466c0a2fdda6d608ab024b844aa319e4e9a817bf3082",
+    "frontend/index.html": "b92d192595ba69be9e64278c2862a2f2370f835569c772676354a160b2708337",
+    "frontend/src/api/httpClient.js": "e6ab80df423ac2301f8e685fa431284469785602696277c0d6edc4589b667c65",
+    "frontend/src/App.jsx": "8a60446fc76f0efc11d03872734a54b4f4cf048082bcd8554d2e4bf0c7165807"
+  },
+  "reviewed_screenshots": {
+    "docs/testing/d01-d07c-desktop.png": {
+      "sha256": "09f7bdba222fdfced16b3cbf949716223e95e78f554b85fc7feb7b4422a6ef25",
+      "visual_review": "Opened and inspected; home/detail layouts readable, no clipping/overlap observed."
+    },
+    "docs/testing/d01-d07c-mobile.png": {
+      "sha256": "df8da2e6a14da203e78f7513f215ddc590721a96003bfbdb89f404c7171965c9",
+      "visual_review": "Opened and inspected; home/detail layouts readable, no clipping/overlap observed."
+    },
+    "docs/testing/d01-detail-mobile.png": {
+      "sha256": "0ae17222a26553c53d42abaa06f96bce9e2df1412798fefe051a97c81d39c8fc",
+      "visual_review": "Opened and inspected; home/detail layouts readable, no clipping/overlap observed."
+    },
+    "docs/testing/d01-detail-onetime-desktop.png": {
+      "sha256": "6da8c3af04b5de7dd086d450a315a446be6d8d3fa52813ec7c4ffcfff5d375ec",
+      "visual_review": "Opened and inspected; home/detail layouts readable, no clipping/overlap observed."
+    },
+    "docs/testing/d01-detail-weekly-desktop.png": {
+      "sha256": "1e0ab0af9bafd47733ff270c79200f417b8709034f106ced7f8975e33353aac5",
+      "visual_review": "Opened and inspected; home/detail layouts readable, no clipping/overlap observed."
+    },
+    "docs/testing/d01-home-desktop.png": {
+      "sha256": "5323b87c5589f0677750b2c9405a9dacad9b9c4b78baec435afbcd6aba7a8e96",
+      "visual_review": "Opened and inspected; home/detail layouts readable, no clipping/overlap observed."
+    },
+    "docs/testing/d01-home-mobile.png": {
+      "sha256": "16f3d0844c7ce0bd87455a2a5f85da28e78b528e1bc84d45f9c227e963590804",
+      "visual_review": "Opened and inspected; home/detail layouts readable, no clipping/overlap observed."
+    }
+  }
+}
