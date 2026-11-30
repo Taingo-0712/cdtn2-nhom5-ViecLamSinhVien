@@ -31,4 +31,4 @@ function registrationRoutes(options) {
   },controller.logo);
   return router;
 }
-module.exports = { registrationRoutes };
+module.exports = { registrationRoutes, noQuery, registrationBody };

@@ -9,6 +9,9 @@ test('D02 FE return-to allowlist: đúng role/ID; chặn redirect ngoài, encode
   for (const value of ['https://evil.invalid', '//evil.invalid', '/\\evil.invalid', '/%2f%2fevil.invalid', '/jobs/01', '/jobs/0', '/jobs/9223372036854775808', '/jobs/301?return_url=https://evil.invalid', '/login', '/register', '/admin', '/jobs/301#apply', '/jobs/../admin', '\n/admin']) assert.equal(safeReturnTo(value, 'STUDENT'), null, value);
   assert.equal(loginDestination('/jobs/301', 'EMPLOYER'), '/employer');
   assert.equal(loginDestination('/jobs/301', 'ADMIN'), '/admin');
+  assert.equal(safeReturnTo('/student/profile','STUDENT'),'/student/profile');
+  assert.equal(safeReturnTo('/employer/profile','EMPLOYER'),'/employer/profile');
+  for (const value of ['/employer/profile','/student/profile?user_id=1','/admin/profile']) assert.equal(safeReturnTo(value,'STUDENT'),null);
 });
 test('D02 FE session: hết hạn/sai shape, logout, response token cũ không xóa session mới', async () => {
   const { getSession, setSession, clearSessionForToken } = await import('../../frontend/src/auth/session.js');
