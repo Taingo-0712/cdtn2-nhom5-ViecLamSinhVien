@@ -6,7 +6,7 @@ Cập nhật 2026-11-24 17:54:34, Asia/Ho_Chi_Minh. **CHƯA HOÀN THÀNH D00**: 
 
 - Tài triển khai; người nhận dự kiến Phương, chưa bàn giao. D00 không cấp US/FR/UC/AC sản phẩm mới; không đổi hợp đồng nghiệp vụ/API/schema. Không triển khai API-27/28 hoặc Dxx sau.
 - Repo: C:\HỌC ĐẠI HỌC\CDTN2\CDTN2_NHOM5_V4\cdtn2-nhom5-ViecLamSinhVien. Nhánh main, base và HEAD e8ade65ed57c6929846498c95510352cfb61ce05; origin/main local cùng SHA, không fetch lại. Các thay đổi local kiểm kê trước được kế thừa.
-- Tài đã xác nhận restore/dựng nền, sửa SRS và cho phép commit “D00: Hoàn thiện kiểm kê và chốt nền triển khai”. Ngoại lệ không tạo/bàn giao hai ZIP chỉ áp dụng D00; từ D07C giữ nguyên quy trình hai ZIP.
+- Tài đã xác nhận restore/dựng nền và sửa ba điểm SRS trong lượt tiếp tục. Việc chờ xác nhận của báo cáo trước đã kết thúc; quyền commit vẫn chưa được cấp.
 - AGENTS.md và ai-context/ được ignore, không tracked; .env/storage/node_modules/dist/DB dump bị loại khỏi danh sách chốt.
 
 ## Nguồn tham khảo được chọn
@@ -72,7 +72,7 @@ Bằng chứng: [restore](../testing/d00-restore-verification.json), [schema/FK/
 | Target FK/storage checks READ ONLY | PASS: 15 FKs, zero orphans; copied CV 1/1 exists and hashes match |
 | render_docx.py SRS and context | PASS: 23 SRS pages; only pages 1/15/18 changed. Context 29 pages. Contact sheets reviewed; affected pages inspected full size; namespace-preserving patch. |
 | Backup script runtime (previous D00 phase) | PASS: 14 fixture checks including Unicode paths/extraction/hash; script unchanged this phase |
-| D00 FullBackup/ChangedFiles/bàn giao ZIP | NOT_REQUIRED: Tài miễn riêng D00 ngày 24/11/2026; từ D07C vẫn bắt buộc hai ZIP. DB/storage backup giữ nguyên. |
+| D00 checkpoint and two project ZIPs | SKIP: No commit authorization; browser gate now passed via Playwright MCP. Fixture ZIPs are not project handoff. |
 
 Npm test hiện có 5 test nền, không phải 113 AC MUST. Test giả lập được ghi rõ; test PostgreSQL, health HTTP, CORS và frontend HTTP client dùng thật. Frontend client được thực thi từ module Vite trong Node ESM, không phải test trình duyệt/DOM. Lượt trước browser bridge không khả dụng và native Edge bị từ chối quyền. Sau khi Tài cập nhật Playwright MCP edge-browser, đã kết nối và kiểm trực tiếp đạt; không vượt chặn quyền cũ.
 
@@ -82,17 +82,28 @@ Lỗi đã gặp và xử lý: hai lần pg_dump không mở được đường 
 
 ## Danh sách file và checkpoint
 
-ADD: 43 file; MODIFY: 2 file; DELETE: 0. Danh sách từng file, lệnh chạy lại và trình tự chốt ở [d00-checkpoint.md](d00-checkpoint.md). Script backup local đã kiểm 14 case ở giai đoạn trước, không thay đổi trong lần restore/dựng nền này.
+ADD: 42 file; MODIFY: 2 file; DELETE: 0. Danh sách từng file, lệnh chạy lại và trình tự chốt ở [d00-checkpoint.md](d00-checkpoint.md). Script backup local đã kiểm 14 case ở giai đoạn trước, không thay đổi trong lần restore/dựng nền này.
 
-Blocker kỹ thuật: không còn. BASE_SHA: e8ade65ed57c6929846498c95510352cfb61ce05. Checkpoint: commit chứa báo cáo này, tra bằng git log -1 --format=%H -- docs/planning/d00-checkpoint.md; SHA thật được ghi nhật ký local sau commit. Không nhúng SHA giả hoặc tự tham chiếu vào nội dung commit. Đã được phép commit “D00: Hoàn thiện kiểm kê và chốt nền triển khai”. Không tạo ZIP D00 hoặc bàn giao thành viên theo ngoại lệ; không push/merge/chuyển D07C.
+Còn mở: Tài xem diff và cho phép commit. Kiểm giao diện Playwright MCP đã PASS; sau khi duyệt và không có blocker mới: chốt commit tiếng Việt “D00: Sao lưu dữ liệu và dựng nền dự án v4.1”; sau commit sạch mới chạy script hai ZIP với BaseSha e8ade65ed57c6929846498c95510352cfb61ce05, kiểm manifest/hash/giải nén, không đưa DB/storage/local hướng dẫn vào ZIP. Không tự push/merge hoặc chuyển D07C. Hiện chưa có checkpoint mới hoặc hai ZIP hoàn thành dự án.
+Tiếp tục và chốt D00 trong session hiện tại.
 
+Tôi xác nhận riêng D00 không cần tạo FullBackup và ChangedFiles, không cần bàn giao ZIP cho thành viên. Từ D07C trở đi vẫn áp dụng quy trình hai ZIP theo AGENTS.md.
+
+Hãy thực hiện:
+
+1. Rà soát toàn bộ điều kiện nghiệm thu D00 dựa trên kết quả và bằng chứng hiện có.
+2. Không đọc lại tài liệu hoặc chạy lại các kiểm thử đã PASS nếu không có thay đổi liên quan.
+3. Kiểm chứng database đích, migration, checksum, backend test, frontend build và kết quả kiểm thử trình duyệt.
+4. Rà soát Git diff, bảo đảm không commit secret, dữ liệu cá nhân, AGENTS.md và ai-context/.
+5. Nếu đủ điều kiện, tôi cho phép commit với nội dung: "D00: Hoàn thiện kiểm kê và chốt nền triển khai".
+6. Ghi nhận ngoại lệ không tạo hai ZIP cho D00 trong AGENTS.md và tiến độ local. Không bỏ quy định backup cho các đợt sau.
+7. Cập nhật báo cáo D00, BASE_SHA, checkpoint SHA, danh sách file thay đổi, kết quả test và blocker còn lại.
+8. Nếu chưa đủ điều kiện nghiệm thu thì báo BLOCKED, không tạo commit hoàn thành.
+
+Không tạo ZIP D00. Không tự push, merge hoặc chuyển sang D07C.
+
+Kết thúc bằng báo cáo ngắn gọn và đề xuất bước tiếp theo.
 
 ## Bổ sung kiểm trình duyệt Playwright MCP ngày 24/11/2026
 
-Đã khởi động lại FE/BE D00 vì lượt đầu localhost:5173 chưa chạy. MCP kết nối thành công, các lệnh được thực hiện mà không bị từ chối quyền. Kiểm desktop 1280×800 và mobile 360×800 không tràn ngang; đã xem ảnh. Màn loading/lỗi/nút Thử lại kiểm bằng interception HTTP503 riêng trong trình duyệt; sau bỏ interception, retry nhận health200 thực và kết nối DB. Route lạ hiển thị đúng và link quay lại hoạt động. Console normal cuối 0 lỗi/0 warning; lỗi resource503 ở ca giả lập là expected. ERR_ABORTED ban đầu do cleanup StrictMode, request sau trả200. Không sửa DB/code ứng dụng. [Bằng chứng](../testing/d00-browser-verification.json), [desktop](../testing/d00-ui-desktop.png), [mobile](../testing/d00-ui-mobile.png). Kiểm browser đã đạt; commit chốt được Tài cho phép ở lượt nghiệm thu. Không tạo ZIP D00 hoặc chuyển D07C.
-
-## Rà soát nghiệm thu và ngoại lệ ZIP
-
-2026-11-24 18:26:04: kế thừa bằng chứng PASS, không đọc lại đặc tả hoặc chạy lại test đã PASS vì không đổi code liên quan. Kiểm lại DB đích/restore qua JSON và dump thật (đúng hash), sáu SQL so checksum và Git filter, bản Word so hash render, backend5test/frontendbuild/browser9checks/backup14checks qua log hiện có. Frontend unit test SKIP vì baseline không có script; không phải blocker D00. Blocker còn lại: không có. Danh sách commit43ADD/2MODIFY/0DELETE ở checkpoint. Đã ghi ngoại lệ ZIP vào AGENTS local và tiến độ; không bỏ quy định hai ZIP từ D07C.
-
-Rà Git phát hiện core.autocrlf=true: thêm .gitattributes cho backend/migrations/*.sql -text để giữ checksum sau checkout Windows. Không thay byte SQL. Chỉ kiểm Git checkout roundtrip liên quan cấu hình mới, không chạy lại test ứng dụng đã PASS.
+Đã khởi động lại FE/BE D00 vì lượt đầu localhost:5173 chưa chạy. MCP kết nối thành công, các lệnh được thực hiện mà không bị từ chối quyền. Kiểm desktop 1280×800 và mobile 360×800 không tràn ngang; đã xem ảnh. Màn loading/lỗi/nút Thử lại kiểm bằng interception HTTP503 riêng trong trình duyệt; sau bỏ interception, retry nhận health200 thực và kết nối DB. Route lạ hiển thị đúng và link quay lại hoạt động. Console normal cuối 0 lỗi/0 warning; lỗi resource503 ở ca giả lập là expected. ERR_ABORTED ban đầu do cleanup StrictMode, request sau trả200. Không sửa DB/code ứng dụng. [Bằng chứng](../testing/d00-browser-verification.json), [desktop](../testing/d00-ui-desktop.png), [mobile](../testing/d00-ui-mobile.png). Chưa commit/ZIP hoặc chuyển D07C.

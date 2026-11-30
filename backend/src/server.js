@@ -1,13 +1,15 @@
 'use strict';
 const { createApp } = require('./app');
 const { databaseConfig, checkDatabase, closePool } = require('./config/db');
+const { jwtConfig } = require('./config/jwt');
 
 async function start() {
   databaseConfig();
+  jwtConfig();
   await checkDatabase();
   const port = Number(process.env.PORT || 8080);
   const server = createApp().listen(port, 'localhost', () => {
-    console.log(`Backend D00: http://localhost:${port}`);
+    console.log(`Backend: http://localhost:${port}`);
   });
   let stopping = false;
   async function stop() {
@@ -22,7 +24,7 @@ async function start() {
   return server;
 }
 if (require.main === module) start().catch(async () => {
-  console.error('Không khởi động được backend; kiểm tra cấu hình DB đích và cổng.');
+  console.error('Không khởi động được backend; kiểm tra DB đích, JWT_SECRET và cổng.');
   await closePool(); process.exitCode = 1;
 });
 module.exports = { start };

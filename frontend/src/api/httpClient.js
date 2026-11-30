@@ -1,7 +1,9 @@
+import { getSession, clearSessionForToken } from '../auth/session.js';
 const baseUrl = new URL(import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080');
 
 export async function httpClient(path, options = {}) {
-  const { token, json, responseType = 'json', onResponse, ...request } = options;
+  const { token: explicitToken, skipAuth = false, json, responseType = 'json', onResponse, ...request } = options;
+  const token = skipAuth ? null : (explicitToken ?? getSession()?.access_token);
   const url = new URL(path, baseUrl);
 
   if (url.origin !== baseUrl.origin) {
@@ -27,6 +29,7 @@ export async function httpClient(path, options = {}) {
     error.code = payload?.error?.code;
     error.details = payload?.error?.details || [];
     error.traceId = payload?.trace_id;
+    if (token && ['AUTH_REQUIRED', 'INVALID_TOKEN', 'ACCOUNT_LOCKED'].includes(error.code)) clearSessionForToken(token);
     throw error;
   }
 

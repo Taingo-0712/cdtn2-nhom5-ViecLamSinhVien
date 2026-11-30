@@ -17,6 +17,8 @@ function errorHandler(err, req, res, next) {
 
   if (err.type === 'entity.parse.failed') {
     apiError = new ApiError(400, 'VALIDATION_ERROR', 'JSON không hợp lệ.');
+  } else if (err.type === 'entity.too.large') {
+    apiError = new ApiError(400, 'VALIDATION_ERROR', 'Dữ liệu yêu cầu vượt giới hạn cho phép.');
   } else if (!(err instanceof ApiError)) {
     console.error(`[${traceId}] ${err.name}`);
     apiError = new ApiError(500, 'INTERNAL_ERROR', 'Đã xảy ra lỗi hệ thống.');

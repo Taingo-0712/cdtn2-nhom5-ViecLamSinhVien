@@ -1,0 +1,72 @@
+{
+  "status": "PASS",
+  "captured_at": "2026-11-25T11:32:23.844Z",
+  "backend": "http://localhost:8082",
+  "database": "student_jobs_nhom5_v4:5432",
+  "successful_login": "Verified on isolated PostgreSQL fixture; no real account password used",
+  "checks": [
+    {
+      "method": "GET",
+      "path": "/health",
+      "status": 200,
+      "code": "OK",
+      "cache_control": "no-store"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 400,
+      "code": "FIELD_NOT_ALLOWED",
+      "cache_control": "no-store"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login",
+      "status": 401,
+      "code": "INVALID_CREDENTIALS",
+      "cache_control": "no-store"
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/login?role=ADMIN",
+      "status": 400,
+      "code": "INVALID_QUERY",
+      "cache_control": "no-store"
+    },
+    {
+      "method": "GET",
+      "path": "/api/jobs",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "cache_control": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/jobs/301",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "cache_control": null
+    },
+    {
+      "method": "GET",
+      "path": "/api/admin/users",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "cache_control": null
+    },
+    {
+      "method": "POST",
+      "path": "/api/auth/register",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "cache_control": null
+    },
+    {
+      "method": "GET",
+      "path": "/__d02/student",
+      "status": 404,
+      "code": "NOT_FOUND",
+      "cache_control": null
+    }
+  ]
+}

@@ -1,0 +1,46 @@
+{
+  "status": "PASS",
+  "captured_at": "2026-11-25T11:27:19.060Z",
+  "checks": [
+    {
+      "name": "Password toggle has visible text and contrasting transparent background",
+      "status": "PASS",
+      "type": "REAL_BROWSER"
+    },
+    {
+      "name": "Mobile welcome words remain separated when line break hides",
+      "status": "PASS",
+      "type": "REAL_BROWSER"
+    },
+    {
+      "name": "Mobile controls fit viewport",
+      "status": "PASS",
+      "type": "REAL_BROWSER"
+    },
+    {
+      "name": "Pending login disables inputs and ignores duplicate submit",
+      "status": "PASS",
+      "type": "NETWORK_MOCK_503"
+    },
+    {
+      "name": "Network error displays retryable message without granting session",
+      "status": "PASS",
+      "type": "NETWORK_MOCK_503"
+    },
+    {
+      "name": "Real ROLE_FORBIDDEN keeps valid session",
+      "status": "PASS",
+      "type": "REAL_HTTP_POSTGRESQL"
+    },
+    {
+      "name": "Logout button has contrasting text and background",
+      "status": "PASS",
+      "type": "REAL_BROWSER"
+    },
+    {
+      "name": "Session expiry timer removes access without waiting for next request",
+      "status": "PASS",
+      "type": "CLIENT_EXPIRY_FIXTURE"
+    }
+  ]
+}
