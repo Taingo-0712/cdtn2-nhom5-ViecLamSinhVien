@@ -1,0 +1,21 @@
+'use strict';
+const express = require('express');
+const { ApiError } = require('../middleware/errorHandler');
+const { requireAuth } = require('../middleware/requireAuth');
+const { requireRole } = require('../middleware/requireRole');
+const { noQuery } = require('./registrationRoutes');
+const { adminController } = require('../controllers/adminController');
+function adminRoutes(options) {
+  const router = express.Router(), controller = adminController(options);
+  const guards = [requireAuth(options),requireRole('ADMIN')];
+  router.get('/users',...guards,(req,res,next)=>{
+    if (req.headers['transfer-encoding'] || (req.headers['content-length'] && req.headers['content-length'] !== '0')) return next(new ApiError(400,'INVALID_QUERY','Danh sách không nhận GET body.'));
+    next();
+  },controller.listUsers);
+  router.patch('/users/:user_id/status',...guards,noQuery,(req,res,next)=>{
+    if (!req.is('application/json')) return next(new ApiError(415,'UNSUPPORTED_MEDIA_TYPE','Yêu cầu dùng JSON.'));
+    next();
+  },express.json({limit:'16kb'}),controller.changeUserStatus);
+  return router;
+}
+module.exports = { adminRoutes };

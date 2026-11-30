@@ -11,6 +11,9 @@ test('D02 FE return-to allowlist: đúng role/ID; chặn redirect ngoài, encode
   assert.equal(loginDestination('/jobs/301', 'ADMIN'), '/admin');
   assert.equal(safeReturnTo('/student/profile','STUDENT'),'/student/profile');
   assert.equal(safeReturnTo('/employer/profile','EMPLOYER'),'/employer/profile');
+  assert.equal(safeReturnTo('/admin/users','ADMIN'),'/admin/users');
+  for (const role of ['STUDENT','EMPLOYER']) assert.equal(safeReturnTo('/admin/users',role),null);
+  assert.equal(safeReturnTo('/admin/users?user_id=1','ADMIN'),null);
   for (const value of ['/employer/profile','/student/profile?user_id=1','/admin/profile']) assert.equal(safeReturnTo(value,'STUDENT'),null);
 });
 test('D02 FE session: hết hạn/sai shape, logout, response token cũ không xóa session mới', async () => {
