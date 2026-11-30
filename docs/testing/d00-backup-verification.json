@@ -1,0 +1,104 @@
+{
+  "captured_at": "2026-11-24T17:28:01.2059101+07:00",
+  "fixture": "%TEMP%\\cdtn2-d00-fixture-c9f3fbeafddc4e58861e889bac10e0f2\\repo tiếng Việt",
+  "script_sha256": "E3D22A753765E2D15FB150551A6985C81D9C8DCB7E69AAD8D19D6830927611AB",
+  "results": [
+    {
+      "test": "extract/hash ChangedFiles",
+      "status": "PASS",
+      "evidence": {
+        "sha256": "8D5B91E3A146B453940AAE7F3D1A5324DD3B97FA3F9CFC277F0FDB93A5182001",
+        "name": "CDTN2_Nhom5_D00_Runtime_ChangedFiles_84eee08_20261124-1727.zip",
+        "files": [
+          "a.txt",
+          "b.txt",
+          "D00_BAN_GIAO.md",
+          "keep.txt",
+          "rename-new.txt",
+          "thư mục/tiếng Việt.txt"
+        ],
+        "size": 1112
+      }
+    },
+    {
+      "test": "extract/hash FullBackup",
+      "status": "PASS",
+      "evidence": {
+        "sha256": "B1483C3F8000CA5F4374133860870DDF0E173279E45C12BC8BAFE140A9439DEC",
+        "name": "CDTN2_Nhom5_D00_Runtime_FullBackup_84eee08_20261124-1727.zip",
+        "files": [
+          ".gitignore",
+          "a.txt",
+          "b.txt",
+          "keep.txt",
+          "rename-new.txt",
+          "thư mục/tiếng Việt.txt"
+        ],
+        "size": 700
+      }
+    },
+    {
+      "test": "manifest ADD/MODIFY/DELETE/rename",
+      "status": "PASS",
+      "evidence": "4 ADD, 1 MODIFY, 2 DELETE; one file per line; real fixture base/head"
+    },
+    {
+      "test": "dirty tracked",
+      "status": "PASS",
+      "evidence": "Tracked changes remain"
+    },
+    {
+      "test": "untracked source",
+      "status": "PASS",
+      "evidence": "Untracked source files"
+    },
+    {
+      "test": "invalid base",
+      "status": "PASS",
+      "evidence": "BaseSha"
+    },
+    {
+      "test": "no diff",
+      "status": "PASS",
+      "evidence": "No Dxx changes"
+    },
+    {
+      "test": "nonancestor",
+      "status": "PASS",
+      "evidence": "not an ancestor"
+    },
+    {
+      "test": "D15A outside scope",
+      "status": "PASS",
+      "evidence": "outside Roadmap"
+    },
+    {
+      "test": "existing ZIP collision",
+      "status": "PASS",
+      "evidence": "already exists"
+    },
+    {
+      "test": "exact HEAD with skip-worktree",
+      "status": "PASS",
+      "evidence": "ZIP retains committed bytes"
+    },
+    {
+      "test": "unsafe changed path",
+      "status": "PASS",
+      "evidence": "Unsafe file changed"
+    },
+    {
+      "test": "credential in ordinary tracked file",
+      "status": "PASS",
+      "evidence": "Possible secret"
+    },
+    {
+      "test": "nonplaceholder env example",
+      "status": "PASS",
+      "evidence": "Non-placeholder"
+    }
+  ],
+  "total": 14,
+  "status": "PASS",
+  "scope": "Synthetic temporary repository only; fixture commits are not project checkpoints"
+}

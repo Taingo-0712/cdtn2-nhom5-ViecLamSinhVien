@@ -1,0 +1,125 @@
+{
+  "status": "PASS",
+  "captured_at": "2026-11-24T12:38:46.758Z",
+  "browser": "Edge Playwright MCP / CDP CSS viewport emulation",
+  "note": "mobile:true used to neutralize native saved zoom; includes desktop-sized CSS layouts. Functional clicks tested separately.",
+  "checks": [
+    {
+      "name": "Home measured CSS width 360, no horizontal overflow",
+      "status": "PASS",
+      "actual_width": 360,
+      "actual_height": 900,
+      "client_width": 360,
+      "scroll_width": 360
+    },
+    {
+      "name": "Home measured CSS width 390, no horizontal overflow",
+      "status": "PASS",
+      "actual_width": 390,
+      "actual_height": 900,
+      "client_width": 390,
+      "scroll_width": 390
+    },
+    {
+      "name": "Home measured CSS width 768, no horizontal overflow",
+      "status": "PASS",
+      "actual_width": 768,
+      "actual_height": 900,
+      "client_width": 768,
+      "scroll_width": 768
+    },
+    {
+      "name": "Home measured CSS width 1024, no horizontal overflow",
+      "status": "PASS",
+      "actual_width": 1024,
+      "actual_height": 900,
+      "client_width": 1024,
+      "scroll_width": 1024
+    },
+    {
+      "name": "Home measured CSS width 1440, no horizontal overflow",
+      "status": "PASS",
+      "actual_width": 1440,
+      "actual_height": 900,
+      "client_width": 1440,
+      "scroll_width": 1440
+    },
+    {
+      "name": "Detail measured CSS width 360, no horizontal overflow",
+      "status": "PASS",
+      "actual_width": 360,
+      "actual_height": 844,
+      "client_width": 360,
+      "scroll_width": 360
+    },
+    {
+      "name": "Detail measured CSS width 390, no horizontal overflow",
+      "status": "PASS",
+      "actual_width": 390,
+      "actual_height": 844,
+      "client_width": 390,
+      "scroll_width": 390
+    },
+    {
+      "name": "Detail measured CSS width 768, no horizontal overflow",
+      "status": "PASS",
+      "actual_width": 768,
+      "actual_height": 844,
+      "client_width": 768,
+      "scroll_width": 768
+    },
+    {
+      "name": "Detail measured CSS width 1440, no horizontal overflow",
+      "status": "PASS",
+      "actual_width": 1440,
+      "actual_height": 844,
+      "client_width": 1440,
+      "scroll_width": 1440
+    },
+    {
+      "name": "D07C preview measured CSS width 360, no horizontal overflow",
+      "status": "PASS",
+      "actual_width": 360,
+      "actual_height": 844,
+      "client_width": 360,
+      "scroll_width": 360
+    }
+  ],
+  "captures": [
+    {
+      "filename": "d01-home-desktop.png",
+      "width": 1440,
+      "height": 2413
+    },
+    {
+      "filename": "d01-home-mobile.png",
+      "width": 390,
+      "height": 3811
+    },
+    {
+      "filename": "d01-detail-weekly-desktop.png",
+      "width": 1440,
+      "height": 1570
+    },
+    {
+      "filename": "d01-detail-onetime-desktop.png",
+      "width": 1440,
+      "height": 1594
+    },
+    {
+      "filename": "d01-detail-mobile.png",
+      "width": 390,
+      "height": 2401
+    },
+    {
+      "filename": "d01-d07c-desktop.png",
+      "width": 1440,
+      "height": 1008
+    },
+    {
+      "filename": "d01-d07c-mobile.png",
+      "width": 390,
+      "height": 1052
+    }
+  ]
+}

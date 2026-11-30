@@ -1,0 +1,1962 @@
+{
+  "captured_at": "2026-11-24T10:49:10.161Z",
+  "environment": [
+    {
+      "database": "student_jobs_nhom5_v4",
+      "version": "PostgreSQL 16.15, compiled by Visual C++ build 1944, 64-bit",
+      "read_only": "on",
+      "timezone": "Asia/Bangkok"
+    }
+  ],
+  "databases": [
+    {
+      "datname": "student_jobs_nhom5"
+    },
+    {
+      "datname": "student_jobs_nhom5_v4"
+    }
+  ],
+  "migrations": [
+    {
+      "version": "001",
+      "filename": "V001__create_users_profiles_categories.sql",
+      "checksum": "4532259fbb270350dcbb780fa6461662426ea41b25207f1621c34efe4ec6c318",
+      "candidates": [
+        {
+          "source": "old",
+          "sha256": "4532259fbb270350dcbb780fa6461662426ea41b25207f1621c34efe4ec6c318",
+          "matches": true
+        },
+        {
+          "source": "copy",
+          "sha256": "4532259fbb270350dcbb780fa6461662426ea41b25207f1621c34efe4ec6c318",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "version": "002",
+      "filename": "V002__create_job_posts.sql",
+      "checksum": "d7a39d3bf55743d47a1542be2005895776ee0875e87d14acf2604f63a6ad600e",
+      "candidates": [
+        {
+          "source": "old",
+          "sha256": "d7a39d3bf55743d47a1542be2005895776ee0875e87d14acf2604f63a6ad600e",
+          "matches": true
+        },
+        {
+          "source": "copy",
+          "sha256": "d7a39d3bf55743d47a1542be2005895776ee0875e87d14acf2604f63a6ad600e",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "version": "003",
+      "filename": "V003__create_applications.sql",
+      "checksum": "a3e2fabbbf0588fb19f19ef42f5fbe9f4205395583cd4086e775030072545ebd",
+      "candidates": [
+        {
+          "source": "old",
+          "sha256": "a3e2fabbbf0588fb19f19ef42f5fbe9f4205395583cd4086e775030072545ebd",
+          "matches": true
+        },
+        {
+          "source": "copy",
+          "sha256": "a3e2fabbbf0588fb19f19ef42f5fbe9f4205395583cd4086e775030072545ebd",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "version": "004",
+      "filename": "V004__create_reviews.sql",
+      "checksum": "861cf0dfe1a53bc38b246761ca8fed7a829da7944a7c9046ff9d0e722dbeefbe",
+      "candidates": [
+        {
+          "source": "old",
+          "sha256": "861cf0dfe1a53bc38b246761ca8fed7a829da7944a7c9046ff9d0e722dbeefbe",
+          "matches": true
+        },
+        {
+          "source": "copy",
+          "sha256": "861cf0dfe1a53bc38b246761ca8fed7a829da7944a7c9046ff9d0e722dbeefbe",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "version": "005",
+      "filename": "V005__add_demo_indexes.sql",
+      "checksum": "0455f4b3a3c09708d554ec2200bd507c7451bd53e866d96d5ec6db3f2886d090",
+      "candidates": [
+        {
+          "source": "old",
+          "sha256": "0455f4b3a3c09708d554ec2200bd507c7451bd53e866d96d5ec6db3f2886d090",
+          "matches": true
+        },
+        {
+          "source": "copy",
+          "sha256": "0455f4b3a3c09708d554ec2200bd507c7451bd53e866d96d5ec6db3f2886d090",
+          "matches": true
+        }
+      ]
+    },
+    {
+      "version": "006",
+      "filename": "V006__full_e2e_schedule_applications.sql",
+      "checksum": "5d00b3e99ccd4e90dfc4d6bcf8257507da17bc53861191b70e52d6b7b4361e9a",
+      "candidates": [
+        {
+          "source": "copy",
+          "sha256": "5d00b3e99ccd4e90dfc4d6bcf8257507da17bc53861191b70e52d6b7b4361e9a",
+          "matches": true
+        }
+      ]
+    }
+  ],
+  "columns": [
+    {
+      "table_name": "application_selected_slots",
+      "column_name": "application_id",
+      "ordinal_position": 1,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "character_maximum_length": null,
+      "numeric_precision": 64,
+      "numeric_scale": 0,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "application_selected_slots",
+      "column_name": "job_slot_id",
+      "ordinal_position": 2,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "character_maximum_length": null,
+      "numeric_precision": 64,
+      "numeric_scale": 0,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "applications",
+      "column_name": "application_id",
+      "ordinal_position": 1,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "character_maximum_length": null,
+      "numeric_precision": 64,
+      "numeric_scale": 0,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "YES"
+    },
+    {
+      "table_name": "applications",
+      "column_name": "job_id",
+      "ordinal_position": 2,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "character_maximum_length": null,
+      "numeric_precision": 64,
+      "numeric_scale": 0,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "applications",
+      "column_name": "student_id",
+      "ordinal_position": 3,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "character_maximum_length": null,
+      "numeric_precision": 64,
+      "numeric_scale": 0,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "applications",
+      "column_name": "status",
+      "ordinal_position": 4,
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 16,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": "'PENDING'::character varying",
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "applications",
+      "column_name": "cv_storage_key",
+      "ordinal_position": 5,
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 255,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "applications",
+      "column_name": "cv_original_name",
+      "ordinal_position": 6,
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 255,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "applications",
+      "column_name": "cv_mime_type",
+      "ordinal_position": 7,
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 100,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "applications",
+      "column_name": "cv_size_bytes",
+      "ordinal_position": 8,
+      "data_type": "integer",
+      "udt_name": "int4",
+      "character_maximum_length": null,
+      "numeric_precision": 32,
+      "numeric_scale": 0,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "applications",
+      "column_name": "applied_at",
+      "ordinal_position": 9,
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "character_maximum_length": null,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP",
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "applications",
+      "column_name": "decided_at",
+      "ordinal_position": 10,
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "character_maximum_length": null,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "applications",
+      "column_name": "status_before_cancel",
+      "ordinal_position": 11,
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 16,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "employer_profiles",
+      "column_name": "user_id",
+      "ordinal_position": 1,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "character_maximum_length": null,
+      "numeric_precision": 64,
+      "numeric_scale": 0,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "employer_profiles",
+      "column_name": "display_name",
+      "ordinal_position": 2,
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 200,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "employer_profiles",
+      "column_name": "contact_name",
+      "ordinal_position": 3,
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 150,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "employer_profiles",
+      "column_name": "phone",
+      "ordinal_position": 4,
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 11,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "employer_profiles",
+      "column_name": "introduction",
+      "ordinal_position": 5,
+      "data_type": "text",
+      "udt_name": "text",
+      "character_maximum_length": null,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "employer_profiles",
+      "column_name": "updated_at",
+      "ordinal_position": 6,
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "character_maximum_length": null,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP",
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "job_categories",
+      "column_name": "category_id",
+      "ordinal_position": 1,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "character_maximum_length": null,
+      "numeric_precision": 64,
+      "numeric_scale": 0,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "YES"
+    },
+    {
+      "table_name": "job_categories",
+      "column_name": "name",
+      "ordinal_position": 2,
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 100,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "job_posts",
+      "column_name": "job_id",
+      "ordinal_position": 1,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "character_maximum_length": null,
+      "numeric_precision": 64,
+      "numeric_scale": 0,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "YES"
+    },
+    {
+      "table_name": "job_posts",
+      "column_name": "employer_id",
+      "ordinal_position": 2,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "character_maximum_length": null,
+      "numeric_precision": 64,
+      "numeric_scale": 0,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "job_posts",
+      "column_name": "category_id",
+      "ordinal_position": 3,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "character_maximum_length": null,
+      "numeric_precision": 64,
+      "numeric_scale": 0,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "job_posts",
+      "column_name": "title",
+      "ordinal_position": 4,
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 200,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "job_posts",
+      "column_name": "description",
+      "ordinal_position": 5,
+      "data_type": "text",
+      "udt_name": "text",
+      "character_maximum_length": null,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "job_posts",
+      "column_name": "work_time",
+      "ordinal_position": 6,
+      "data_type": "text",
+      "udt_name": "text",
+      "character_maximum_length": null,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "job_posts",
+      "column_name": "salary_min",
+      "ordinal_position": 7,
+      "data_type": "numeric",
+      "udt_name": "numeric",
+      "character_maximum_length": null,
+      "numeric_precision": 12,
+      "numeric_scale": 2,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "job_posts",
+      "column_name": "salary_max",
+      "ordinal_position": 8,
+      "data_type": "numeric",
+      "udt_name": "numeric",
+      "character_maximum_length": null,
+      "numeric_precision": 12,
+      "numeric_scale": 2,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "job_posts",
+      "column_name": "salary_unit",
+      "ordinal_position": 9,
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 10,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "job_posts",
+      "column_name": "city",
+      "ordinal_position": 10,
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 100,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "job_posts",
+      "column_name": "location_detail",
+      "ordinal_position": 11,
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 255,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "job_posts",
+      "column_name": "status",
+      "ordinal_position": 12,
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 16,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": "'RECRUITING'::character varying",
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "job_posts",
+      "column_name": "completed_at",
+      "ordinal_position": 13,
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "character_maximum_length": null,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "job_posts",
+      "column_name": "created_at",
+      "ordinal_position": 14,
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "character_maximum_length": null,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP",
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "job_posts",
+      "column_name": "updated_at",
+      "ordinal_position": 15,
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "character_maximum_length": null,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP",
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "job_posts",
+      "column_name": "schedule_type",
+      "ordinal_position": 16,
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 16,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "job_posts",
+      "column_name": "schedule_mode",
+      "ordinal_position": 17,
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 8,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": "'ANY'::character varying",
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "job_posts",
+      "column_name": "schedule_start_date",
+      "ordinal_position": 18,
+      "data_type": "date",
+      "udt_name": "date",
+      "character_maximum_length": null,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "job_posts",
+      "column_name": "schedule_end_date",
+      "ordinal_position": 19,
+      "data_type": "date",
+      "udt_name": "date",
+      "character_maximum_length": null,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "job_posts",
+      "column_name": "cancelled_at",
+      "ordinal_position": 20,
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "character_maximum_length": null,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "job_posts",
+      "column_name": "cancel_reason",
+      "ordinal_position": 21,
+      "data_type": "text",
+      "udt_name": "text",
+      "character_maximum_length": null,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "job_time_slots",
+      "column_name": "job_slot_id",
+      "ordinal_position": 1,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "character_maximum_length": null,
+      "numeric_precision": 64,
+      "numeric_scale": 0,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "YES"
+    },
+    {
+      "table_name": "job_time_slots",
+      "column_name": "job_id",
+      "ordinal_position": 2,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "character_maximum_length": null,
+      "numeric_precision": 64,
+      "numeric_scale": 0,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "job_time_slots",
+      "column_name": "day_of_week",
+      "ordinal_position": 3,
+      "data_type": "smallint",
+      "udt_name": "int2",
+      "character_maximum_length": null,
+      "numeric_precision": 16,
+      "numeric_scale": 0,
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "job_time_slots",
+      "column_name": "start_time",
+      "ordinal_position": 4,
+      "data_type": "time without time zone",
+      "udt_name": "time",
+      "character_maximum_length": null,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "job_time_slots",
+      "column_name": "end_time",
+      "ordinal_position": 5,
+      "data_type": "time without time zone",
+      "udt_name": "time",
+      "character_maximum_length": null,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "job_time_slots",
+      "column_name": "start_at",
+      "ordinal_position": 6,
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "character_maximum_length": null,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "job_time_slots",
+      "column_name": "end_at",
+      "ordinal_position": 7,
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "character_maximum_length": null,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "notifications",
+      "column_name": "notification_id",
+      "ordinal_position": 1,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "character_maximum_length": null,
+      "numeric_precision": 64,
+      "numeric_scale": 0,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "YES"
+    },
+    {
+      "table_name": "notifications",
+      "column_name": "application_id",
+      "ordinal_position": 2,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "character_maximum_length": null,
+      "numeric_precision": 64,
+      "numeric_scale": 0,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "notifications",
+      "column_name": "recipient_id",
+      "ordinal_position": 3,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "character_maximum_length": null,
+      "numeric_precision": 64,
+      "numeric_scale": 0,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "notifications",
+      "column_name": "message",
+      "ordinal_position": 4,
+      "data_type": "text",
+      "udt_name": "text",
+      "character_maximum_length": null,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "notifications",
+      "column_name": "created_at",
+      "ordinal_position": 5,
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "character_maximum_length": null,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP",
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "reviews",
+      "column_name": "review_id",
+      "ordinal_position": 1,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "character_maximum_length": null,
+      "numeric_precision": 64,
+      "numeric_scale": 0,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "YES"
+    },
+    {
+      "table_name": "reviews",
+      "column_name": "application_id",
+      "ordinal_position": 2,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "character_maximum_length": null,
+      "numeric_precision": 64,
+      "numeric_scale": 0,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "reviews",
+      "column_name": "reviewer_id",
+      "ordinal_position": 3,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "character_maximum_length": null,
+      "numeric_precision": 64,
+      "numeric_scale": 0,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "reviews",
+      "column_name": "reviewee_id",
+      "ordinal_position": 4,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "character_maximum_length": null,
+      "numeric_precision": 64,
+      "numeric_scale": 0,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "reviews",
+      "column_name": "rating",
+      "ordinal_position": 5,
+      "data_type": "smallint",
+      "udt_name": "int2",
+      "character_maximum_length": null,
+      "numeric_precision": 16,
+      "numeric_scale": 0,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "reviews",
+      "column_name": "comment",
+      "ordinal_position": 6,
+      "data_type": "text",
+      "udt_name": "text",
+      "character_maximum_length": null,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "reviews",
+      "column_name": "created_at",
+      "ordinal_position": 7,
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "character_maximum_length": null,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP",
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "schema_migrations",
+      "column_name": "version",
+      "ordinal_position": 1,
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 3,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "schema_migrations",
+      "column_name": "filename",
+      "ordinal_position": 2,
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 255,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "schema_migrations",
+      "column_name": "checksum",
+      "ordinal_position": 3,
+      "data_type": "character",
+      "udt_name": "bpchar",
+      "character_maximum_length": 64,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "schema_migrations",
+      "column_name": "applied_at",
+      "ordinal_position": 4,
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "character_maximum_length": null,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP",
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "student_availability_slots",
+      "column_name": "availability_slot_id",
+      "ordinal_position": 1,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "character_maximum_length": null,
+      "numeric_precision": 64,
+      "numeric_scale": 0,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "YES"
+    },
+    {
+      "table_name": "student_availability_slots",
+      "column_name": "student_id",
+      "ordinal_position": 2,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "character_maximum_length": null,
+      "numeric_precision": 64,
+      "numeric_scale": 0,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "student_availability_slots",
+      "column_name": "day_of_week",
+      "ordinal_position": 3,
+      "data_type": "smallint",
+      "udt_name": "int2",
+      "character_maximum_length": null,
+      "numeric_precision": 16,
+      "numeric_scale": 0,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "student_availability_slots",
+      "column_name": "start_time",
+      "ordinal_position": 4,
+      "data_type": "time without time zone",
+      "udt_name": "time",
+      "character_maximum_length": null,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "student_availability_slots",
+      "column_name": "end_time",
+      "ordinal_position": 5,
+      "data_type": "time without time zone",
+      "udt_name": "time",
+      "character_maximum_length": null,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "student_profiles",
+      "column_name": "user_id",
+      "ordinal_position": 1,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "character_maximum_length": null,
+      "numeric_precision": 64,
+      "numeric_scale": 0,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "student_profiles",
+      "column_name": "full_name",
+      "ordinal_position": 2,
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 150,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "student_profiles",
+      "column_name": "phone",
+      "ordinal_position": 3,
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 11,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "student_profiles",
+      "column_name": "introduction",
+      "ordinal_position": 4,
+      "data_type": "text",
+      "udt_name": "text",
+      "character_maximum_length": null,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "YES",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "student_profiles",
+      "column_name": "updated_at",
+      "ordinal_position": 5,
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "character_maximum_length": null,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP",
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "users",
+      "column_name": "user_id",
+      "ordinal_position": 1,
+      "data_type": "bigint",
+      "udt_name": "int8",
+      "character_maximum_length": null,
+      "numeric_precision": 64,
+      "numeric_scale": 0,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "YES"
+    },
+    {
+      "table_name": "users",
+      "column_name": "email",
+      "ordinal_position": 2,
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 254,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "users",
+      "column_name": "password_hash",
+      "ordinal_position": 3,
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 255,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "users",
+      "column_name": "role",
+      "ordinal_position": 4,
+      "data_type": "character varying",
+      "udt_name": "varchar",
+      "character_maximum_length": 16,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": null,
+      "is_identity": "NO"
+    },
+    {
+      "table_name": "users",
+      "column_name": "created_at",
+      "ordinal_position": 5,
+      "data_type": "timestamp with time zone",
+      "udt_name": "timestamptz",
+      "character_maximum_length": null,
+      "numeric_precision": null,
+      "numeric_scale": null,
+      "is_nullable": "NO",
+      "column_default": "CURRENT_TIMESTAMP",
+      "is_identity": "NO"
+    }
+  ],
+  "constraints": [
+    {
+      "table_name": "application_selected_slots",
+      "conname": "application_selected_slots_application_id_fkey",
+      "contype": "f",
+      "convalidated": true,
+      "definition": "FOREIGN KEY (application_id) REFERENCES applications(application_id) ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "application_selected_slots",
+      "conname": "application_selected_slots_job_slot_id_fkey",
+      "contype": "f",
+      "convalidated": true,
+      "definition": "FOREIGN KEY (job_slot_id) REFERENCES job_time_slots(job_slot_id) ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "application_selected_slots",
+      "conname": "application_selected_slots_pkey",
+      "contype": "p",
+      "convalidated": true,
+      "definition": "PRIMARY KEY (application_id, job_slot_id)"
+    },
+    {
+      "table_name": "applications",
+      "conname": "applications_cv_mime_type_check",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK (((cv_mime_type)::text = 'application/pdf'::text))"
+    },
+    {
+      "table_name": "applications",
+      "conname": "applications_cv_original_name_check",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK ((btrim((cv_original_name)::text) <> ''::text))"
+    },
+    {
+      "table_name": "applications",
+      "conname": "applications_cv_size_bytes_check",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK (((cv_size_bytes >= 1) AND (cv_size_bytes <= 5242880)))"
+    },
+    {
+      "table_name": "applications",
+      "conname": "applications_cv_storage_key_key",
+      "contype": "u",
+      "convalidated": true,
+      "definition": "UNIQUE (cv_storage_key)"
+    },
+    {
+      "table_name": "applications",
+      "conname": "applications_job_id_fkey",
+      "contype": "f",
+      "convalidated": true,
+      "definition": "FOREIGN KEY (job_id) REFERENCES job_posts(job_id) ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "applications",
+      "conname": "applications_pkey",
+      "contype": "p",
+      "convalidated": true,
+      "definition": "PRIMARY KEY (application_id)"
+    },
+    {
+      "table_name": "applications",
+      "conname": "applications_student_id_fkey",
+      "contype": "f",
+      "convalidated": true,
+      "definition": "FOREIGN KEY (student_id) REFERENCES student_profiles(user_id) ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "applications",
+      "conname": "chk_application_decision_v3",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK (((((status)::text = 'PENDING'::text) AND (decided_at IS NULL)) OR (((status)::text = ANY (ARRAY[('APPROVED'::character varying)::text, ('REJECTED'::character varying)::text])) AND (decided_at IS NOT NULL)) OR (((status)::text = 'JOB_EXPIRED'::text) AND (decided_at IS NULL)) OR ((status)::text = 'JOB_CANCELLED'::text)))"
+    },
+    {
+      "table_name": "applications",
+      "conname": "chk_application_previous",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK (((((status)::text = 'JOB_CANCELLED'::text) AND (status_before_cancel IS NOT NULL) AND ((status_before_cancel)::text = ANY (ARRAY[('PENDING'::character varying)::text, ('APPROVED'::character varying)::text, ('REJECTED'::character varying)::text, ('JOB_EXPIRED'::character varying)::text]))) OR (((status)::text <> 'JOB_CANCELLED'::text) AND (status_before_cancel IS NULL))))"
+    },
+    {
+      "table_name": "applications",
+      "conname": "chk_application_status_v3",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK (((status)::text = ANY (ARRAY[('PENDING'::character varying)::text, ('APPROVED'::character varying)::text, ('REJECTED'::character varying)::text, ('JOB_EXPIRED'::character varying)::text, ('JOB_CANCELLED'::character varying)::text])))"
+    },
+    {
+      "table_name": "applications",
+      "conname": "uq_applications_student_job",
+      "contype": "u",
+      "convalidated": true,
+      "definition": "UNIQUE (student_id, job_id)"
+    },
+    {
+      "table_name": "employer_profiles",
+      "conname": "employer_profiles_display_name_check",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK ((btrim((display_name)::text) <> ''::text))"
+    },
+    {
+      "table_name": "employer_profiles",
+      "conname": "employer_profiles_phone_check",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK (((phone IS NULL) OR ((phone)::text ~ '^[0-9]{10,11}$'::text)))"
+    },
+    {
+      "table_name": "employer_profiles",
+      "conname": "employer_profiles_pkey",
+      "contype": "p",
+      "convalidated": true,
+      "definition": "PRIMARY KEY (user_id)"
+    },
+    {
+      "table_name": "employer_profiles",
+      "conname": "employer_profiles_user_id_fkey",
+      "contype": "f",
+      "convalidated": true,
+      "definition": "FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "job_categories",
+      "conname": "job_categories_name_check",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK ((btrim((name)::text) <> ''::text))"
+    },
+    {
+      "table_name": "job_categories",
+      "conname": "job_categories_name_key",
+      "contype": "u",
+      "convalidated": true,
+      "definition": "UNIQUE (name)"
+    },
+    {
+      "table_name": "job_categories",
+      "conname": "job_categories_pkey",
+      "contype": "p",
+      "convalidated": true,
+      "definition": "PRIMARY KEY (category_id)"
+    },
+    {
+      "table_name": "job_posts",
+      "conname": "chk_jobs_finish_v3",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK (((((status)::text = 'COMPLETED'::text) AND (completed_at IS NOT NULL) AND (cancelled_at IS NULL) AND (cancel_reason IS NULL)) OR (((status)::text = 'CANCELLED'::text) AND (cancelled_at IS NOT NULL) AND (completed_at IS NULL)) OR (((status)::text = ANY (ARRAY[('RECRUITING'::character varying)::text, ('FILLED'::character varying)::text, ('EXPIRED'::character varying)::text])) AND (completed_at IS NULL) AND (cancelled_at IS NULL) AND (cancel_reason IS NULL))))"
+    },
+    {
+      "table_name": "job_posts",
+      "conname": "chk_jobs_mode",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK (((schedule_mode)::text = ANY (ARRAY[('ANY'::character varying)::text, ('ALL'::character varying)::text])))"
+    },
+    {
+      "table_name": "job_posts",
+      "conname": "chk_jobs_schedule_v3",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK ((((schedule_type IS NULL) AND (schedule_start_date IS NULL) AND (schedule_end_date IS NULL)) OR (((schedule_type)::text = 'ONE_TIME'::text) AND (schedule_start_date IS NULL) AND (schedule_end_date IS NULL)) OR (((schedule_type)::text = 'WEEKLY'::text) AND (schedule_start_date IS NOT NULL) AND ((schedule_end_date IS NULL) OR (schedule_end_date >= schedule_start_date)))))"
+    },
+    {
+      "table_name": "job_posts",
+      "conname": "chk_jobs_status_v3",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK (((status)::text = ANY (ARRAY[('RECRUITING'::character varying)::text, ('FILLED'::character varying)::text, ('COMPLETED'::character varying)::text, ('EXPIRED'::character varying)::text, ('CANCELLED'::character varying)::text])))"
+    },
+    {
+      "table_name": "job_posts",
+      "conname": "job_posts_category_id_fkey",
+      "contype": "f",
+      "convalidated": true,
+      "definition": "FOREIGN KEY (category_id) REFERENCES job_categories(category_id) ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "job_posts",
+      "conname": "job_posts_check",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK ((salary_max >= salary_min))"
+    },
+    {
+      "table_name": "job_posts",
+      "conname": "job_posts_city_check",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK ((btrim((city)::text) <> ''::text))"
+    },
+    {
+      "table_name": "job_posts",
+      "conname": "job_posts_description_check",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK ((btrim(description) <> ''::text))"
+    },
+    {
+      "table_name": "job_posts",
+      "conname": "job_posts_employer_id_fkey",
+      "contype": "f",
+      "convalidated": true,
+      "definition": "FOREIGN KEY (employer_id) REFERENCES employer_profiles(user_id) ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "job_posts",
+      "conname": "job_posts_location_detail_check",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK ((btrim((location_detail)::text) <> ''::text))"
+    },
+    {
+      "table_name": "job_posts",
+      "conname": "job_posts_pkey",
+      "contype": "p",
+      "convalidated": true,
+      "definition": "PRIMARY KEY (job_id)"
+    },
+    {
+      "table_name": "job_posts",
+      "conname": "job_posts_salary_min_check",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK ((salary_min >= (0)::numeric))"
+    },
+    {
+      "table_name": "job_posts",
+      "conname": "job_posts_salary_unit_check",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK (((salary_unit)::text = ANY (ARRAY[('HOUR'::character varying)::text, ('DAY'::character varying)::text, ('SHIFT'::character varying)::text, ('MONTH'::character varying)::text])))"
+    },
+    {
+      "table_name": "job_posts",
+      "conname": "job_posts_title_check",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK ((btrim((title)::text) <> ''::text))"
+    },
+    {
+      "table_name": "job_posts",
+      "conname": "job_posts_work_time_check",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK ((btrim(work_time) <> ''::text))"
+    },
+    {
+      "table_name": "job_time_slots",
+      "conname": "chk_job_slot_shape",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK ((((day_of_week IS NOT NULL) AND ((day_of_week >= 1) AND (day_of_week <= 7)) AND (start_time IS NOT NULL) AND (end_time IS NOT NULL) AND (start_time <> end_time) AND (start_at IS NULL) AND (end_at IS NULL)) OR ((day_of_week IS NULL) AND (start_time IS NULL) AND (end_time IS NULL) AND (start_at IS NOT NULL) AND (end_at IS NOT NULL) AND (end_at > start_at))))"
+    },
+    {
+      "table_name": "job_time_slots",
+      "conname": "job_time_slots_job_id_day_of_week_start_time_end_time_key",
+      "contype": "u",
+      "convalidated": true,
+      "definition": "UNIQUE (job_id, day_of_week, start_time, end_time)"
+    },
+    {
+      "table_name": "job_time_slots",
+      "conname": "job_time_slots_job_id_fkey",
+      "contype": "f",
+      "convalidated": true,
+      "definition": "FOREIGN KEY (job_id) REFERENCES job_posts(job_id) ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "job_time_slots",
+      "conname": "job_time_slots_job_id_start_at_end_at_key",
+      "contype": "u",
+      "convalidated": true,
+      "definition": "UNIQUE (job_id, start_at, end_at)"
+    },
+    {
+      "table_name": "job_time_slots",
+      "conname": "job_time_slots_pkey",
+      "contype": "p",
+      "convalidated": true,
+      "definition": "PRIMARY KEY (job_slot_id)"
+    },
+    {
+      "table_name": "notifications",
+      "conname": "notifications_application_id_fkey",
+      "contype": "f",
+      "convalidated": true,
+      "definition": "FOREIGN KEY (application_id) REFERENCES applications(application_id) ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "notifications",
+      "conname": "notifications_message_check",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK ((btrim(message) <> ''::text))"
+    },
+    {
+      "table_name": "notifications",
+      "conname": "notifications_pkey",
+      "contype": "p",
+      "convalidated": true,
+      "definition": "PRIMARY KEY (notification_id)"
+    },
+    {
+      "table_name": "notifications",
+      "conname": "notifications_recipient_id_fkey",
+      "contype": "f",
+      "convalidated": true,
+      "definition": "FOREIGN KEY (recipient_id) REFERENCES users(user_id) ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "reviews",
+      "conname": "chk_reviews_distinct_users",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK ((reviewer_id <> reviewee_id))"
+    },
+    {
+      "table_name": "reviews",
+      "conname": "reviews_application_id_fkey",
+      "contype": "f",
+      "convalidated": true,
+      "definition": "FOREIGN KEY (application_id) REFERENCES applications(application_id) ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "reviews",
+      "conname": "reviews_pkey",
+      "contype": "p",
+      "convalidated": true,
+      "definition": "PRIMARY KEY (review_id)"
+    },
+    {
+      "table_name": "reviews",
+      "conname": "reviews_rating_check",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK (((rating >= 1) AND (rating <= 5)))"
+    },
+    {
+      "table_name": "reviews",
+      "conname": "reviews_reviewee_id_fkey",
+      "contype": "f",
+      "convalidated": true,
+      "definition": "FOREIGN KEY (reviewee_id) REFERENCES users(user_id) ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "reviews",
+      "conname": "reviews_reviewer_id_fkey",
+      "contype": "f",
+      "convalidated": true,
+      "definition": "FOREIGN KEY (reviewer_id) REFERENCES users(user_id) ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "reviews",
+      "conname": "uq_reviews_application_reviewer",
+      "contype": "u",
+      "convalidated": true,
+      "definition": "UNIQUE (application_id, reviewer_id)"
+    },
+    {
+      "table_name": "schema_migrations",
+      "conname": "schema_migrations_filename_key",
+      "contype": "u",
+      "convalidated": true,
+      "definition": "UNIQUE (filename)"
+    },
+    {
+      "table_name": "schema_migrations",
+      "conname": "schema_migrations_pkey",
+      "contype": "p",
+      "convalidated": true,
+      "definition": "PRIMARY KEY (version)"
+    },
+    {
+      "table_name": "student_availability_slots",
+      "conname": "student_availability_slots_check",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK ((start_time <> end_time))"
+    },
+    {
+      "table_name": "student_availability_slots",
+      "conname": "student_availability_slots_day_of_week_check",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK (((day_of_week >= 1) AND (day_of_week <= 7)))"
+    },
+    {
+      "table_name": "student_availability_slots",
+      "conname": "student_availability_slots_pkey",
+      "contype": "p",
+      "convalidated": true,
+      "definition": "PRIMARY KEY (availability_slot_id)"
+    },
+    {
+      "table_name": "student_availability_slots",
+      "conname": "student_availability_slots_student_id_day_of_week_start_tim_key",
+      "contype": "u",
+      "convalidated": true,
+      "definition": "UNIQUE (student_id, day_of_week, start_time, end_time)"
+    },
+    {
+      "table_name": "student_availability_slots",
+      "conname": "student_availability_slots_student_id_fkey",
+      "contype": "f",
+      "convalidated": true,
+      "definition": "FOREIGN KEY (student_id) REFERENCES student_profiles(user_id) ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "student_profiles",
+      "conname": "student_profiles_full_name_check",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK ((btrim((full_name)::text) <> ''::text))"
+    },
+    {
+      "table_name": "student_profiles",
+      "conname": "student_profiles_phone_check",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK (((phone IS NULL) OR ((phone)::text ~ '^[0-9]{10,11}$'::text)))"
+    },
+    {
+      "table_name": "student_profiles",
+      "conname": "student_profiles_pkey",
+      "contype": "p",
+      "convalidated": true,
+      "definition": "PRIMARY KEY (user_id)"
+    },
+    {
+      "table_name": "student_profiles",
+      "conname": "student_profiles_user_id_fkey",
+      "contype": "f",
+      "convalidated": true,
+      "definition": "FOREIGN KEY (user_id) REFERENCES users(user_id) ON DELETE RESTRICT"
+    },
+    {
+      "table_name": "users",
+      "conname": "chk_users_email_normalized",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK ((((email)::text <> ''::text) AND ((email)::text = lower(btrim((email)::text)))))"
+    },
+    {
+      "table_name": "users",
+      "conname": "chk_users_role",
+      "contype": "c",
+      "convalidated": true,
+      "definition": "CHECK (((role)::text = ANY (ARRAY[('STUDENT'::character varying)::text, ('EMPLOYER'::character varying)::text, ('ADMIN'::character varying)::text])))"
+    },
+    {
+      "table_name": "users",
+      "conname": "users_email_key",
+      "contype": "u",
+      "convalidated": true,
+      "definition": "UNIQUE (email)"
+    },
+    {
+      "table_name": "users",
+      "conname": "users_pkey",
+      "contype": "p",
+      "convalidated": true,
+      "definition": "PRIMARY KEY (user_id)"
+    }
+  ],
+  "indexes": [
+    {
+      "tablename": "application_selected_slots",
+      "indexname": "application_selected_slots_pkey",
+      "indexdef": "CREATE UNIQUE INDEX application_selected_slots_pkey ON public.application_selected_slots USING btree (application_id, job_slot_id)"
+    },
+    {
+      "tablename": "applications",
+      "indexname": "applications_cv_storage_key_key",
+      "indexdef": "CREATE UNIQUE INDEX applications_cv_storage_key_key ON public.applications USING btree (cv_storage_key)"
+    },
+    {
+      "tablename": "applications",
+      "indexname": "applications_pkey",
+      "indexdef": "CREATE UNIQUE INDEX applications_pkey ON public.applications USING btree (application_id)"
+    },
+    {
+      "tablename": "applications",
+      "indexname": "idx_applications_job_status",
+      "indexdef": "CREATE INDEX idx_applications_job_status ON public.applications USING btree (job_id, status)"
+    },
+    {
+      "tablename": "applications",
+      "indexname": "idx_applications_student",
+      "indexdef": "CREATE INDEX idx_applications_student ON public.applications USING btree (student_id, applied_at DESC)"
+    },
+    {
+      "tablename": "applications",
+      "indexname": "idx_apps_job_status",
+      "indexdef": "CREATE INDEX idx_apps_job_status ON public.applications USING btree (job_id, status)"
+    },
+    {
+      "tablename": "applications",
+      "indexname": "idx_apps_student_applied",
+      "indexdef": "CREATE INDEX idx_apps_student_applied ON public.applications USING btree (student_id, applied_at DESC)"
+    },
+    {
+      "tablename": "applications",
+      "indexname": "uq_applications_student_job",
+      "indexdef": "CREATE UNIQUE INDEX uq_applications_student_job ON public.applications USING btree (student_id, job_id)"
+    },
+    {
+      "tablename": "employer_profiles",
+      "indexname": "employer_profiles_pkey",
+      "indexdef": "CREATE UNIQUE INDEX employer_profiles_pkey ON public.employer_profiles USING btree (user_id)"
+    },
+    {
+      "tablename": "job_categories",
+      "indexname": "job_categories_name_key",
+      "indexdef": "CREATE UNIQUE INDEX job_categories_name_key ON public.job_categories USING btree (name)"
+    },
+    {
+      "tablename": "job_categories",
+      "indexname": "job_categories_pkey",
+      "indexdef": "CREATE UNIQUE INDEX job_categories_pkey ON public.job_categories USING btree (category_id)"
+    },
+    {
+      "tablename": "job_posts",
+      "indexname": "idx_jobs_category",
+      "indexdef": "CREATE INDEX idx_jobs_category ON public.job_posts USING btree (category_id)"
+    },
+    {
+      "tablename": "job_posts",
+      "indexname": "idx_jobs_employer_created",
+      "indexdef": "CREATE INDEX idx_jobs_employer_created ON public.job_posts USING btree (employer_id, created_at DESC)"
+    },
+    {
+      "tablename": "job_posts",
+      "indexname": "idx_jobs_status_created",
+      "indexdef": "CREATE INDEX idx_jobs_status_created ON public.job_posts USING btree (status, created_at DESC)"
+    },
+    {
+      "tablename": "job_posts",
+      "indexname": "job_posts_pkey",
+      "indexdef": "CREATE UNIQUE INDEX job_posts_pkey ON public.job_posts USING btree (job_id)"
+    },
+    {
+      "tablename": "job_time_slots",
+      "indexname": "idx_job_slots_job",
+      "indexdef": "CREATE INDEX idx_job_slots_job ON public.job_time_slots USING btree (job_id)"
+    },
+    {
+      "tablename": "job_time_slots",
+      "indexname": "job_time_slots_job_id_day_of_week_start_time_end_time_key",
+      "indexdef": "CREATE UNIQUE INDEX job_time_slots_job_id_day_of_week_start_time_end_time_key ON public.job_time_slots USING btree (job_id, day_of_week, start_time, end_time)"
+    },
+    {
+      "tablename": "job_time_slots",
+      "indexname": "job_time_slots_job_id_start_at_end_at_key",
+      "indexdef": "CREATE UNIQUE INDEX job_time_slots_job_id_start_at_end_at_key ON public.job_time_slots USING btree (job_id, start_at, end_at)"
+    },
+    {
+      "tablename": "job_time_slots",
+      "indexname": "job_time_slots_pkey",
+      "indexdef": "CREATE UNIQUE INDEX job_time_slots_pkey ON public.job_time_slots USING btree (job_slot_id)"
+    },
+    {
+      "tablename": "notifications",
+      "indexname": "idx_notifications_recipient",
+      "indexdef": "CREATE INDEX idx_notifications_recipient ON public.notifications USING btree (recipient_id, created_at DESC)"
+    },
+    {
+      "tablename": "notifications",
+      "indexname": "notifications_pkey",
+      "indexdef": "CREATE UNIQUE INDEX notifications_pkey ON public.notifications USING btree (notification_id)"
+    },
+    {
+      "tablename": "reviews",
+      "indexname": "idx_reviews_reviewee",
+      "indexdef": "CREATE INDEX idx_reviews_reviewee ON public.reviews USING btree (reviewee_id)"
+    },
+    {
+      "tablename": "reviews",
+      "indexname": "idx_reviews_reviewer",
+      "indexdef": "CREATE INDEX idx_reviews_reviewer ON public.reviews USING btree (reviewer_id)"
+    },
+    {
+      "tablename": "reviews",
+      "indexname": "reviews_pkey",
+      "indexdef": "CREATE UNIQUE INDEX reviews_pkey ON public.reviews USING btree (review_id)"
+    },
+    {
+      "tablename": "reviews",
+      "indexname": "uq_reviews_application_reviewer",
+      "indexdef": "CREATE UNIQUE INDEX uq_reviews_application_reviewer ON public.reviews USING btree (application_id, reviewer_id)"
+    },
+    {
+      "tablename": "schema_migrations",
+      "indexname": "schema_migrations_filename_key",
+      "indexdef": "CREATE UNIQUE INDEX schema_migrations_filename_key ON public.schema_migrations USING btree (filename)"
+    },
+    {
+      "tablename": "schema_migrations",
+      "indexname": "schema_migrations_pkey",
+      "indexdef": "CREATE UNIQUE INDEX schema_migrations_pkey ON public.schema_migrations USING btree (version)"
+    },
+    {
+      "tablename": "student_availability_slots",
+      "indexname": "student_availability_slots_pkey",
+      "indexdef": "CREATE UNIQUE INDEX student_availability_slots_pkey ON public.student_availability_slots USING btree (availability_slot_id)"
+    },
+    {
+      "tablename": "student_availability_slots",
+      "indexname": "student_availability_slots_student_id_day_of_week_start_tim_key",
+      "indexdef": "CREATE UNIQUE INDEX student_availability_slots_student_id_day_of_week_start_tim_key ON public.student_availability_slots USING btree (student_id, day_of_week, start_time, end_time)"
+    },
+    {
+      "tablename": "student_profiles",
+      "indexname": "student_profiles_pkey",
+      "indexdef": "CREATE UNIQUE INDEX student_profiles_pkey ON public.student_profiles USING btree (user_id)"
+    },
+    {
+      "tablename": "users",
+      "indexname": "users_email_key",
+      "indexdef": "CREATE UNIQUE INDEX users_email_key ON public.users USING btree (email)"
+    },
+    {
+      "tablename": "users",
+      "indexname": "users_pkey",
+      "indexdef": "CREATE UNIQUE INDEX users_pkey ON public.users USING btree (user_id)"
+    }
+  ],
+  "sequences": [
+    {
+      "sequencename": "applications_application_id_seq",
+      "data_type": "bigint",
+      "last_value": "1"
+    },
+    {
+      "sequencename": "job_categories_category_id_seq",
+      "data_type": "bigint",
+      "last_value": "21"
+    },
+    {
+      "sequencename": "job_posts_job_id_seq",
+      "data_type": "bigint",
+      "last_value": "4"
+    },
+    {
+      "sequencename": "job_time_slots_job_slot_id_seq",
+      "data_type": "bigint",
+      "last_value": "2"
+    },
+    {
+      "sequencename": "notifications_notification_id_seq",
+      "data_type": "bigint",
+      "last_value": "1"
+    },
+    {
+      "sequencename": "reviews_review_id_seq",
+      "data_type": "bigint",
+      "last_value": null
+    },
+    {
+      "sequencename": "student_availability_slots_availability_slot_id_seq",
+      "data_type": "bigint",
+      "last_value": "2"
+    },
+    {
+      "sequencename": "users_user_id_seq",
+      "data_type": "bigint",
+      "last_value": "10"
+    }
+  ],
+  "row_counts": [
+    {
+      "table": "application_selected_slots",
+      "count": "0"
+    },
+    {
+      "table": "applications",
+      "count": "1"
+    },
+    {
+      "table": "employer_profiles",
+      "count": "3"
+    },
+    {
+      "table": "job_categories",
+      "count": "3"
+    },
+    {
+      "table": "job_posts",
+      "count": "4"
+    },
+    {
+      "table": "job_time_slots",
+      "count": "2"
+    },
+    {
+      "table": "notifications",
+      "count": "1"
+    },
+    {
+      "table": "reviews",
+      "count": "0"
+    },
+    {
+      "table": "schema_migrations",
+      "count": "6"
+    },
+    {
+      "table": "student_availability_slots",
+      "count": "2"
+    },
+    {
+      "table": "student_profiles",
+      "count": "4"
+    },
+    {
+      "table": "users",
+      "count": "8"
+    }
+  ],
+  "cv_storage": {
+    "column": "cv_storage_key",
+    "references": 1,
+    "found": 1,
+    "missing": 0,
+    "unset": 0,
+    "scope": "target storage/v4/cv only; basename(key); existence check"
+  },
+  "foreign_key_orphans": [
+    {
+      "constraint": "application_selected_slots_application_id_fkey",
+      "orphans": "0"
+    },
+    {
+      "constraint": "application_selected_slots_job_slot_id_fkey",
+      "orphans": "0"
+    },
+    {
+      "constraint": "applications_job_id_fkey",
+      "orphans": "0"
+    },
+    {
+      "constraint": "applications_student_id_fkey",
+      "orphans": "0"
+    },
+    {
+      "constraint": "employer_profiles_user_id_fkey",
+      "orphans": "0"
+    },
+    {
+      "constraint": "job_posts_category_id_fkey",
+      "orphans": "0"
+    },
+    {
+      "constraint": "job_posts_employer_id_fkey",
+      "orphans": "0"
+    },
+    {
+      "constraint": "job_time_slots_job_id_fkey",
+      "orphans": "0"
+    },
+    {
+      "constraint": "notifications_application_id_fkey",
+      "orphans": "0"
+    },
+    {
+      "constraint": "notifications_recipient_id_fkey",
+      "orphans": "0"
+    },
+    {
+      "constraint": "reviews_application_id_fkey",
+      "orphans": "0"
+    },
+    {
+      "constraint": "reviews_reviewee_id_fkey",
+      "orphans": "0"
+    },
+    {
+      "constraint": "reviews_reviewer_id_fkey",
+      "orphans": "0"
+    },
+    {
+      "constraint": "student_availability_slots_student_id_fkey",
+      "orphans": "0"
+    },
+    {
+      "constraint": "student_profiles_user_id_fkey",
+      "orphans": "0"
+    }
+  ],
+  "integrity": [
+    {
+      "decisions_before_application": "0",
+      "jobs_wrong_owner_role": "0",
+      "applications_wrong_student_role": "0"
+    }
+  ]
+}

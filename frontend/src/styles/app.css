@@ -1,0 +1,19 @@
+:root { font-family: Inter, "Segoe UI", Arial, sans-serif; color: #172b39; background: #f4f7f8; font-synthesis: none; text-rendering: optimizeLegibility; }
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 280px; }
+.foundation { max-width: 780px; margin: 0 auto; padding: 80px 24px 36px; }
+.eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .14em; color: #526b7c; }
+h1 { font-size: clamp(2rem, 6vw, 3.3rem); line-height: 1.15; letter-spacing: -.035em; margin: 20px 0 14px; }
+.intro { color: #526573; font-size: 1.1rem; line-height: 1.7; }
+.status-card { margin-top: 38px; padding: 32px; background: #fff; border: 1px solid #dce5e9; border-radius: 18px; box-shadow: 0 12px 40px #19374608; }
+.badge { display: inline-block; padding: 7px 11px; border-radius: 6px; background: #edf3f7; color: #38576c; font-size: .8rem; font-weight: 600; }
+h2 { font-size: 1.5rem; margin: 24px 0 12px; }
+.status-card > p { line-height: 1.7; }
+.connection { display: flex; gap: 10px; align-items: center; font-weight: 600; margin: 26px 0 0; }
+.dot { width: 9px; height: 9px; border-radius: 50%; background: #738590; flex-shrink: 0; }
+.ready { color: #196348; } .ready .dot { background: #248a64; }
+.error { color: #a13e36; } .error .dot { background: #bc4b40; }
+button { margin-top: 18px; padding: 10px 18px; background: #215e7a; color: white; font: inherit; border: 0; border-radius: 7px; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 3px solid #4199c1; outline-offset: 4px; }
+footer { color: #637986; font-size: .85rem; margin-top: 32px; line-height: 1.6; }
+@media (max-width: 480px) { .foundation { padding-top: 42px; } .status-card { padding: 24px 20px; } .connection { font-size: .9rem; } }

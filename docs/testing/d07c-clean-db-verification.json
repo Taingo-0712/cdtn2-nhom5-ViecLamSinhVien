@@ -1,0 +1,70 @@
+{
+  "status": "PASS",
+  "database": "isolated cluster 127.0.0.1:55437 / student_jobs_nhom5_v4",
+  "postgresql": "16",
+  "clean_migrations": 8,
+  "rerun_skipped": 8,
+  "counts": {
+    "provinces": 34,
+    "wards": 3321
+  },
+  "post_migration_dump_restore": "PASS",
+  "legacy_preservation": [
+    {
+      "table": "application_selected_slots",
+      "count": 0,
+      "unchanged": true
+    },
+    {
+      "table": "applications",
+      "count": 1,
+      "unchanged": true
+    },
+    {
+      "table": "employer_profiles",
+      "count": 3,
+      "unchanged": true
+    },
+    {
+      "table": "job_categories",
+      "count": 3,
+      "unchanged": true
+    },
+    {
+      "table": "job_posts",
+      "count": 4,
+      "unchanged": true
+    },
+    {
+      "table": "job_time_slots",
+      "count": 2,
+      "unchanged": true
+    },
+    {
+      "table": "notifications",
+      "count": 1,
+      "unchanged": true
+    },
+    {
+      "table": "reviews",
+      "count": 0,
+      "unchanged": true
+    },
+    {
+      "table": "student_availability_slots",
+      "count": 2,
+      "unchanged": true
+    },
+    {
+      "table": "student_profiles",
+      "count": 4,
+      "unchanged": true
+    },
+    {
+      "table": "users",
+      "count": 8,
+      "unchanged": true
+    }
+  ],
+  "captured_at": "2026-11-24T11:49:16.327Z"
+}

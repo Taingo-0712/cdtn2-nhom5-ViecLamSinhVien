@@ -1,0 +1,5 @@
+{
+  "status": "FAIL_BEFORE_FIX",
+  "observed": "Original script runtime failed; Git function shadowed git executable and recursed. After renaming, runtime exposed multiple file names collapsed onto a single manifest line.",
+  "scope": "Temporary synthetic repository only; corrected script separately verified."
+}

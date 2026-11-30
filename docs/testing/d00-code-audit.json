@@ -1,0 +1,179 @@
+{
+  "captured_at": "2026-11-24T10:28:26.976Z",
+  "packages": [
+    {
+      "app": "backend",
+      "engines": {
+        "node": "24.12.0",
+        "npm": "11.6.2"
+      },
+      "scripts": {
+        "test": "node --test",
+        "dev": "node --watch --env-file-if-exists=.env src/server.js",
+        "start": "node --env-file-if-exists=.env src/server.js",
+        "db:migrate": "node --env-file-if-exists=.env scripts/migrate.js",
+        "db:seed:demo": "node --env-file-if-exists=.env scripts/seed-demo.js"
+      },
+      "dependencies": {
+        "bcryptjs": "3.0.3",
+        "cors": "2.8.6",
+        "express": "5.3.0",
+        "jsonwebtoken": "9.0.3",
+        "multer": "2.5.0",
+        "pg": "8.23.1"
+      },
+      "lockfile_version": 3,
+      "lock_root_matches": true
+    },
+    {
+      "app": "frontend",
+      "engines": {
+        "node": "24.12.0",
+        "npm": "11.6.2"
+      },
+      "scripts": {
+        "dev": "vite",
+        "build": "vite build",
+        "preview": "vite preview"
+      },
+      "dependencies": {
+        "react": "19.3.1",
+        "react-dom": "19.3.1",
+        "react-router-dom": "7.18.5"
+      },
+      "devDependencies": {
+        "@vitejs/plugin-react": "6.2.1",
+        "vite": "8.3.6"
+      },
+      "lockfile_version": 3,
+      "lock_root_matches": true
+    }
+  ],
+  "candidate_hashes": [
+    {
+      "source": "old",
+      "file": "backend/package.json",
+      "sha256": "5c716c1cb838398a0edea94487be8aae8b4386e4567a2087fc7ae294936c4105"
+    },
+    {
+      "source": "old",
+      "file": "backend/package-lock.json",
+      "sha256": "b7c52937a3711d6f29c4aa096dba7acce12ebee8b60a7649e5847495b489bfac"
+    },
+    {
+      "source": "old",
+      "file": "frontend/package.json",
+      "sha256": "5aab94fd11f8dbda7baacdf3924c6151ee00bdb20acdd824d2b9bb8e8d2491bf"
+    },
+    {
+      "source": "old",
+      "file": "frontend/package-lock.json",
+      "sha256": "6e8fe65310fd36e9e09a7492ea0cd1f3c70fade4aa80a6cffd06461111d029ac"
+    },
+    {
+      "source": "old",
+      "file": "backend/scripts/migrate.js",
+      "sha256": "be7ca1c599d398e5e3edbd6e0bf65513036b826054980d228a76945d5e4b05b9"
+    },
+    {
+      "source": "old",
+      "file": "backend/src/app.js",
+      "sha256": "713fed057ade48591563161f7571afc596a024c0922f02dde581e0b26f6af756"
+    },
+    {
+      "source": "old",
+      "file": "backend/src/middleware/requireAuth.js",
+      "sha256": "9f23086009d87ab89336ec252d662b204d3de850f554d908e09c30503ee70d59"
+    },
+    {
+      "source": "old",
+      "file": "frontend/src/api/httpClient.js",
+      "sha256": "dc448c15a1de5aacd00c442da4d6003a8d7b0ecffaa72f47998faa37a522e80d"
+    },
+    {
+      "source": "old",
+      "file": "frontend/src/auth/AuthContext.jsx",
+      "sha256": "265e492c07219dd51c5c49f61942b1f8acc7a5d5749b543a507c786dbc87ef44"
+    },
+    {
+      "source": "old",
+      "file": "frontend/src/routes/RequireRole.jsx",
+      "sha256": "4be984d41ff0b4ccfc65a0bf1aaf4202251dccd5fd13f071a070757d52ba5189"
+    },
+    {
+      "source": "copy",
+      "file": "backend/package.json",
+      "sha256": "5c716c1cb838398a0edea94487be8aae8b4386e4567a2087fc7ae294936c4105"
+    },
+    {
+      "source": "copy",
+      "file": "backend/package-lock.json",
+      "sha256": "b7c52937a3711d6f29c4aa096dba7acce12ebee8b60a7649e5847495b489bfac"
+    },
+    {
+      "source": "copy",
+      "file": "frontend/package.json",
+      "sha256": "5aab94fd11f8dbda7baacdf3924c6151ee00bdb20acdd824d2b9bb8e8d2491bf"
+    },
+    {
+      "source": "copy",
+      "file": "frontend/package-lock.json",
+      "sha256": "6e8fe65310fd36e9e09a7492ea0cd1f3c70fade4aa80a6cffd06461111d029ac"
+    },
+    {
+      "source": "copy",
+      "file": "backend/scripts/migrate.js",
+      "sha256": "be7ca1c599d398e5e3edbd6e0bf65513036b826054980d228a76945d5e4b05b9"
+    },
+    {
+      "source": "copy",
+      "file": "backend/src/app.js",
+      "sha256": "e8affb103f4a03979e255cc41e1fb1e128cdbec788b355aa41c7fef4aecbc902"
+    },
+    {
+      "source": "copy",
+      "file": "backend/src/middleware/requireAuth.js",
+      "sha256": "9f23086009d87ab89336ec252d662b204d3de850f554d908e09c30503ee70d59"
+    },
+    {
+      "source": "copy",
+      "file": "backend/src/services/workflowService.js",
+      "sha256": "276f44a10b27175df8266f35a8d6a722518480ac1e3ba642db35902965fa3a00"
+    },
+    {
+      "source": "copy",
+      "file": "backend/src/services/matchingService.js",
+      "sha256": "19d2232ea4cbaa92e42d5d70cc9b4a485d366dc6eae2402c88076f044fd32288"
+    },
+    {
+      "source": "copy",
+      "file": "backend/src/services/scheduleRules.js",
+      "sha256": "af491e96cf0a925d7c52510488bcc2bbdc0d5950915041032aa2aecdef6ba695"
+    },
+    {
+      "source": "copy",
+      "file": "backend/src/workers/jobLifecycleWorker.js",
+      "sha256": "213444a3048aae100559e9355d28f95ca8eee391ced87cf47bfa1063e8dc2722"
+    },
+    {
+      "source": "copy",
+      "file": "frontend/src/api/httpClient.js",
+      "sha256": "dc448c15a1de5aacd00c442da4d6003a8d7b0ecffaa72f47998faa37a522e80d"
+    },
+    {
+      "source": "copy",
+      "file": "frontend/src/auth/AuthContext.jsx",
+      "sha256": "265e492c07219dd51c5c49f61942b1f8acc7a5d5749b543a507c786dbc87ef44"
+    },
+    {
+      "source": "copy",
+      "file": "frontend/src/routes/RequireRole.jsx",
+      "sha256": "4be984d41ff0b4ccfc65a0bf1aaf4202251dccd5fd13f071a070757d52ba5189"
+    },
+    {
+      "source": "copy",
+      "file": "frontend/src/components/JobEditor.jsx",
+      "sha256": "d2216be050dea9f29f25e82489affaa14705d83f5148b2f5b30c11ecdb2bda88"
+    }
+  ]
+}

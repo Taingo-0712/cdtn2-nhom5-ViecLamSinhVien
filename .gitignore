@@ -30,3 +30,6 @@ storage/
 ~$*
 .DS_Store
 Thumbs.db
+
+# Browser automation scratch; reviewed evidence belongs in docs/testing.
+/.playwright-mcp/

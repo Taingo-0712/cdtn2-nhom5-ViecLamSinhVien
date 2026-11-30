@@ -1,0 +1,27 @@
+{
+  "captured_at": "2026-11-24T10:54:34.116Z",
+  "status": "PASS",
+  "scope": "Exactly three SRS edits; two D03 ZIP names in local context Word/Markdown",
+  "srs": {
+    "pages": 23,
+    "changed_pages": [
+      "page-1.png",
+      "page-15.png",
+      "page-18.png"
+    ],
+    "file": "docs/SRS_Nhom5_v2.1_PhamVi_v4.1.docx",
+    "sha256": "1919534d58544cf7c805e465ac7af8ea6542ec5f63b50fa922134da0f1844a01",
+    "markdown": "docs/srs-v4.1-hieu-chinh-d00.md",
+    "sections": [
+      "BR7",
+      "BR47",
+      "Nguồn"
+    ]
+  },
+  "context": {
+    "pages": 29,
+    "local_only": true,
+    "zip_names_synchronized": 2
+  },
+  "render_method": "Packaged render_docx.py + bundled Python + installed LibreOffice + runtime Poppler; preview artifacts kept in ignored ai-context only"
+}

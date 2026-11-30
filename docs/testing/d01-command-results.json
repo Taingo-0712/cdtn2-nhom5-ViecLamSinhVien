@@ -1,0 +1,22 @@
+{
+  "captured_at": "2026-11-24T12:43:56.139Z",
+  "base_sha": "26cd647570b05300303fd2a527c75bea596e6727",
+  "commands": [
+    {
+      "command": "npm test --prefix backend",
+      "chunk_id": "9350d6",
+      "wall_time_seconds": 4.056322,
+      "exit_code": 0,
+      "original_token_count": 415,
+      "output": "\n> backend@1.0.0 test\n> node --env-file-if-exists=.env --test\n\n✔ Cấu hình từ chối DB nguồn, DB khác, URL sai và query override (2.4989ms)\n✔ Engine migration chặn DB nguồn trước mọi lock/DDL/ghi (client giả lập) (60.6767ms)\n✔ Health thất bại trả 503 và không lộ lỗi DB (probe giả lập) (164.3901ms)\n✔ Chưa mount API các đợt sau hoặc route xác minh NTD (95.3603ms)\n✔ PostgreSQL thật: DB đích, timezone, checksum migration và health HTTP (382.0945ms)\n✔ D01 PostgreSQL + HTTP: default visibility, stable pagination, exact summary DTO (504.0771ms)\n✔ D01 PostgreSQL + HTTP: list predicate differs from detail; five states, pending/rejected/locked hidden (175.9862ms)\n✔ D01 PostgreSQL + HTTP: detail slot shape, night/Sunday, legacy, started+future, no internal metadata (43.0411ms)\n✔ D01 PostgreSQL + HTTP: IDs, pagination, duplicate/unknown query, GET body and auth never downgraded (109.1538ms)\n✔ D01: contract query shapes validated; advanced filtering explicitly deferred, never silently ignored (8.0442ms)\n✔ D01: weekly effective dates, exact start boundary, Sunday night and future opportunities (0.9491ms)\n✔ API-27/28 thật: dữ liệu chính thức, DTO, sort, mã 0 đầu, toàn bộ quan hệ cha (946.2408ms)\n✔ API-27/28 thật: query thiếu/lạ/lặp/bracket/injection/quá dài/GET body trả 400 đúng envelope (115.8399ms)\n✔ PostgreSQL thật: seed lặp, FK ghép, ngừng dùng/đọc lịch sử, rollback trên schema test sạch (469.6147ms)\nℹ tests 14\nℹ suites 0\nℹ pass 14\nℹ fail 0\nℹ cancelled 0\nℹ skipped 0\nℹ todo 0\nℹ duration_ms 2240.0228\n"
+    },
+    {
+      "command": "npm run build --prefix frontend",
+      "chunk_id": "b0197f",
+      "wall_time_seconds": 3.5851208,
+      "exit_code": 0,
+      "original_token_count": 97,
+      "output": "\n> frontend@1.0.0 build\n> vite build\n\nvite v8.3.6 building client environment for production...\ntransforming...\n✓ 37 modules transformed.\nrendering chunks...\ncomputing gzip size...\ndist/index.html                   0.53 kB │ gzip:  0.35 kB\ndist/assets/index-CJ2tDkVt.css   20.03 kB │ gzip:  5.06 kB\ndist/assets/index-CDP_GW6t.js   285.97 kB │ gzip: 90.19 kB\n\n✓ built in 943ms\n"
+    }
+  ]
+}

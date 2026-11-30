@@ -59,7 +59,7 @@ Phiên bản package là baseline từ mã nguồn tham khảo, không khẳng �
 
 ## 4. Cấu trúc repository
 
-Cây thư mục mục tiêu (các app và file cấu hình sẽ có sau khi D00 khởi tạo và kiểm chứng):
+Cấu trúc nền FE/BE đã được tạo trong D00; module nghiệp vụ được bổ sung theo từng đợt:
 
 ```text
 cdtn2-nhom5-ViecLamSinhVien/
@@ -90,7 +90,7 @@ cdtn2-nhom5-ViecLamSinhVien/
     └── testing/
 ```
 
-Tên file/module chi tiết theo tài liệu Công nghệ và mã nguồn thực tế. Không coi cây mục tiêu là danh sách file đã tồn tại.
+Backend hiện có config, middleware, health và test; frontend có màn nền và HTTP client. Chưa có routes/services/pages nghiệp vụ trong cây mục tiêu.
 
 ## 5. Tài liệu và thứ tự triển khai
 
@@ -121,7 +121,7 @@ D01, D02, D04, D05, D11 có các checkpoint nền hoặc kiểm thử hồi quy 
 
 ## 6. Cài đặt và chạy thử (Windows / PowerShell)
 
-> **Trạng thái tại D00:** repo mới được kiểm kê mới có tài liệu, chưa có bằng chứng ứng dụng build/test thành công. Các lệnh cài/chạy bên dưới là quy trình mục tiêu, chỉ thực hiện sau khi có mã nguồn, lockfile, cấu hình và DB đích đã kiểm chứng. Không chạy migration để thử trên DB nguồn.
+> **Trạng thái D00 ngày 24/11/2026:** DB đích đã restore/đối chiếu; khung backend test và frontend build đạt, health kết nối PostgreSQL thật. Kiểm tra trực tiếp qua Playwright MCP edge-browser đã PASS (desktop/mobile/loading/lỗi/thử lại); đã đủ điều kiện chốt D00 theo ngoại lệ không tạo ZIP. Xem [báo cáo D00](docs/planning/d00-kiem-ke.md) và [bằng chứng](docs/testing/tai.md). Không chạy migration trên DB nguồn.
 
 ### 6.1. Chuẩn bị repository và môi trường
 
@@ -168,14 +168,14 @@ Câu cuối chỉ chạy khi bảng `schema_migrations` tồn tại. Phải xác
 
 ### 6.3. Cấu hình môi trường
 
-Sau khi D00 tạo `.env.example` cho từng app, sao chép vào `.env` cục bộ **nếu chưa có file `.env`** (không ghi đè cấu hình hiện tại).
+Sao chép `.env.example` vào `.env` cục bộ **nếu chưa có file `.env`** (không ghi đè cấu hình hiện tại).
 
 ```powershell
 if (!(Test-Path .\backend\.env)) { Copy-Item .\backend\.env.example .\backend\.env }
 if (!(Test-Path .\frontend\.env)) { Copy-Item .\frontend\.env.example .\frontend\.env }
 ```
 
-Cấu hình Backend dự kiến, đối chiếu `.env.example` và module config thực tế:
+Cấu hình Backend theo `.env.example` và module config thực tế:
 
 ```dotenv
 PORT=8080
@@ -183,8 +183,7 @@ CORS_ORIGIN=http://localhost:5173
 DB_URL=postgresql://localhost:5432/student_jobs_nhom5_v4
 DB_USERNAME=<tai_khoan_postgresql_local>
 DB_PASSWORD=<mat_khau_local>
-JWT_SECRET=<secret_ngau_nhien_rieng>
-APP_STORAGE_DIR=<duong_dan_storage_v4_rieng>
+APP_STORAGE_DIR=../storage/v4
 ```
 
 Frontend:
@@ -202,12 +201,12 @@ Chỉ thực hiện khi package/lockfile đã có và đúng phạm vi, DB đíc
 ```powershell
 Set-Location .\backend
 npm ci
-npm run db:migrate
+npm run db:check
 npm test
 npm run dev
 ```
 
-`npm ci` cài theo lockfile. Nếu thiếu lockfile hoặc script chưa tồn tại, dừng và kiểm tra `package.json` thay vì tự đổi công nghệ. `npm run db:seed:demo` chỉ chạy trên DB thử nghiệm được chỉ định sau khi xác minh script không phá dữ liệu cần giữ; không chạy mặc định trên bản sao chứa dữ liệu cần bảo toàn.
+`npm ci` cài theo lockfile. `db:check` chỉ đọc lịch sử/checksum V001–V006; D00 không chạy seed hoặc migration mở rộng. `db:migrate` chỉ dùng ở đợt được giao sau khi duyệt SQL và DB đích. Config và engine chặn DB nguồn. JWT được tích hợp tại D02; D00 chưa cần JWT_SECRET và chưa mount auth.
 
 Mở Terminal khác để kiểm tra server:
 
@@ -215,7 +214,7 @@ Mở Terminal khác để kiểm tra server:
 Invoke-RestMethod -Uri http://localhost:8080/health
 ```
 
-Health check chỉ xác nhận endpoint sức khỏe phản hồi, không thay thế kiểm thử API, DB và E2E.
+Health check kiểm tra kết nối DB đích: HTTP 200 khi PostgreSQL sẵn sàng, 503 nếu không kết nối được. Nó không thay thế kiểm thử nghiệp vụ và E2E.
 
 ### 6.5. Chạy Frontend
 
@@ -258,12 +257,12 @@ Bằng chứng đã ghi nhận trong D00 (không phải trạng thái GitHub tr�
 
 | Hạng mục | Trạng thái |
 |---|---|
-| Repository | Repo mới; tài liệu nền v4.0 đã push lên main tại `e3f454a8502a271f6fa7b147729e7bf77ffe660f`; kiểm lại HEAD hiện tại. |
+| Repository | BASE_SHA `e8ade65ed57c6929846498c95510352cfb61ce05`, nhánh main; checkpoint xem [báo cáo chốt](docs/planning/d00-checkpoint.md). |
 | Môi trường | Git 2.50.1, Node 24.12.0, npm 11.6.2 và PostgreSQL 16.15 đã được ghi nhận. |
-| Database nguồn | pgAdmin đã kết nối thành công; 11 bảng nghiệp vụ + `schema_migrations`; V001–V006 đã áp dụng. Chưa kiểm chứng checksum/cột đầy đủ. |
+| Database nguồn | Kiểm READ ONLY: 11 bảng nghiệp vụ + schema_migrations; 6 checksum khớp, 67 constraint, 32 index, 15 FK không orphan. |
 | Phạm vi | v4.1 đã chốt bỏ xác minh NTD và các BR liên quan; đang đồng bộ tài liệu, Sprint Plan tạm hoãn. |
-| Database đích | Đã chọn sao chép sang `student_jobs_nhom5_v4`; chưa có bằng chứng backup/restore thành công. |
-| Ứng dụng và backup | Chưa có bằng chứng FE/BE, build/test/health hoặc script backup runtime đạt trong repo mới. |
-| D00 | Kiểm kê ban đầu đã thực hiện; **chưa nghiệm thu**. |
+| Database đích | Restore sang student_jobs_nhom5_v4; số dòng/fingerprint/ID/migration/index/8 sequence khớp; constraint tương đương; storage CV riêng khớp 1/1. |
+| Ứng dụng và backup | Backend 5 test PASS; frontend build PASS; health và HTTP client FE–BE–DB thật PASS; backup script fixture 14 kiểm tra PASS. Trình duyệt trực tiếp Playwright MCP PASS. |
+| D00 | Các cổng kỹ thuật D00 đã PASS; Tài cho phép commit chốt nền, miễn hai ZIP riêng D00. |
 
-Tiếp theo: hoàn tất đồng bộ tài liệu v4.1; kiểm kê/backup/restore DB, xác minh checksum và storage; chốt phương án tái sử dụng code cũ có chọn lọc; khởi tạo FE/BE trong repo mới và kiểm thử; kiểm thử script backup Windows; ghi checkpoint và gói bàn giao trước khi bắt đầu D07C. Cập nhật README theo kết quả thật khi cấu hình hoặc script thay đổi; không ghi trạng thái hoàn thành theo kế hoạch.
+Tiếp theo: Tài kiểm checkpoint D00. D00 được miễn FullBackup/ChangedFiles và bàn giao ZIP theo xác nhận ngày24/11/2026; backup DB/storage vẫn giữ. Từ D07C áp dụng đầy đủ hai ZIP. Không tự push, merge hoặc chuyển D07C. [Phương án checkpoint D00](docs/planning/d00-checkpoint.md) liệt kê đúng file dự kiến chốt; DB dump/storage được sao lưu riêng ngoài Git.

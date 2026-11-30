@@ -1,0 +1,337 @@
+{
+  "source_sha256": "d4a8ece8c02334bd428b661d835357c6736ad2646ac32f473707b0842fe6895a",
+  "provinces": 34,
+  "wards": 3321,
+  "unique_ward_codes": 3321,
+  "orphan_wards": 0,
+  "type_counts": {
+    "Phường": 709,
+    "Xã": 2599,
+    "Đặc khu": 13
+  },
+  "normalizations": [
+    {
+      "ward_code": "00070",
+      "before": "Phường \nHoàn Kiếm",
+      "after": "Phường Hoàn Kiếm"
+    },
+    {
+      "ward_code": "00385",
+      "before": "Xã Trung Giã ",
+      "after": "Xã Trung Giã"
+    },
+    {
+      "ward_code": "00622",
+      "before": "Phường Xuân Phương ",
+      "after": "Phường Xuân Phương"
+    },
+    {
+      "ward_code": "09552",
+      "before": "Phường Kiến Hưng ",
+      "after": "Phường Kiến Hưng"
+    },
+    {
+      "ward_code": "09706",
+      "before": "Xã Yên Bài ",
+      "after": "Xã Yên Bài"
+    },
+    {
+      "ward_code": "09784",
+      "before": "Xã Đan Phượng",
+      "after": "Xã Đan Phượng"
+    },
+    {
+      "ward_code": "09931",
+      "before": "Xã Hưng Đạo ",
+      "after": "Xã Hưng Đạo"
+    },
+    {
+      "ward_code": "09952",
+      "before": "Xã Phú Cát ",
+      "after": "Xã Phú Cát"
+    },
+    {
+      "ward_code": "10081",
+      "before": "Xã Trần Phú ",
+      "after": "Xã Trần Phú"
+    },
+    {
+      "ward_code": "10096",
+      "before": "Xã Hòa Phú ",
+      "after": "Xã Hòa Phú"
+    },
+    {
+      "ward_code": "10126",
+      "before": "Xã Bình Minh ",
+      "after": "Xã Bình Minh"
+    },
+    {
+      "ward_code": "10180",
+      "before": "Xã Dân Hòa ",
+      "after": "Xã Dân Hòa"
+    },
+    {
+      "ward_code": "00733",
+      "before": "Xã Sà Phìn ",
+      "after": "Xã Sà Phìn"
+    },
+    {
+      "ward_code": "02212",
+      "before": "Phường Nông Tiến ",
+      "after": "Phường Nông Tiến"
+    },
+    {
+      "ward_code": "02260",
+      "before": "Xã Hồng Thái ",
+      "after": "Xã Hồng Thái"
+    },
+    {
+      "ward_code": "02266",
+      "before": "Xã Lâm Bình ",
+      "after": "Xã Lâm Bình"
+    },
+    {
+      "ward_code": "02359",
+      "before": "Xã Tri Phú ",
+      "after": "Xã Tri Phú"
+    },
+    {
+      "ward_code": "02524",
+      "before": "Phường Bình Thuận ",
+      "after": "Phường Bình Thuận"
+    },
+    {
+      "ward_code": "02752",
+      "before": "Xã Pha Long ",
+      "after": "Xã Pha Long"
+    },
+    {
+      "ward_code": "03091",
+      "before": "Xã Chiềng Ken ",
+      "after": "Xã Chiềng Ken"
+    },
+    {
+      "ward_code": "04750",
+      "before": "Xã Bảo Ái ",
+      "after": "Xã Bảo Ái"
+    },
+    {
+      "ward_code": "20333",
+      "before": "Đặc khu Hoàng Sa",
+      "after": "Đặc khu Hoàng Sa"
+    },
+    {
+      "ward_code": "22015",
+      "before": " Phường Tuy Hòa",
+      "after": "Phường Tuy Hòa"
+    },
+    {
+      "ward_code": "22045",
+      "before": " Phường Bình Kiến",
+      "after": "Phường Bình Kiến"
+    },
+    {
+      "ward_code": "22051",
+      "before": " Phường Sông Cầu",
+      "after": "Phường Sông Cầu"
+    },
+    {
+      "ward_code": "22076",
+      "before": " Phường Xuân Đài",
+      "after": "Phường Xuân Đài"
+    },
+    {
+      "ward_code": "22240",
+      "before": "  Phường Phú Yên",
+      "after": "Phường Phú Yên"
+    },
+    {
+      "ward_code": "22258",
+      "before": " Phường Đông Hòa",
+      "after": "Phường Đông Hòa"
+    },
+    {
+      "ward_code": "22261",
+      "before": " Phường Hòa Hiệp",
+      "after": "Phường Hòa Hiệp"
+    },
+    {
+      "ward_code": "24121",
+      "before": " Phường Tân Lập",
+      "after": "Phường Tân Lập"
+    },
+    {
+      "ward_code": "24133",
+      "before": " Phường Buôn Ma Thuột",
+      "after": "Phường Buôn Ma Thuột"
+    },
+    {
+      "ward_code": "24154",
+      "before": " Phường Thành Nhất",
+      "after": "Phường Thành Nhất"
+    },
+    {
+      "ward_code": "24163",
+      "before": " Phường Tân An",
+      "after": "Phường Tân An"
+    },
+    {
+      "ward_code": "24169",
+      "before": " Phường Ea Kao",
+      "after": "Phường Ea Kao"
+    },
+    {
+      "ward_code": "24305",
+      "before": " Phường Buôn Hồ",
+      "after": "Phường Buôn Hồ"
+    },
+    {
+      "ward_code": "24340",
+      "before": " Phường Cư Bao",
+      "after": "Phường Cư Bao"
+    },
+    {
+      "ward_code": "24717",
+      "before": " Xã Đức An",
+      "after": "Xã Đức An"
+    },
+    {
+      "ward_code": "25588",
+      "before": "Xã Hảo Đước  ",
+      "after": "Xã Hảo Đước"
+    },
+    {
+      "ward_code": "27715",
+      "before": "Phường Khánh Hậu ",
+      "after": "Phường Khánh Hậu"
+    },
+    {
+      "ward_code": "31459",
+      "before": "Xã  Vĩnh Tường",
+      "after": "Xã Vĩnh Tường"
+    },
+    {
+      "ward_code": "31471",
+      "before": "Phường Long Mỹ  ",
+      "after": "Phường Long Mỹ"
+    },
+    {
+      "ward_code": "31927",
+      "before": "Xã Vĩnh Hậu  ",
+      "after": "Xã Vĩnh Hậu"
+    }
+  ],
+  "amended_wards_2026": [
+    {
+      "ward_code": "07294",
+      "name": "Phường Bố Hạ",
+      "decree": "Số: 388/NQ-UBTVQH16; Ngày: 04/08/2026"
+    },
+    {
+      "ward_code": "07375",
+      "name": "Phường Lạng Giang",
+      "decree": "Số: 388/NQ-UBTVQH16; Ngày: 04/08/2026"
+    },
+    {
+      "ward_code": "07399",
+      "name": "Phường Kép",
+      "decree": "Số: 388/NQ-UBTVQH16; Ngày: 04/08/2026"
+    },
+    {
+      "ward_code": "07444",
+      "name": "Phường Lục Nam",
+      "decree": "Số: 388/NQ-UBTVQH16; Ngày: 04/08/2026"
+    },
+    {
+      "ward_code": "07840",
+      "name": "Phường Hiệp Hoà",
+      "decree": "Số: 388/NQ-UBTVQH16; Ngày: 04/08/2026"
+    },
+    {
+      "ward_code": "09193",
+      "name": "Phường Yên Phong",
+      "decree": "Số: 388/NQ-UBTVQH16; Ngày: 04/08/2026"
+    },
+    {
+      "ward_code": "09292",
+      "name": "Phường Phù Lãng",
+      "decree": "Số: 388/NQ-UBTVQH16; Ngày: 04/08/2026"
+    },
+    {
+      "ward_code": "09313",
+      "name": "Phường Chi Lăng",
+      "decree": "Số: 388/NQ-UBTVQH16; Ngày: 04/08/2026"
+    },
+    {
+      "ward_code": "09319",
+      "name": "Phường Tiên Du",
+      "decree": "Số: 388/NQ-UBTVQH16; Ngày: 04/08/2026"
+    },
+    {
+      "ward_code": "09454",
+      "name": "Phường Gia Bình",
+      "decree": "Số: 388/NQ-UBTVQH16; Ngày: 04/08/2026"
+    },
+    {
+      "ward_code": "09475",
+      "name": "Phường Nhân Thắng",
+      "decree": "Số: 388/NQ-UBTVQH16; Ngày: 04/08/2026"
+    },
+    {
+      "ward_code": "09496",
+      "name": "Phường Lương Tài",
+      "decree": "Số: 388/NQ-UBTVQH16; Ngày: 04/08/2026"
+    },
+    {
+      "ward_code": "25270",
+      "name": "Phường Lộc Ninh",
+      "decree": "Số: 237/NQ-UBTVQH16; Ngày: 14/04/2026"
+    },
+    {
+      "ward_code": "25357",
+      "name": "Phường Tân Khai",
+      "decree": "Số: 237/NQ-UBTVQH16; Ngày: 14/04/2026"
+    },
+    {
+      "ward_code": "25363",
+      "name": "Phường Đồng Phú",
+      "decree": "Số: 237/NQ-UBTVQH16; Ngày: 14/04/2026"
+    },
+    {
+      "ward_code": "26116",
+      "name": "Phường Tân Phú",
+      "decree": "Số: 237/NQ-UBTVQH16; Ngày: 14/04/2026"
+    },
+    {
+      "ward_code": "26170",
+      "name": "Phường Trị An",
+      "decree": "Số: 237/NQ-UBTVQH16; Ngày: 14/04/2026"
+    },
+    {
+      "ward_code": "26248",
+      "name": "Phường Trảng Bom",
+      "decree": "Số: 237/NQ-UBTVQH16; Ngày: 14/04/2026"
+    },
+    {
+      "ward_code": "26326",
+      "name": "Phường Dầu Giây",
+      "decree": "Số: 237/NQ-UBTVQH16; Ngày: 14/04/2026"
+    },
+    {
+      "ward_code": "26368",
+      "name": "Phường Long Thành",
+      "decree": "Số: 237/NQ-UBTVQH16; Ngày: 14/04/2026"
+    },
+    {
+      "ward_code": "26425",
+      "name": "Phường Xuân Lộc",
+      "decree": "Số: 237/NQ-UBTVQH16; Ngày: 14/04/2026"
+    },
+    {
+      "ward_code": "26485",
+      "name": "Phường Nhơn Trạch",
+      "decree": "Số: 237/NQ-UBTVQH16; Ngày: 14/04/2026"
+    }
+  ],
+  "status": "PASS"
+}

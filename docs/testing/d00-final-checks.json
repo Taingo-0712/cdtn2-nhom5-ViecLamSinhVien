@@ -1,0 +1,175 @@
+{
+  "captured_at": "2026-11-24T11:15:02.279Z",
+  "base": "e8ade65ed57c6929846498c95510352cfb61ce05",
+  "branch": "main",
+  "checkpoint": null,
+  "status": "D00_ACCEPTED_COMMIT_AUTHORIZED",
+  "source_candidates_unchanged": true,
+  "checks": [
+    {
+      "command": "npm ci --prefix backend",
+      "status": "PASS",
+      "actual": "104 packages installed; exact baseline lockfile"
+    },
+    {
+      "command": "npm ci --prefix frontend",
+      "status": "PASS",
+      "actual": "23 packages installed; exact baseline lockfile"
+    },
+    {
+      "command": "npm ls --depth=0 --prefix backend; frontend",
+      "status": "PASS",
+      "actual": "No missing or invalid dependencies; no version upgrade"
+    },
+    {
+      "command": "npm test --prefix backend",
+      "status": "PASS",
+      "actual": "5 tests: config guard, migration source guard (mock), 503 health (mock), 404 business routes, real PostgreSQL/checksums/timezone/HTTP health"
+    },
+    {
+      "command": "npm run db:check --prefix backend",
+      "status": "PASS",
+      "actual": "6/6 checksum match; READ ONLY; no migration applied"
+    },
+    {
+      "command": "npm run build --prefix frontend",
+      "status": "PASS",
+      "actual": "Vite 8.3.6; 24 modules; production build"
+    },
+    {
+      "command": "npm start backend; npm run dev frontend",
+      "status": "PASS",
+      "actual": "localhost:8080 and localhost:5173 running"
+    },
+    {
+      "command": "node ai-context/d00-live-connection.cjs",
+      "status": "PASS",
+      "actual": "Actual Vite-transformed frontend httpClient -> real backend /health -> target PostgreSQL; HTTP 200, CORS; not a browser test"
+    },
+    {
+      "command": "Direct browser visual test",
+      "status": "PASS",
+      "actual": "Playwright MCP edge-browser: desktop1280/mobile360, loading, browser-only mock503, retry real200, unknown route/return, normal console0 errors/0 warnings; screenshots verified"
+    },
+    {
+      "command": "Frontend unit tests",
+      "status": "SKIP",
+      "actual": "No test script in baseline package; build and live client verified"
+    },
+    {
+      "command": "pg_dump snapshot + pg_restore single transaction",
+      "status": "PASS",
+      "actual": "Target absent checked twice; 12 table fingerprints/IDs/history/indexes/8 sequence states match; CHECK arrays deparse differently but exact canonical equivalence verified"
+    },
+    {
+      "command": "Target FK/storage checks READ ONLY",
+      "status": "PASS",
+      "actual": "15 FKs, zero orphans; copied CV 1/1 exists and hashes match"
+    },
+    {
+      "command": "render_docx.py SRS and context",
+      "status": "PASS",
+      "actual": "23 SRS pages; only pages 1/15/18 changed. Context 29 pages. Contact sheets reviewed; affected pages inspected full size; namespace-preserving patch."
+    },
+    {
+      "command": "Backup script runtime (previous D00 phase)",
+      "status": "PASS",
+      "actual": "14 fixture checks including Unicode paths/extraction/hash; script unchanged this phase"
+    },
+    {
+      "command": "D00 FullBackup / ChangedFiles / ZIP handoff",
+      "status": "NOT_REQUIRED",
+      "actual": "Explicit D00-only exception authorized by Tài on 24/11/2026. DB/storage backups retained; D07C onward still requires both ZIPs."
+    }
+  ],
+  "checkpoint_reference": "Commit chứa báo cáo này: git log -1 --format=%H -- docs/planning/d00-checkpoint.md. SHA thực ghi vào nhật ký local sau commit; không nhúng SHA tự tham chiếu.",
+  "acceptance_review": {
+    "at": "2026-11-24T11:26:04.453Z",
+    "base": "e8ade65ed57c6929846498c95510352cfb61ce05",
+    "branch": "main",
+    "authorized_commit_message": "D00: Hoàn thiện kiểm kê và chốt nền triển khai",
+    "blockers": [],
+    "evidence_reused": true,
+    "tests_rerun": false,
+    "reason": "No related application/DB/Word changes since PASS. Acceptance docs/local ZIP exception updated; .gitattributes added to preserve exact SQL bytes across Windows checkout and checked separately.",
+    "d00_zip_exception": {
+      "authorized_by": "Tài",
+      "date": "2026-11-24",
+      "full_backup": "NOT_REQUIRED",
+      "changed_files": "NOT_REQUIRED",
+      "zip_handoff": "NOT_REQUIRED",
+      "future_rounds": "D07C onward: both ZIPs still mandatory"
+    },
+    "artifact_validation": {
+      "migration_sha256": "6/6 match recorded target history",
+      "git_filters_preserve_sql_bytes": true,
+      "docx_sha256_matches_render": true,
+      "database_dump_sha256_matches": true,
+      "migration_checkout_policy": "PASS: six SQL hashes identical after index checkout with core.autocrlf=true and .gitattributes -text"
+    },
+    "source_fingerprints_sha256": {
+      "backend/.env.example": "d550c42f99d02a924fede805edaf13657b28fa362daea7f283f9fc51bc9a932b",
+      "backend/migrations/V001__create_users_profiles_categories.sql": "4532259fbb270350dcbb780fa6461662426ea41b25207f1621c34efe4ec6c318",
+      "backend/migrations/V002__create_job_posts.sql": "d7a39d3bf55743d47a1542be2005895776ee0875e87d14acf2604f63a6ad600e",
+      "backend/migrations/V003__create_applications.sql": "a3e2fabbbf0588fb19f19ef42f5fbe9f4205395583cd4086e775030072545ebd",
+      "backend/migrations/V004__create_reviews.sql": "861cf0dfe1a53bc38b246761ca8fed7a829da7944a7c9046ff9d0e722dbeefbe",
+      "backend/migrations/V005__add_demo_indexes.sql": "0455f4b3a3c09708d554ec2200bd507c7451bd53e866d96d5ec6db3f2886d090",
+      "backend/migrations/V006__full_e2e_schedule_applications.sql": "5d00b3e99ccd4e90dfc4d6bcf8257507da17bc53861191b70e52d6b7b4361e9a",
+      "backend/package-lock.json": "b7c52937a3711d6f29c4aa096dba7acce12ebee8b60a7649e5847495b489bfac",
+      "backend/package.json": "471e8f23fa0dfba03d4288ddff8656e71533874aa868ecbca3a0331403b7ba1d",
+      "backend/scripts/migrate.js": "6b3277174356b579aa9a11cfc217df3bcf477f6cab0179cc5e7a32c7b6fbbf58",
+      "backend/src/app.js": "2346c8880cfafb605b42c071d46967ef97a0d159776e8821ec86c19102f7e76c",
+      "backend/src/config/db.js": "495b961a931028c61852734f3c4c0d368adb53f0694f9bbba2905a53103a5fae",
+      "backend/src/middleware/errorHandler.js": "9f2ecf1353b04cbffb8606fa7e8a2935b1d665c2224a20fc4aff26a76ad62b09",
+      "backend/src/server.js": "591732573813fee3b92ddd7f7017c37933d258d8d87d7a9bb473caaa55a3fe37",
+      "backend/tests/foundation.test.js": "e32a8f2c3064fa987ea18c6ee952c2a43ba91ea03991a79a255555f826a26102",
+      "frontend/.env.example": "5df43efa989ffa4f3b57cf9247cb883b23c8f4a08e5a7971341c2b6ca7824001",
+      "frontend/index.html": "70479dd9282ed7e5d37ddd2bd88e3fdfeaddf8a50a94c404586d644a3f8e3a39",
+      "frontend/package-lock.json": "6e8fe65310fd36e9e09a7492ea0cd1f3c70fade4aa80a6cffd06461111d029ac",
+      "frontend/package.json": "5aab94fd11f8dbda7baacdf3924c6151ee00bdb20acdd824d2b9bb8e8d2491bf",
+      "frontend/src/App.jsx": "9baa7d85ea30e0f501f5fddf12f57d028ce154b4018a6b0fe3d34798c3cd215f",
+      "frontend/src/api/httpClient.js": "dc448c15a1de5aacd00c442da4d6003a8d7b0ecffaa72f47998faa37a522e80d",
+      "frontend/src/main.jsx": "7297571b2a85cb18e3941ca8e3c60fbb9ed5c2e879466dfdccc3131483e3ca12",
+      "frontend/src/styles/app.css": "f767729cff980c7f2364de9cd80d85de8153d2ec76ea50036ab3858ff2df459f",
+      "frontend/vite.config.js": "7a8539b0dc06d5dc278607009f6be2d17b5382d3c9e2b892d656895a52edbea2"
+    },
+    "git_checkout_verification": {
+      "status": "PASS",
+      "method": "git -c core.autocrlf=true checkout-index --all into separate TEMP directory; no application tests rerun",
+      "migrations": [
+        {
+          "file": "V001__create_users_profiles_categories.sql",
+          "sha256": "4532259fbb270350dcbb780fa6461662426ea41b25207f1621c34efe4ec6c318",
+          "status": "PASS"
+        },
+        {
+          "file": "V002__create_job_posts.sql",
+          "sha256": "d7a39d3bf55743d47a1542be2005895776ee0875e87d14acf2604f63a6ad600e",
+          "status": "PASS"
+        },
+        {
+          "file": "V003__create_applications.sql",
+          "sha256": "a3e2fabbbf0588fb19f19ef42f5fbe9f4205395583cd4086e775030072545ebd",
+          "status": "PASS"
+        },
+        {
+          "file": "V004__create_reviews.sql",
+          "sha256": "861cf0dfe1a53bc38b246761ca8fed7a829da7944a7c9046ff9d0e722dbeefbe",
+          "status": "PASS"
+        },
+        {
+          "file": "V005__add_demo_indexes.sql",
+          "sha256": "0455f4b3a3c09708d554ec2200bd507c7451bd53e866d96d5ec6db3f2886d090",
+          "status": "PASS"
+        },
+        {
+          "file": "V006__full_e2e_schedule_applications.sql",
+          "sha256": "5d00b3e99ccd4e90dfc4d6bcf8257507da17bc53861191b70e52d6b7b4361e9a",
+          "status": "PASS"
+        }
+      ],
+      "source_database_writes": false
+    }
+  },
+  "checkpoint_resolution": "own-containing-commit; exact SHA in ignored local progress and final response"
+}
