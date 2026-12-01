@@ -1,4 +1,7 @@
 import {httpClient} from './httpClient.js';
+export function getJobCategories({scope='selection',...options}={}) {
+  return httpClient('/api/job-categories?'+new URLSearchParams({scope}),{...options,skipAuth:true});
+}
 export function getJobs({page=1,size=6,status,signal}={}) {
   const query=new URLSearchParams({page:String(page),size:String(size)});
   if (status) query.set('status',status);

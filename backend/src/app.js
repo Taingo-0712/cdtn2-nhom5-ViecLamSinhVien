@@ -22,6 +22,7 @@ function createApp({ probe = checkDatabase, locationDb, authDb, jwtSecret, corsO
   app.use('/api', require('./routes/registrationRoutes').registrationRoutes({ db:authDb, secret:jwtSecret, storage:logoStorage }));
   app.use('/api', require('./routes/profileRoutes').profileRoutes({ db:authDb, secret:jwtSecret, storage:logoStorage }));
   app.use('/api/admin', require('./routes/adminRoutes').adminRoutes({ db:authDb, secret:jwtSecret }));
+  app.use('/api/job-categories', require('./routes/jobCategoryRoutes').jobCategoryRoutes({ db:authDb }));
   // D01 foundation: jobRoutes is intentionally NOT mounted here. Only the
   // isolated test app mounts it. Open public reads after D02/D07A/D15B/D07
   // integrate auth, schema, visibility and complete query semantics.
