@@ -51,3 +51,11 @@ test('D01: weekly effective dates, exact start boundary, Sunday night and future
   assert.equal(eligibleForList({...job,status:'FILLED'},undefined,now),false);assert.equal(canReadPublicDetail({...job,status:'FILLED'}),true);
   assert.equal(hasFutureSlot({schedule_type:'ONE_TIME',time_slots:[{start_at:now.toISOString()}]},now),false);
 });
+test('D07A API-09 fixture: schedule conjunction, effective dates and Vietnam overnight filter over HTTP',async()=>{
+  const getIds=async query=>{const r=await get('/api/jobs?'+new URLSearchParams(query));assert.equal(r.status,200,JSON.stringify(r.body));return r.body.data.map(j=>j.job_id);};
+  assert.deepEqual(await getIds({schedule_type:'WEEKLY',day_of_week:'7',time_from:'21:00',time_to:'03:00'}),['307','306','305','304','301']);
+  assert.deepEqual(await getIds({schedule_type:'WEEKLY',day_of_week:'7',time_from:'07:00',time_to:'13:00'}),[]);
+  assert.deepEqual(await getIds({schedule_type:'WEEKLY',date_from:'2025-01-01',date_to:'2025-12-31'}),[]);
+  assert.deepEqual(await getIds({schedule_type:'ONE_TIME',date_from:'2099-01-01',date_to:'2099-01-01',time_from:'21:00',time_to:'03:00'}),['308','302']);
+  assert.deepEqual(await getIds({schedule_type:'ONE_TIME',date_from:'2099-01-02',date_to:'2099-01-02',time_from:'00:00',time_to:'03:00'}),[]);
+});

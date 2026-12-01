@@ -12,8 +12,8 @@ async function openJobFixture() {
       await client.query(`CREATE TEMP TABLE ${table} (LIKE public.${table} INCLUDING DEFAULTS) ON COMMIT DROP`);
     await client.query(`ALTER TABLE pg_temp.users ADD COLUMN IF NOT EXISTS account_status varchar(16), ADD COLUMN IF NOT EXISTS token_version integer;
       ALTER TABLE pg_temp.employer_profiles ADD logo_url text;
-      ALTER TABLE pg_temp.job_posts ADD province_code varchar(16),ADD ward_code varchar(16),ADD moderation_status varchar(16),
-        ADD moderation_reason text,ADD moderated_at timestamptz,ADD moderated_by bigint`);
+      ALTER TABLE pg_temp.job_posts ADD COLUMN IF NOT EXISTS province_code varchar(16),ADD COLUMN IF NOT EXISTS ward_code varchar(16),ADD COLUMN IF NOT EXISTS moderation_status varchar(16),
+        ADD COLUMN IF NOT EXISTS moderation_reason text,ADD COLUMN IF NOT EXISTS moderated_at timestamptz,ADD COLUMN IF NOT EXISTS moderated_by bigint`);
     await client.query(`INSERT INTO pg_temp.users(user_id,email,password_hash,role,account_status,token_version) VALUES
       (101,'active@example.invalid','NOT_A_PASSWORD','EMPLOYER','ACTIVE',0),
       (102,'locked@example.invalid','NOT_A_PASSWORD','EMPLOYER','LOCKED',1),

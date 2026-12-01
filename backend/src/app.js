@@ -7,7 +7,7 @@ const { ApiError, errorHandler } = require('./middleware/errorHandler');
 function createApp({ probe = checkDatabase, locationDb, authDb, jwtSecret, corsOrigin, logoStorage } = {}) {
   const app = express();
   app.disable('x-powered-by');
-  app.use(cors({ origin: corsOrigin || process.env.CORS_ORIGIN || 'http://localhost:5173' }));
+  app.use(cors({ origin: corsOrigin || process.env.CORS_ORIGIN || 'http://localhost:5173',exposedHeaders:['Date','X-Job-Edit-Locked'] }));
   app.get('/health', async (req, res, next) => {
     res.set('Cache-Control', 'no-store');
     try {
@@ -23,8 +23,10 @@ function createApp({ probe = checkDatabase, locationDb, authDb, jwtSecret, corsO
   app.use('/api', require('./routes/profileRoutes').profileRoutes({ db:authDb, secret:jwtSecret, storage:logoStorage }));
   app.use('/api/admin', require('./routes/adminRoutes').adminRoutes({ db:authDb, secret:jwtSecret }));
   app.use('/api/job-categories', require('./routes/jobCategoryRoutes').jobCategoryRoutes({ db:authDb }));
-  // D01 foundation: jobRoutes is intentionally NOT mounted here. Only the
-  // isolated test app mounts it. Open public reads after D02/D07A/D15B/D07
+  app.use('/api', require('./routes/jobRoutes').employerJobRoutes({ db:authDb, secret:jwtSecret }));
+  // D07A mounts owner/student-history detail above; public list/detail remain
+  // gated until D15B. Only
+  // the isolated test app mounts public reads. Open them after D02/D07A/D15B/D07
   // integrate auth, schema, visibility and complete query semantics.
   app.use((req, res, next) => next(new ApiError(404, 'NOT_FOUND', 'Đường dẫn không tồn tại.')));
   app.use(errorHandler);

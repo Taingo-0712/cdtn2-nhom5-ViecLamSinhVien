@@ -269,7 +269,7 @@ Lịch rảnh WEEKLY của SV; có thể [] (chưa khai báo); độc lập lị
 
 ### 4.8. applications
 
-Đơn + CV PDF của một SV ứng tuyển một tin; trạng thái ứng tuyển độc lập trạng thái tin. Giữ các cột CV đã có ở V003.
+Đơn của một SV ứng tuyển một tin, CV PDF tùy chọn; trạng thái ứng tuyển độc lập trạng thái tin. Giữ bốn cột CV đã có ở V003, không thêm bảng/cột. Đây là schema mục tiêu D08/D09, chưa áp dụng DB trong lượt đồng bộ tài liệu 25/11/2026.
 
 | Cột | Kiểu PostgreSQL | NULL | Khóa / ràng buộc / diễn giải |
 | --- | --- | --- | --- |
@@ -278,12 +278,14 @@ Lịch rảnh WEEKLY của SV; có thể [] (chưa khai báo); độc lập lị
 | student_id | BIGINT | Không | FK → student_profiles(user_id). |
 | status | VARCHAR(16) | Không | DEFAULT PENDING; 5 trạng thái đơn hợp lệ. |
 | status_before_cancel | VARCHAR(16) | Có | NEW; chỉ lưu khi JOB_CANCELLED; giữ trạng thái ngay trước hủy. |
-| cv_storage_key | VARCHAR(255) | Không | UNIQUE; server tạo, không công khai storage path. |
-| cv_original_name | VARCHAR(255) | Không | Tên file gốc, CHECK không rỗng. |
-| cv_mime_type | VARCHAR(100) | Không | CHECK = 'application/pdf'. |
-| cv_size_bytes | INTEGER | Không | CHECK 1..5.242.880. |
+| cv_storage_key | VARCHAR(255) | Có | UNIQUE khi có giá trị; server tạo, không công khai storage path; NULL nếu không CV. |
+| cv_original_name | VARCHAR(255) | Có | Tên file gốc, CHECK không rỗng khi có CV; NULL nếu không CV. |
+| cv_mime_type | VARCHAR(100) | Có | CHECK = 'application/pdf' khi có CV; NULL nếu không CV. |
+| cv_size_bytes | INTEGER | Có | CHECK 1..5.242.880 khi có CV; NULL nếu không CV. |
 | applied_at | TIMESTAMPTZ | Không | DEFAULT CURRENT_TIMESTAMP. |
 | decided_at | TIMESTAMPTZ | Có | Thời điểm NTD APPROVED/REJECTED; không gán khi JOB_EXPIRED; không bị ghi đè khi hủy. |
+
+• Bốn trường cv_storage_key, cv_original_name, cv_mime_type, cv_size_bytes phải cùng NULL khi không nộp CV hoặc cùng NOT NULL khi có CV; CHECK num_nonnulls(cv_storage_key, cv_original_name, cv_mime_type, cv_size_bytes) IN (0,4), kèm các CHECK nội dung khi có CV. UNIQUE(cv_storage_key) vẫn giữ và cho phép nhiều đơn có key NULL. Bảo toàn metadata/file CV cũ.
 
 • UNIQUE(student_id,job_id), UNIQUE(cv_storage_key). Không cho ứng tuyển lại vào một tin dù trạng thái đã REJECTED/JOB_EXPIRED/JOB_CANCELLED.
 
@@ -449,7 +451,7 @@ Matching không chặn tự tìm tin hoặc API-13 chọn ca; không tự kiểm
 | Đăng tin | Khóa user/profile NTD, role EMPLOYER + ACTIVE, token_version hợp lệ, danh mục và địa bàn active; INSERT job RECRUITING/PENDING + 1–21 ca cùng transaction. | API-08 / US06,43 |
 | Sửa tin | Chủ tin ACTIVE, RECRUITING, chưa có bất kỳ đơn; lưu job/ca nguyên tử, set PENDING và xóa metadata quyết định hiện tại; có đơn chặn toàn bộ sửa nội dung. | API-11 / US07 |
 | Thay lịch rảnh | Xác thực STUDENT; kiểm tra toàn bộ 0–21 slot; lock profile, DELETE/INSERT cùng transaction. | API-25 / US42 |
-| Nộp đơn | Khóa và kiểm tra lại quyền, chủ tin và tin; APPROVED + RECRUITING + đủ điều kiện nhận đơn; INSERT application + selected_slots; bù trừ file CV nếu lỗi. | API-13 / US12 |
+| Nộp đơn | Khóa và kiểm tra lại quyền, chủ tin và tin; APPROVED + RECRUITING + đủ điều kiện nhận đơn; INSERT application + selected_slots; CV tùy chọn; chỉ bù trừ file CV mới nếu có file và lỗi. | API-13 / US12 |
 | Duyệt / từ chối | Khóa user liên quan rồi job/đơn; chỉ PENDING; không duyệt mới SV LOCKED; duyệt khi còn ca tương lai, xác nhận duyệt muộn; ghi quyết định + notification cùng transaction. | API-18 / US14–15 |
 | JOB_EXPIRED | Worker khóa tin rồi đơn; nếu PENDING hết mọi cơ hội trong các ca đã chọn, chuyển JOB_EXPIRED + INSERT notification; lần chạy lại không trùng. | Worker / US16,22 |
 | Đóng tuyển thủ công | Khóa tin → phải ≥1 APPROVED, 0 PENDING; đổi RECRUITING→FILLED. KHÔNG tự từ chối đơn còn chờ. | API-19 / US18 |
@@ -497,7 +499,8 @@ Logo cũng nằm ngoài transaction DB: key ngẫu nhiên, kiểm tra chữ ký/
 | D — nền D03 / D15C | VNNN__extend_job_categories.sql | Thêm is_active trước đăng ký NTD/API-29; giữ category_id, kiểm trùng legacy trước ràng buộc. D15C hoàn thiện API quản trị, không tạo migration trùng. |
 | E — D03 | VNNN__extend_employer_profile.sql | Hồ sơ thường, FK ngành dùng chung, địa bàn, logo tùy chọn; không cột xác minh. |
 | F — D05 / D15B | VNNN__extend_jobs_moderation_location.sql | PENDING legacy chưa duyệt, FK địa bàn, predicate và quyền đồng bộ. |
-| G — hoàn thiện | VNNN__validate_v4_constraints.sql (nếu cần) | Kiểm tra backfill và constraints; chỉ SET NOT NULL khi dữ liệu đã đạt yêu cầu. |
+| G — D08 | VNNN__allow_optional_application_cv.sql (dự kiến, chưa tạo/chạy) | Migration mới tại D08: bỏ NOT NULL đồng bộ bốn cột CV, thêm CHECK cùng NULL/cùng có dữ liệu và giữ kiểm PDF/kích thước, UNIQUE; chọn số từ file và schema_migrations thực tế. Không sửa V003 hay migration đã chạy, không xóa/ghi đè CV cũ; đồng bộ API-13–17/UI tại D08/D09. |
+| H — hoàn thiện | VNNN__validate_v4_constraints.sql (nếu cần) | Kiểm tra backfill và constraints; chỉ SET NOT NULL khi dữ liệu đã đạt yêu cầu. |
 
 ### 8.3. Quy tắc chuyển tiếp
 
@@ -507,7 +510,7 @@ Logo cũng nằm ngoài transaction DB: key ngẫu nhiên, kiểm tra chữ ký/
 
 • users cũ ACTIVE nếu không có bằng chứng khóa; kiểm tra dữ liệu trước backfill, token_version=0; token thiếu claim phải login lại. Danh mục cũ TRUE nếu chưa có trạng thái; giữ ID. Hồ sơ/tin legacy có thể NULL địa bàn/trường mới chưa có dữ liệu; kiểm tra bắt buộc với tạo mới, không ép NOT NULL cứng.
 
-• Giữ city, location_detail, PK/FK, salary_min/max/unit, metadata CV, trạng thái vòng đời và lịch sử chọn ca. Tin legacy schedule_type=NULL vẫn không Matching và không suy lịch từ work_time; chỉ được đọc/nộp CV không ca khi đạt điều kiện duyệt/công khai và quy tắc legacy của SRS. Không đổi trạng thái đơn vì backfill hoặc kiểm duyệt.
+• Giữ city, location_detail, PK/FK, salary_min/max/unit, metadata CV, trạng thái vòng đời và lịch sử chọn ca. Tin legacy schedule_type=NULL vẫn không Matching và không suy lịch từ work_time; chỉ được đọc/nộp đơn có hoặc không CV, không ca khi đạt điều kiện duyệt/công khai và quy tắc legacy của SRS. Không đổi trạng thái đơn vì backfill hoặc kiểm duyệt.
 
 • Không triển khai công khai đồng thời giữa schema mới và code cũ không hiểu moderation/account_status. Dùng môi trường thử nghiệm hoặc cửa sổ bảo trì; chỉ mở tính năng sau khi API-01/02/05/06/07/08/09/10/11/13/23/26 và quyền các API bảo vệ đồng bộ. Kế hoạch rollback app/DB phải tránh bỏ chặn kiểm duyệt; không dùng DROP CASCADE hoặc reset DB thật.
 
@@ -541,7 +544,7 @@ Logo cũng nằm ngoài transaction DB: key ngẫu nhiên, kiểm tra chữ ký/
 | DB22 | Admin khóa SV/NTD có JWT còn hạn; thử mở khóa | JWT trước khóa bị chặn cả sau mở khóa; token_version tăng khi khóa; login mới; giữ lịch sử. |
 | DB23 | Danh mục ngừng sử dụng đang có tin | FK lịch sử còn; không chọn mới, không xóa cứng; race với đăng tin không tạo bản ghi trái điều kiện. |
 | DB24 | Chọn toàn tỉnh A và hai phường tỉnh B | OR nhóm địa bàn, AND lọc khác; FK ghép không cho phường sai tỉnh; tin legacy NULL không khớp sai. |
-| DB25 | Người ngoài truy cập CV hoặc đường dẫn storage; logo sai loại/size | CV bị chặn, không lộ key; logo đúng quyền và kiểm chữ ký, size ≤2 MiB. |
+| DB25 | Có CV/không CV, người ngoài truy cập CV, file CV cũ; logo sai loại/size | Có CV hợp lệ/không CV đều nộp được; bốn trường cùng NULL hoặc đủ dữ liệu, từ chối NULL một phần; API-14–16 cv:null, UI NTD "Ứng viên không nộp CV"; API-17 kiểm quyền trước 404 CV_NOT_FOUND, file mất 500 CV_UNAVAILABLE; giữ nguyên CV cũ/rollback/quyền; logo đúng quyền, chữ ký và ≤2 MiB. |
 | DB26 | Sửa tin đã duyệt chưa/có đơn, khóa NTD có đơn, duyệt SV LOCKED | Chưa có đơn về PENDING; có đơn chặn sửa; chặn thao tác NTD LOCKED/duyệt mới SV LOCKED; giữ lịch sử, worker vẫn chạy. |
 | DB27 | Dữ liệu cũ thiếu mã/file, có đơn và review | Migration giữ ID, số dòng và FK; không tự gán APPROVED; không xóa file/ca. |
 | DB28 | Dashboard có fixture đã biết | Năm số đếm khớp DB, không lộ PII; SHOULD, chưa nghiệm thu. |

@@ -485,7 +485,7 @@
         <mxCell id="applications_bg" value="" style="rounded=0;fillColor=#FFFFFF;strokeColor=#A8BCCB;" vertex="1" parent="applications">
           <mxGeometry x="0" y="0" width="540" height="351" as="geometry" />
         </mxCell>
-        <mxCell id="applications_head" value="applications&#10;Đơn ứng tuyển &amp; CV" style="rounded=0;fillColor=#17365C;strokeColor=#17365C;fontColor=#FFFFFF;fontSize=17;fontStyle=1;align=left;spacingLeft=12;whiteSpace=wrap;html=0;" vertex="1" parent="applications">
+        <mxCell id="applications_head" value="applications&#xa;Đơn ứng tuyển &amp; CV tùy chọn" style="rounded=0;fillColor=#17365C;strokeColor=#17365C;fontColor=#FFFFFF;fontSize=17;fontStyle=1;align=left;spacingLeft=12;whiteSpace=wrap;html=0;" vertex="1" parent="applications">
           <mxGeometry x="0" y="0" width="540" height="54" as="geometry" />
         </mxCell>
         <mxCell id="applications_f0" value="PK      application_id             BIGINT           NN" style="rounded=0;strokeColor=none;fillColor=#F0F4F8;fontColor=#18334D;fontSize=15;fontFamily=Consolas;align=left;spacingLeft=8;whiteSpace=wrap;html=0;" vertex="1" parent="applications">
@@ -503,16 +503,16 @@
         <mxCell id="applications_f4" value="·       status_before_cancel       VARCHAR(16)       ?" style="rounded=0;strokeColor=none;fillColor=#F0F4F8;fontColor=#18334D;fontSize=15;fontFamily=Consolas;align=left;spacingLeft=8;whiteSpace=wrap;html=0;" vertex="1" parent="applications">
           <mxGeometry x="2" y="162" width="536" height="27" as="geometry" />
         </mxCell>
-        <mxCell id="applications_f5" value="UQ      cv_storage_key             VARCHAR(255)     NN" style="rounded=0;strokeColor=none;fillColor=#FFFFFF;fontColor=#18334D;fontSize=15;fontFamily=Consolas;align=left;spacingLeft=8;whiteSpace=wrap;html=0;" vertex="1" parent="applications">
+        <mxCell id="applications_f5" value="UQ      cv_storage_key             VARCHAR(255)     NULL" style="rounded=0;strokeColor=none;fillColor=#FFFFFF;fontColor=#18334D;fontSize=15;fontFamily=Consolas;align=left;spacingLeft=8;whiteSpace=wrap;html=0;" vertex="1" parent="applications">
           <mxGeometry x="2" y="189" width="536" height="27" as="geometry" />
         </mxCell>
-        <mxCell id="applications_f6" value="·       cv_original_name           VARCHAR(255)     NN" style="rounded=0;strokeColor=none;fillColor=#F0F4F8;fontColor=#18334D;fontSize=15;fontFamily=Consolas;align=left;spacingLeft=8;whiteSpace=wrap;html=0;" vertex="1" parent="applications">
+        <mxCell id="applications_f6" value="·       cv_original_name           VARCHAR(255)     NULL" style="rounded=0;strokeColor=none;fillColor=#F0F4F8;fontColor=#18334D;fontSize=15;fontFamily=Consolas;align=left;spacingLeft=8;whiteSpace=wrap;html=0;" vertex="1" parent="applications">
           <mxGeometry x="2" y="216" width="536" height="27" as="geometry" />
         </mxCell>
-        <mxCell id="applications_f7" value="·       cv_mime_type               VARCHAR(100)     NN" style="rounded=0;strokeColor=none;fillColor=#FFFFFF;fontColor=#18334D;fontSize=15;fontFamily=Consolas;align=left;spacingLeft=8;whiteSpace=wrap;html=0;" vertex="1" parent="applications">
+        <mxCell id="applications_f7" value="·       cv_mime_type               VARCHAR(100)     NULL" style="rounded=0;strokeColor=none;fillColor=#FFFFFF;fontColor=#18334D;fontSize=15;fontFamily=Consolas;align=left;spacingLeft=8;whiteSpace=wrap;html=0;" vertex="1" parent="applications">
           <mxGeometry x="2" y="243" width="536" height="27" as="geometry" />
         </mxCell>
-        <mxCell id="applications_f8" value="·       cv_size_bytes              INTEGER          NN" style="rounded=0;strokeColor=none;fillColor=#F0F4F8;fontColor=#18334D;fontSize=15;fontFamily=Consolas;align=left;spacingLeft=8;whiteSpace=wrap;html=0;" vertex="1" parent="applications">
+        <mxCell id="applications_f8" value="·       cv_size_bytes              INTEGER          NULL" style="rounded=0;strokeColor=none;fillColor=#F0F4F8;fontColor=#18334D;fontSize=15;fontFamily=Consolas;align=left;spacingLeft=8;whiteSpace=wrap;html=0;" vertex="1" parent="applications">
           <mxGeometry x="2" y="270" width="536" height="27" as="geometry" />
         </mxCell>
         <mxCell id="applications_f9" value="·       applied_at                 TIMESTAMPTZ      NN" style="rounded=0;strokeColor=none;fillColor=#FFFFFF;fontColor=#18334D;fontSize=15;fontFamily=Consolas;align=left;spacingLeft=8;whiteSpace=wrap;html=0;" vertex="1" parent="applications">
@@ -1039,7 +1039,7 @@
         <mxCell id="a129" value="04  Ứng tuyển và CV" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=10;strokeColor=none;fillColor=#17365C;fontFamily=Arial;fontSize=18;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">
           <mxGeometry x="1405" y="559" width="1150" height="36" as="geometry" />
         </mxCell>
-        <mxCell id="a130" value="UQ(student_id, job_id), UQ(cv_storage_key); PDF ≤5 MiB, lưu riêng tư.&#10;PK kép (application_id, job_slot_id); Service kiểm ca cùng job; giữ lựa chọn lịch sử.&#10;Khóa toàn bộ sửa nội dung tin khi có bất kỳ đơn; duyệt muộn giữ decided_at." style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=10;strokeColor=#D5E1EA;fillColor=#F0F4F8;fontFamily=Arial;fontSize=16;fontColor=#18334D;fontStyle=0;" vertex="1" parent="1">
+        <mxCell id="a130" value="UQ(student_id, job_id), UQ(cv_storage_key); CV tùy chọn: PDF hợp lệ, không rỗng ≤5 MiB, riêng tư.&#xa;4 trường CV cùng NULL hoặc cùng có dữ liệu; migration mới D08, giữ CV cũ.&#xa;PK kép (application_id, job_slot_id); Service kiểm ca cùng job; giữ lựa chọn lịch sử.&#xa;Khóa toàn bộ sửa nội dung tin khi có bất kỳ đơn; duyệt muộn giữ decided_at." style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=10;strokeColor=#D5E1EA;fillColor=#F0F4F8;fontFamily=Arial;fontSize=16;fontColor=#18334D;fontStyle=0;" vertex="1" parent="1">
           <mxGeometry x="1405" y="595" width="1150" height="92" as="geometry" />
         </mxCell>
         <mxCell id="a131" value="05  Vòng đời và thời gian" style="text;html=0;whiteSpace=wrap;align=left;verticalAlign=middle;spacingLeft=10;strokeColor=none;fillColor=#17365C;fontFamily=Arial;fontSize=18;fontColor=#FFFFFF;fontStyle=1;" vertex="1" parent="1">

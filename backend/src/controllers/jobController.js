@@ -18,4 +18,18 @@ function jobController(service) {
     }),
   };
 }
-module.exports={jobController};
+function employerJobController(options) {
+  const service = require('../services/jobService').employerJobService(options);
+  const {employerJobQuery,jobInput} = require('../validators/jobInputValidator');
+  return {
+    async list(req,res) { res.json(await service.list(req.auth,employerJobQuery(new URL(req.originalUrl,'http://localhost').searchParams))); },
+    async create(req,res) { res.status(201).json(await service.create(req.authClaims,jobInput(req.body))); },
+    async update(req,res) { res.json(await service.update(req.authClaims,jobId(req.params.jobId),jobInput(req.body,{partial:true}))); },
+    async detail(req,res) {
+      const {data,editLocked}=await service.detail(req.auth,jobId(req.params.jobId));
+      if(editLocked!==undefined)res.set('X-Job-Edit-Locked',String(editLocked));
+      res.json({data});
+    },
+  };
+}
+module.exports={jobController,employerJobController};
