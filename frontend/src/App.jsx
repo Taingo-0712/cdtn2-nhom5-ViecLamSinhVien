@@ -11,6 +11,7 @@ import RegisterPage from './pages/auth/RegisterPage.jsx';
 import AccountHomePage from './pages/auth/AccountHomePage.jsx';
 import ProfilePage from './pages/profile/ProfilePage.jsx';
 import AdminUsersPage from './pages/admin/AdminUsersPage.jsx';
+import JobCategoriesPage from './pages/admin/JobCategoriesPage.jsx';
 import './styles/jobs.css';
 const LocationPreviewPage=import.meta.env.DEV?lazy(()=>import('./pages/dev/LocationPreviewPage.jsx')):null;
 function LegacyJobsRedirect() {
@@ -22,6 +23,6 @@ export default function App(){return <AuthProvider><Routes>
   <Route element={<JobLayout/>}><Route path="/login" element={<LoginPage/>}/><Route path="/register" element={<RegisterPage/>}/>
     {['STUDENT','EMPLOYER','ADMIN'].map(role=><Route key={role} element={<RequireRole role={role}/>}><Route path={'/'+role.toLowerCase()} element={<AccountHomePage/>}/></Route>)}
     {['STUDENT','EMPLOYER'].map(role=><Route key={role+'-profile'} element={<RequireRole role={role}/>}><Route path={'/'+role.toLowerCase()+'/profile'} element={<ProfilePage key={role}/>}/></Route>)}
-    <Route element={<RequireRole role="ADMIN"/>}><Route path="/admin/users" element={<AdminUsersPage/>}/></Route>
+    <Route element={<RequireRole role="ADMIN"/>}><Route path="/admin/users" element={<AdminUsersPage/>}/><Route path="/admin/job-categories" element={<JobCategoriesPage/>}/></Route>
     <Route path="/" element={<HomePage/>}/><Route path="/jobs" element={<LegacyJobsRedirect/>}/><Route path="/jobs/:jobId" element={<JobDetailPage/>}/><Route path="*" element={<main id="main-content" className="site-container result-message"><h1>Trang không tồn tại</h1><Link className="primary-button" to="/">Về trang chủ</Link></main>}/></Route>
 </Routes></AuthProvider>;}
