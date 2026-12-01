@@ -44,6 +44,8 @@ function employerJobService({db} = {}) {
       if(!category)throw new ApiError(400,'CATEGORY_NOT_FOUND','Ngành nghề không tồn tại.');
       if((!previous || categoryId!==previous.category_id) && !category.is_active)throw new ApiError(400,'CATEGORY_INACTIVE','Ngành nghề đã ngừng sử dụng.',[{field:'category_id',reason:'Chọn ngành nghề đang hoạt động.'}]);
       const job=id?await repo.find(id,{lock:true}):null;
+      if(id && !job)throw new ApiError(404,'JOB_NOT_FOUND','Không tìm thấy tin tuyển dụng.');
+      if(job && job.employer_id!==auth.user_id)throw new ApiError(403,'RESOURCE_FORBIDDEN','Tin thuộc nhà tuyển dụng khác.');
       if(job && job.status!=='RECRUITING')throw new ApiError(409,'JOB_NOT_EDITABLE','Tin không còn đang tuyển.');
       const changesSchedule=scheduleFields.some(k=>Object.hasOwn(input,k));
       if(job && await repo.hasApplications(id))throw new ApiError(409,changesSchedule?'SCHEDULE_LOCKED':'MODERATION_EDIT_NOT_ALLOWED','Tin đã có đơn ứng tuyển, không thể sửa nội dung hoặc lịch ca.');

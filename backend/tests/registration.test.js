@@ -89,19 +89,27 @@ test('D03 role/field validation, malformed JSON/media/query and all required/ran
 });
 test('D03 API-29 active shared catalog sorted/mapped only; no query',async()=>{
   await db.query('UPDATE job_categories SET is_active=false WHERE category_id=$1',[category]);
+  const client=await db.connect();let readServer;
   try {
-    const r = await request('/api/business-industries'); assert.equal(r.status,200);
-    assert.deepEqual(r.body.data,(await db.query('SELECT category_id industry_id,name FROM job_categories WHERE is_active ORDER BY name,category_id')).rows);
-    assert.equal(r.body.data.some(x=>x.industry_id===category),false);
+    // Catalog writers in other test files must not change the comparison snapshot.
+    await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+    readServer=registrationApp(client,root).listen(0,'127.0.0.1');await once(readServer,'listening');
+    const response=await fetch('http://127.0.0.1:'+readServer.address().port+'/api/business-industries');assert.equal(response.status,200);const body=await response.json();
+    assert.deepEqual(body.data,(await client.query('SELECT category_id industry_id,name FROM job_categories WHERE is_active ORDER BY name,category_id')).rows);
+    assert.equal(body.data.some(x=>x.industry_id===category),false);
     const input = employer(); assert.equal((await post(input)).body.error.code,'INDUSTRY_NOT_FOUND'); await absent(input.email);
-  } finally { await db.query('UPDATE job_categories SET is_active=true WHERE category_id=$1',[category]); }
+  } finally { if(readServer)await new Promise(resolve=>readServer.close(resolve));await client.query('ROLLBACK');client.release();await db.query('UPDATE job_categories SET is_active=true WHERE category_id=$1',[category]); }
   assert.equal((await request('/api/business-industries?x=1')).body.error.code,'INVALID_QUERY');
 });
 test('D03 location: wrong parent, missing/inactive ward/province; no partial user',async()=>{
   for (const extra of [{ward_code:otherWard},{ward_code:'W_INVALID'},{province_code:'P_INVALID'}]) { const input = employer(extra); assert.equal((await post(input)).body.error.code,'INVALID_LOCATION'); await absent(input.email); }
-  for (const [table,column,value] of [['administrative_wards','ward_code',location.ward_code],['administrative_provinces','province_code',location.province_code]]) {
+  // Do not deactivate the official location used by parallel job tests.
+  const province='D03P'+process.pid,ward='D03W'+process.pid;
+  await db.query("INSERT INTO administrative_provinces(province_code,name,source_version) VALUES($1,'D03 isolated fixture','TEST_ONLY') ON CONFLICT DO NOTHING",[province]);
+  await db.query("INSERT INTO administrative_wards(ward_code,province_code,name,source_version) VALUES($1,$2,'D03 isolated fixture','TEST_ONLY') ON CONFLICT DO NOTHING",[ward,province]);
+  for (const [table,column,value] of [['administrative_wards','ward_code',ward],['administrative_provinces','province_code',province]]) {
     await db.query(`UPDATE ${table} SET is_active=false WHERE ${column}=$1`,[value]);
-    try { const input = employer(); assert.equal((await post(input)).body.error.code,'INVALID_LOCATION'); await absent(input.email); }
+    try { const input = employer({province_code:province,ward_code:ward}); assert.equal((await post(input)).body.error.code,'INVALID_LOCATION'); await absent(input.email); }
     finally { await db.query(`UPDATE ${table} SET is_active=true WHERE ${column}=$1`,[value]); }
   }
 });
