@@ -43,7 +43,7 @@ export default function EmployerJobsPage() {
           {job.moderation_status==='REJECTED' && <p className="employer-job-reason"><strong>Lý do từ chối: </strong>{job.moderation_reason}</p>}
           {job.moderated_at && <p>Kiểm duyệt: {date(job.moderated_at)}</p>}
           <p className="employer-job-meta">Mã tin {job.job_id} · Tạo lúc {date(job.created_at)}</p>
-          <Link to={'/jobs/'+job.job_id}>Xem chi tiết và lịch ca</Link>{job.status==='RECRUITING' && <> · <Link to={'/employer/jobs/'+job.job_id+'/edit'}>Sửa lịch ca</Link></>}
+          <Link to={'/jobs/'+job.job_id}>Xem chi tiết và lịch ca</Link>{job.status==='RECRUITING' && <> · <Link to={'/employer/jobs/'+job.job_id+'/edit'}>Sửa tin</Link></>}
         </li>)}</ul>}
         <nav className="employer-job-pagination" aria-label="Phân trang tin tuyển dụng"><button disabled={filters.page<=1} onClick={()=>setFilters(current=>({...current,page:current.page-1}))}>Trang trước</button><span>Trang {result.meta.page} / {Math.max(1,result.meta.total_pages)}</span><button disabled={filters.page>=result.meta.total_pages} onClick={()=>setFilters(current=>({...current,page:current.page+1}))}>Trang sau</button></nav>
       </>}
