@@ -122,7 +122,7 @@ Theo sheet Roadmap Dxx Backlog v4.1: 24 đợt triển khai; D15A lịch sử ng
 |---|---|---|
 | D07 / US10–11 | 09 | Lọc Homepage; D01/D07C/D07A/D15B |
 | D07B / US42,44 | 24–26 | Lịch rảnh/Matching; D02/D07A/D15B |
-| D08 / US12 | 13 | CV + selected slots; D02/D07A/D15B |
+| D08 / US12 | 13 | CV tùy chọn + selected slots; D02/D07A/D15B |
 | D09 / US13 | 15–17 | Đơn/CV/ca; D08 |
 | D10 / US14–15 | 18 | Duyệt/từ chối/duyệt muộn, notification; D09 |
 | D11 / US16–17 | 14/16 | SV xem kết quả; D08–10, hồi quy D12 |
@@ -132,7 +132,7 @@ Theo sheet Roadmap Dxx Backlog v4.1: 24 đợt triển khai; D15A lịch sử ng
 | D15D / US49 | 41* | Dashboard SHOULD; D15/D15B/D15C và dữ liệu thật |
 | D16 / US03,12 | 02/09/10/13 | UX/return-to/responsive; tích hợp |
 | D17 | API thuộc phạm vi | Nghiệm thu 35 MUST, SHOULD báo riêng |
-**Luồng E2E:** NTD đăng ký hồ sơ thường → đăng nhập → NTD tạo tin + ca → Admin duyệt → SV tìm/lọc/Matching → login về đúng tin → chọn ca + CV → NTD quyết định → thông báo → đóng tuyển/hoàn thành → review hai chiều. Hủy/hết hạn là nhánh riêng.
+**Luồng E2E:** NTD đăng ký hồ sơ thường → đăng nhập → NTD tạo tin + ca → Admin duyệt → SV tìm/lọc/Matching → login về đúng tin → chọn ca + CV tùy chọn → NTD quyết định → thông báo → đóng tuyển/hoàn thành → review hai chiều. Hủy/hết hạn là nhánh riêng.
 Dashboard không tạo bảng riêng, không thống kê NTD riêng (US29 WON’T). Không xây chat, thanh toán, chấm công, native app, khiếu nại, yêu thích, quota người hoặc duyệt từng ca.
 Tài lập trình từng D; Phương/Khang nhận file, test/commit/push; Tài soát PR, merge và hồi quy. Không chia code độc lập. Mỗi đợt có base SHA, kiểm thử, checkpoint SHA và hai ZIP.
 
@@ -146,11 +146,11 @@ Tài lập trình từng D; Phương/Khang nhận file, test/commit/push; Tài s
 | Danh mục | 07/29*/38–40*: job_categories.is_active; industry_id FK job_categories.category_id; API-07 scope=selection/filter; API-29 chỉ active |
 | Tin | 08/10/11/12/34–36*: moderation_status, moderation_reason, moderated_at/by; status độc lập |
 | Lịch | 08/11/24/25: schedule_type/mode/dates, time_slots; WEEKLY day_of_week/start_time/end_time; ONE_TIME start_at/end_at |
-| Đơn/CV | 13/17/18: cv multipart, selected_slot_ids JSON text, application_selected_slots, decided_at, confirm_late_approval |
+| Đơn/CV | 13/17/18: cv tùy chọn multipart, selected_slot_ids JSON text, application_selected_slots, decided_at, confirm_late_approval |
 | Vòng đời | 19/22: cancelled_at, cancel_reason, status_before_cancel, completed_at; notifications giữ 5 cột |
 | Matching/Dashboard | 26/41*: matched_slots_count, total_slots_count, match_percent; 5 số đếm DB: tổng SV, tổng NTD, tin PENDING, tin đang tuyển đủ điều kiện công khai, tổng đơn; không lưu cột đếm |
 4 nhóm trạng thái: account ACTIVE/LOCKED; moderation PENDING/APPROVED/REJECTED; tin RECRUITING/FILLED/COMPLETED/EXPIRED/CANCELLED; đơn PENDING/APPROVED/REJECTED/JOB_EXPIRED/JOB_CANCELLED.
-JSON snake_case; BIGINT ID chuỗi; tiền decimal chuỗi VND; mã địa bàn giữ số 0 đầu. API-01/06 NTD JSON khi không có logo; multipart profile JSON text + logo khi có file JPG/PNG/WebP ≤2 MiB. API-13 multipart CV PDF ≤5 MiB + selected_slot_ids JSON text. API-17/42 trả bytes theo quyền; lỗi error.code/message/details và trace_id. JWT 3600 giây, sub ID chuỗi, role, iat, exp, token_version; LOCKED trả 403 ACCOUNT_LOCKED, version thiếu/sai trả 401 INVALID_TOKEN. Không lộ password_hash, token_version trong DTO user hoặc raw storage key. * API mới trong phạm vi; API-41 SHOULD, API-42 hỗ trợ logo tùy chọn.
+JSON snake_case; BIGINT ID chuỗi; tiền decimal chuỗi VND; mã địa bàn giữ số 0 đầu. API-01/06 NTD JSON khi không có logo; multipart profile JSON text + logo khi có file JPG/PNG/WebP ≤2 MiB. API-13 multipart CV tùy chọn (nếu nộp: PDF hợp lệ, không rỗng ≤5 MiB) + selected_slot_ids JSON text; bỏ phần cv khi không nộp, API-13–16 trả cv:null. NTD tại mục CV hiển thị chính xác "Ứng viên không nộp CV"; API-17 vẫn kiểm quyền trước trả 404 CV_NOT_FOUND nếu không nộp. API-17/42 trả bytes theo quyền; lỗi error.code/message/details và trace_id. JWT 3600 giây, sub ID chuỗi, role, iat, exp, token_version; LOCKED trả 403 ACCOUNT_LOCKED, version thiếu/sai trả 401 INVALID_TOKEN. Không lộ password_hash, token_version trong DTO user hoặc raw storage key. * API mới trong phạm vi; API-41 SHOULD, API-42 hỗ trợ logo tùy chọn.
 
 ## 9. Lịch ca, worker và transaction
 
@@ -178,7 +178,7 @@ Worker Node chạy định kỳ/quét bù startup; không chạy khi server tắ
 | E — D03 | employer_profiles hồ sơ thường, logo, FK lĩnh vực dùng chung; BR48/51. |
 | F — D05/D15B | job_posts địa bàn/kiểm duyệt; BR46/47/50. |
 | G — hoàn thiện | Validate constraints, backfill đối soát, NOT NULL khi đủ dữ liệu. |
-Giữ V001–V006 đã ghi nhận trong DB nguồn; đối chiếu checksum file cũ, kiểm file và schema_migrations trước chọn VNNN (dự kiến V007). Không sửa migration đã chạy. Dữ liệu legacy thiếu mã/file không đoán, không tự APPROVED, không xóa đơn/CV/ca/ID. Tin legacy thiếu lịch chỉ đọc/nộp CV không ca nếu đủ điều kiện; không Matching, không suy hạn từ work_time. Rollout app+DB đồng bộ, không reset DB thật. Backup/restore nguồn sang student_jobs_nhom5_v4 theo quyết định D00; kiểm số dòng, FK, checksum và private storage; thử cả DB sạch và DB sao chép. Chưa có bằng chứng restore. Không chạy migration/seed trên DB nguồn.
+Giữ V001–V006 đã ghi nhận trong DB nguồn; đối chiếu checksum file cũ, kiểm file và schema_migrations trước chọn VNNN (dự kiến V007). Không sửa migration đã chạy. Dữ liệu legacy thiếu mã/file không đoán, không tự APPROVED, không xóa đơn/CV/ca/ID. Tin legacy thiếu lịch chỉ đọc/nộp đơn có hoặc không CV, không ca nếu đủ điều kiện; không Matching, không suy hạn từ work_time. Rollout app+DB đồng bộ, không reset DB thật. Backup/restore nguồn sang student_jobs_nhom5_v4 theo quyết định D00; kiểm số dòng, FK, checksum và private storage; thử cả DB sạch và DB sao chép. Chưa có bằng chứng restore. Không chạy migration/seed trên DB nguồn.
 **Bảo mật:** APP_STORAGE_DIR ngoài public; PDF CV tối đa 5 MiB; logo JPG/PNG/WebP tối đa 2 MiB, kiểm chữ ký và kích thước. Key server tạo; CV chỉ theo quyền chủ tin/chủ đơn đúng hợp đồng, không mặc nhiên Admin đọc CV; logo qua API-42. Không thu minh chứng NTD, không public static CV, không log CV/key/secret. Dữ liệu demo giữ qua nghiệm thu, dọn có xác nhận. Không mặc định email hoặc thêm notifications cho Admin. Git/ZIP loại .env, private storage, DB dump/data thật, node_modules, dist, .git, log nhạy cảm.
 
 ## 11. Kiểm thử, checkpoint và backup

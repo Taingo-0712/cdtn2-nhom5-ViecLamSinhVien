@@ -4,7 +4,7 @@ const {jobController}=require('../controllers/jobController');
 const {jobService}=require('../services/jobService');
 const {jobRepository}=require('../repositories/jobRepository');
 const {requireAuth}=require('../middleware/requireAuth');
-// Only test harness mounts this router in D01; app.js intentionally does not.
+// Public reads remain restricted to the D01 test harness.
 module.exports=function jobRoutes(db, authOptions) {
   const router=Router();
   const controller=jobController(jobService(jobRepository(db)));
@@ -13,5 +13,25 @@ module.exports=function jobRoutes(db, authOptions) {
     return requireAuth(authOptions)(req,res,next);
   });
   router.get('/',controller.list); router.get('/:jobId',controller.detail);
+  return router;
+};
+module.exports.employerJobRoutes = function employerJobRoutes(options) {
+  const express = require('express');
+  const {ApiError} = require('../middleware/errorHandler');
+  const {requireRole} = require('../middleware/requireRole');
+  const {noQuery} = require('./registrationRoutes');
+  const controller = require('../controllers/jobController').employerJobController(options);
+  const router = Router(), guards = [requireAuth(options),requireRole('EMPLOYER')];
+  router.get('/employer/jobs',...guards,(req,res,next)=>{
+    if (req.headers['transfer-encoding'] || (req.headers['content-length'] && req.headers['content-length']!=='0')) return next(new ApiError(400,'INVALID_QUERY','GET không nhận body.'));
+    next();
+  },controller.list);
+  const jsonBody=(req,res,next)=>{
+    if (!req.is('application/json')) return next(new ApiError(415,'UNSUPPORTED_MEDIA_TYPE','Yêu cầu dùng JSON.'));
+    next();
+  };
+  router.post('/jobs',...guards,noQuery,jsonBody,express.json({limit:'128kb'}),controller.create);
+  router.patch('/jobs/:jobId',...guards,noQuery,jsonBody,express.json({limit:'128kb'}),controller.update);
+  router.get('/jobs/:jobId',noQuery,(req,res,next)=>req.headers.authorization===undefined?next():requireAuth(options)(req,res,next),controller.detail);
   return router;
 };

@@ -45,7 +45,7 @@ Schema v4.1 giữ 11 bảng nền và cột lịch/hủy, mở rộng users, emp
 
 | Mục | Quy ước |
 | --- | --- |
-| Prefix & JSON | http://localhost:8080/api; UTF-8; snake_case; JSON POST/PATCH/PUT; API-13 CV multipart; API-01/06 NTD multipart chỉ khi có logo. |
+| Prefix & JSON | http://localhost:8080/api; UTF-8; snake_case; JSON POST/PATCH/PUT; API-13 multipart với CV tùy chọn; API-01/06 NTD multipart chỉ khi có logo. |
 | Xác thực | Authorization: Bearer <access_token>; JWT 3600 giây, sub ID chuỗi, role, iat, exp, token_version (integer không âm). Mọi API bảo vệ kiểm chữ ký/hạn, đọc users hiện tại, chặn LOCKED (403 ACCOUNT_LOCKED), version thiếu/sai (401 INVALID_TOKEN), kiểm role/ownership phía BE. |
 | Vai trò | STUDENT, EMPLOYER, ADMIN; server lấy role từ tài khoản. |
 | BIGINT | ID là chuỗi chữ số nguyên dương 1…9223372036854775807; không số 0 đầu. |
@@ -56,7 +56,7 @@ Schema v4.1 giữ 11 bảng nền và cột lịch/hủy, mở rộng users, emp
 | PATCH | Trường vắng không đổi; null chỉ dùng cho trường cho phép xóa; PATCH rỗng trả 400 EMPTY_PATCH. |
 | Phân trang | page mặc định 1, >=1; size mặc định 20, 1..100; meta {page,size,total_elements,total_pages}. Không có dữ liệu trả data:[]. |
 | Quyền riêng tư | ID chủ tài nguyên từ JWT/DB; Admin chỉ quyền đặc tả. Không trả password_hash, token_version trong DTO user, CV key hoặc logo_storage_key. Không truy cập CV/lịch rảnh SV khác. |
-| Multipart CV | API-13: cv PDF, selected_slot_ids JSON text array nếu có ca; tối đa 5.242.880 byte; kiểm chữ ký file. |
+| Multipart CV | API-13: cv tùy chọn; nếu gửi phải là PDF hợp lệ, không rỗng, tối đa 5.242.880 byte, kiểm chữ ký file; selected_slot_ids JSON text array nếu có ca. Không nộp CV thì bỏ hẳn phần cv; phần file rỗng vẫn là lỗi. |
 | Mã địa bàn | Chuỗi 1–16 ký tự theo nguồn chính thức đã kiểm chứng, giữ số 0 đầu, mã đúng tỉnh; chọn mới chỉ mã active. |
 | Query | Chỉ nhận tham số liệt kê, mỗi tên tối đa một lần; URL-encode; GET không body. ID sai trả 400 INVALID_ID; query sai 400 INVALID_QUERY. |
 | Upload NTD | JSON khi không có logo; multipart/form-data khi có logo: profile là JSON text, logo là file JPG/PNG/WebP ≤2.097.152 byte; kiểm chữ ký. Không nhận storage key hoặc file xác minh. |
@@ -101,10 +101,10 @@ JSON thành công dùng {"data":...}; danh sách phân trang thêm meta. API-17 
 | --- | --- |
 | 200 | GET/PATCH/PUT thành công. |
 | 201 | Tạo tài khoản/tin/đơn/đánh giá/danh mục thành công. |
-| 400 | VALIDATION_ERROR, INVALID_ID, INVALID_QUERY, FIELD_NOT_ALLOWED, EMPTY_PATCH, INVALID_MULTIPART, CV_REQUIRED, CV_EMPTY. |
+| 400 | VALIDATION_ERROR, INVALID_ID, INVALID_QUERY, FIELD_NOT_ALLOWED, EMPTY_PATCH, INVALID_MULTIPART, CV_EMPTY. CV_REQUIRED là mã lịch sử, không trả khi bỏ phần cv. |
 | 401 | AUTH_REQUIRED, INVALID_TOKEN, INVALID_CREDENTIALS. |
 | 403 | ROLE_FORBIDDEN, RESOURCE_FORBIDDEN, FIELD_NOT_EDITABLE, ROLE_NOT_ALLOWED, ACCOUNT_LOCKED. |
-| 404 | JOB_NOT_FOUND, APPLICATION_NOT_FOUND, USER_NOT_FOUND, LOGO_NOT_FOUND; CATEGORY_NOT_FOUND là 404 ở path API-40, giữ 400 khi category_id input API-08/11 sai. |
+| 404 | JOB_NOT_FOUND, APPLICATION_NOT_FOUND, USER_NOT_FOUND, LOGO_NOT_FOUND, CV_NOT_FOUND; CATEGORY_NOT_FOUND là 404 ở path API-40, giữ 400 khi category_id input API-08/11 sai. |
 | 409 | APPLICATION_ALREADY_EXISTS, APPLICATION_ALREADY_DECIDED, JOB_NOT_RECRUITING, JOB_NOT_EDITABLE, INVALID_JOB_TRANSITION, PENDING_APPLICATIONS_EXIST, NO_APPROVED_APPLICATION, APPLICATION_EXPIRED, SHIFT_ALREADY_STARTED, SCHEDULE_LOCKED, JOB_CANCEL_WINDOW_CLOSED, JOB_CANCEL_WINDOW_UNDETERMINED, CANCEL_REASON_REQUIRED. |
 | 413 | CV_TOO_LARGE (>5.242.880 byte); LOGO_TOO_LARGE (>2.097.152 byte). |
 | 415 | UNSUPPORTED_MEDIA_TYPE, CV_TYPE_NOT_ALLOWED, LOGO_TYPE_NOT_ALLOWED. |
@@ -171,7 +171,7 @@ Giới hạn 21 ca tính theo ca LOGIC; không tách ca qua đêm. Kiểm tra ov
 | DTO | Các trường response / ý nghĩa |
 | --- | --- |
 | StudentAvailabilitySlot | availability_slot_id, day_of_week, start_time, end_time; một khoảng WEEKLY có thể qua đêm. 0–21 ca logic. |
-| Application | application_id, job_id, student_id, status, status_before_cancel (nullable), selected_slots: JobTimeSlot[], cv:{original_name,mime_type,size_bytes,download_url}, applied_at, decided_at. selected_slots là lựa chọn bất biến khi đã nộp; các ca đã qua không bị xóa. |
+| Application | application_id, job_id, student_id, status, status_before_cancel (nullable), selected_slots: JobTimeSlot[], cv:null hoặc {original_name,mime_type,size_bytes,download_url}, applied_at, decided_at. selected_slots là lựa chọn bất biến khi đã nộp; các ca đã qua không bị xóa. |
 | ApplicationDetail | Toàn bộ Application, thêm student:{user_id,full_name}, job:{job_id,title,status,employer_id}. Có thể thêm selected_slot_effects cho ca ONE_TIME để UI thể hiện ca đã qua trước khi duyệt. |
 | StudentApplicationItem | Application + job:{job_id,title,status,employer_id}; lọc theo trạng thái đơn, không dùng job.status thay thế. |
 | EmployerApplicationItem | Application + student:{user_id,full_name}; NTD xem các ca được đăng ký. |
@@ -203,7 +203,7 @@ Predicate công khai: tin moderation_status=APPROVED, owner EMPLOYER ACTIVE. Dan
 | API-10 | GET /api/jobs/{job_id} | Chi tiết và ca tin | Công khai có điều kiện; chủ tin/SV có đơn theo quyền | US09/US17/US43 |
 | API-11 | PATCH /api/jobs/{job_id} | Sửa nội dung khi chưa có đơn | EMPLOYER + chủ tin | US07/US43 |
 | API-12 | GET /api/employer/jobs | Danh sách tin NTD | EMPLOYER | US07/US18/US19 |
-| API-13 | POST /api/jobs/{job_id}/applications | Nộp CV và chọn ca | STUDENT | US12 |
+| API-13 | POST /api/jobs/{job_id}/applications | Ứng tuyển, chọn ca và CV tùy chọn | STUDENT | US12 |
 | API-14 | GET /api/student/applications | SV xem kết quả đơn | STUDENT | US16/US17 |
 | API-15 | GET /api/jobs/{job_id}/applications | NTD xem ứng viên và ca | EMPLOYER + chủ tin | US13 |
 | API-16 | GET /api/applications/{application_id} | Chi tiết đơn và ca | SV của đơn / NTD chủ tin | US13/US16 |
@@ -698,13 +698,13 @@ Query: status = một trong năm trạng thái tin (tùy chọn), page, size. Kh
 | --- | --- | --- |
 | 400 | INVALID_QUERY | Sai status hoặc phân trang. |
 
-### 4.13. API-13 — SV ứng tuyển CV PDF và chọn từng ca
+### 4.13. API-13 — SV ứng tuyển, chọn từng ca và CV tùy chọn
 
 POST /api/jobs/{job_id}/applications  |  Quyền: STUDENT  |  Truy vết: US12 ↔ FR4
 
 Kết quả: 201 data = Application; Location: /api/applications/{application_id}.
 
-multipart/form-data; chỉ có cv (File PDF <=5 MiB) và selected_slot_ids (Text chứa JSON array BIGINT string) cho tin có ca. Ví dụ Postman: key cv/File=cv.pdf; key selected_slot_ids/Text=["11","12"]. Phía browser dùng FormData.append("selected_slot_ids", JSON.stringify(ids)), không tự cài Content-Type boundary.
+multipart/form-data; chỉ có cv tùy chọn (nếu gửi: File PDF hợp lệ, không rỗng, <=5 MiB) và selected_slot_ids (Text chứa JSON array BIGINT string) cho tin có ca. Ví dụ Postman: key cv/File=cv.pdf; key selected_slot_ids/Text=["11","12"]. Phía browser dùng FormData.append("selected_slot_ids", JSON.stringify(ids)), không tự cài Content-Type boundary. Không nộp CV thì không append phần cv; vẫn dùng multipart/form-data, kể cả legacy không ca. Không gửi file rỗng để biểu diễn không có CV. Không thêm tùy chọn yêu cầu CV cho NTD.
 
 ```text
 POST /api/jobs/301/applications
@@ -716,7 +716,7 @@ selected_slot_ids: ["11","12"]
 
 Chỉ nộp một đơn/student/job; tin phải RECRUITING; selected_slot_ids không trống, không trùng, chỉ chứa job_slot_id thuộc đúng tin. ONE_TIME: chỉ chọn ca có start_at > thời điểm BE nhận đơn (ca đã bắt đầu bị cấm). WEEKLY: ca được chọn phải còn ít nhất một lần phát sinh với giờ bắt đầu tương lai trong [schedule_start_date, schedule_end_date] nếu có end; WEEKLY vô hạn cho chọn khi còn lần tương lai. Không yêu cầu schedule_mode=ANY/ALL thỏa và không yêu cầu SV khai lịch rảnh. Nếu có lịch rảnh mà không khớp, FE cảnh báo nhưng BE vẫn nhận đơn hợp lệ. Bắt buộc tin APPROVED kiểm duyệt, chủ tin đủ điều kiện công khai, SV ACTIVE; kiểm tra predicate dùng chung và thời gian tại BE ngay trước ghi, trong transaction. Nếu tin không được phép công khai trả 404 JOB_NOT_FOUND cho người không có quyền đọc, tin công khai nhưng không còn nhận đơn trả 409 JOB_NOT_RECRUITING. Không bypass bằng ID trực tiếp; Áp dụng BR47 và predicate công khai dùng chung. Kể cả SV đã có đơn có quyền đọc lịch sử, quyền đọc không mở lại quyền ứng tuyển. Kiểm tra trùng theo UNIQUE(student_id,job_id).
 
-Ngoại lệ tin legacy time_slots=[]: không gửi selected_slot_ids hoặc gửi [] (không lựa chọn ca), vẫn được nộp CV theo hợp đồng cũ. Phải xử lý tài nguyên/ca và kiểm tra giờ trong transaction gắn khóa job_posts; tránh mở form trước giờ nhưng gửi sau giờ lọt vào. File lưu riêng tư; khi DB lỗi dọn file vừa lưu; không trả storage key.
+Ngoại lệ tin legacy time_slots=[]: không gửi selected_slot_ids hoặc gửi [] (không lựa chọn ca), vẫn được nộp đơn có hoặc không có CV theo cùng điều kiện nhận đơn. Phải xử lý tài nguyên/ca và kiểm tra giờ trong transaction gắn khóa job_posts; tránh mở form trước giờ nhưng gửi sau giờ lọt vào. Nếu có CV, file lưu riêng tư; khi DB lỗi dọn file vừa lưu; không trả storage key. Không có CV: không tạo file, bốn trường CV cùng NULL; trả cv:null. Không được hạ file sai/rỗng thành đơn không CV. CV và đơn/ca phải lưu nhất quán khi có file.
 
 ```text
 {
@@ -747,7 +747,6 @@ Ngoại lệ tin legacy time_slots=[]: không gửi selected_slot_ids hoặc g�
 
 | HTTP | error.code | Điều kiện |
 | --- | --- | --- |
-| 400 | CV_REQUIRED | Thiếu CV. |
 | 400 | INVALID_MULTIPART | Sai fields hoặc selected_slot_ids không phải JSON array. |
 | 400 | CV_EMPTY | File rỗng. |
 | 400 | VALIDATION_ERROR | Thiếu/trùng/sai ID ca, không chọn ca cho tin có ca, hoặc ca không thuộc tin. |
@@ -765,7 +764,7 @@ GET /api/student/applications  |  Quyền: STUDENT  |  Truy vết: US16/US17 ↔
 
 Kết quả: 200 data = StudentApplicationItem[] + meta.
 
-Query: status tùy chọn PENDING|APPROVED|REJECTED|JOB_EXPIRED|JOB_CANCELLED, page/size. Chỉ đọc đơn của chính student_id từ JWT. Trả cả application.status và job.status riêng; selected_slots, decided_at, status_before_cancel để hiển thị khi bị hủy. Sort applied_at DESC, application_id DESC.
+Query: status tùy chọn PENDING|APPROVED|REJECTED|JOB_EXPIRED|JOB_CANCELLED, page/size. Chỉ đọc đơn của chính student_id từ JWT. Trả cả application.status và job.status riêng; selected_slots, decided_at, status_before_cancel để hiển thị khi bị hủy. Sort applied_at DESC, application_id DESC. Trường cv theo DTO Application: null nếu không nộp, object metadata/download_url nếu có; không tạo URL tải cho đơn không CV. Trường cv theo DTO Application: null nếu không nộp, object metadata/download_url nếu có; không tạo URL tải cho đơn không CV.
 
 | HTTP | error.code | Điều kiện |
 | --- | --- | --- |
@@ -777,7 +776,7 @@ GET /api/jobs/{job_id}/applications  |  Quyền: EMPLOYER + chủ tin  |  Truy v
 
 Kết quả: 200 data = EmployerApplicationItem[] + meta.
 
-Query: status tùy chọn gồm 5 trạng thái đơn, page/size. Chỉ chủ tin; trả ca đã chọn, CV metadata và điểm hiệu lực dựa trên decided_at khi có. Với đơn PENDING có các ca đã bắt đầu và ca tương lai, FE phải hiện cảnh báo duyệt muộn. Không công khai CV cho bên khác.
+Query: status tùy chọn gồm 5 trạng thái đơn, page/size. Chỉ chủ tin; trả ca đã chọn, cv:null nếu không nộp hoặc object CV metadata/download_url nếu có, và điểm hiệu lực dựa trên decided_at khi có. Với cv:null, mục CV trên danh sách/chi tiết NTD hiển thị chính xác "Ứng viên không nộp CV", không hiện nút xem/tải hoặc gọi API-17. Với đơn PENDING có các ca đã bắt đầu và ca tương lai, FE phải hiện cảnh báo duyệt muộn. Không công khai CV cho bên khác.
 
 | HTTP | error.code | Điều kiện |
 | --- | --- | --- |
@@ -791,7 +790,7 @@ GET /api/applications/{application_id}  |  Quyền: SV của đơn hoặc EMPLOY
 
 Kết quả: 200 data = ApplicationDetail.
 
-Trả ApplicationDetail gồm selected_slots bất biến, decided_at và status_before_cancel. Với ONE_TIME nếu đơn APPROVED, mỗi selected_slot có thêm trường dẫn xuất "approval_effect": "EFFECTIVE" nếu start_at > decided_at, ngược lại "PASSED_BEFORE_APPROVAL"; nếu đơn chưa APPROVED: "NOT_APPROVED". Đây là biểu diễn DTO, không phải cột job_time_slots. WEEKLY tính các lần phát sinh sau decided_at; không gộp thành lịch chấm công mới.
+Trả ApplicationDetail gồm selected_slots bất biến, decided_at và status_before_cancel. cv:null khi không nộp; nếu có thì giữ object metadata/download_url và quyền cũ. Giao diện NTD hiển thị chính xác "Ứng viên không nộp CV" khi cv:null, không hiện nút xem/tải CV. cv:null khi không nộp; nếu có thì giữ object metadata/download_url và quyền cũ. Giao diện NTD hiển thị chính xác "Ứng viên không nộp CV" khi cv:null, không hiện nút xem/tải CV. Với ONE_TIME nếu đơn APPROVED, mỗi selected_slot có thêm trường dẫn xuất "approval_effect": "EFFECTIVE" nếu start_at > decided_at, ngược lại "PASSED_BEFORE_APPROVAL"; nếu đơn chưa APPROVED: "NOT_APPROVED". Đây là biểu diễn DTO, không phải cột job_time_slots. WEEKLY tính các lần phát sinh sau decided_at; không gộp thành lịch chấm công mới.
 
 SV và chủ tin đều đọc được ca cũ và ca tương lai đã chọn; không tự xóa lựa chọn khi quá thời gian. Đối với JOB_CANCELLED, hiển thị trạng thái chính "Công việc đã hủy" và nếu cần trạng thái trước hủy từ status_before_cancel; decided_at gốc giữ nguyên.
 
@@ -813,7 +812,7 @@ Request:
 
 Không có body. Không nhận query. Path ID (nếu có) theo mục 2.1.
 
-Validation và xử lý: Path application_id hợp lệ; không có query; gửi Authorization Bearer. Server kiểm tra quyền cho từng lần truy cập trước khi stream file, kể cả biết URL. Thành công trả bytes PDF gốc, Content-Type: application/pdf; Content-Disposition: inline; filename="cv.pdf"; Cache-Control: private, no-store. Frontend có thể fetch kèm token rồi hiển thị blob. Không dùng URL công khai, không trả JSON data khi thành công. Lỗi vẫn trả JSON theo mục 2.2. CV bất biến khi cập nhật hồ sơ hoặc nộp file khác ở tin khác.
+Validation và xử lý: Path application_id hợp lệ; không có query; gửi Authorization Bearer. Server kiểm tra quyền cho từng lần truy cập trước khi xác định có CV và trước khi mở storage, kể cả biết URL. Đơn không nộp CV (bốn trường CV NULL): sau kiểm quyền trả 404 CV_NOT_FOUND, không mở storage; người trái quyền vẫn nhận lỗi quyền, không tiết lộ có/không CV. Đơn có metadata nhưng file mất/không đọc được vẫn là 500 CV_UNAVAILABLE, không hiển thị như đơn không nộp CV. Thành công trả bytes PDF gốc, Content-Type: application/pdf; Content-Disposition: inline; filename="cv.pdf"; Cache-Control: private, no-store. Frontend có thể fetch kèm token rồi hiển thị blob. Không dùng URL công khai, không trả JSON data khi thành công. Lỗi vẫn trả JSON theo mục 2.2. CV bất biến khi cập nhật hồ sơ hoặc nộp file khác ở tin khác.
 
 Thành công: HTTP 200.
 
@@ -823,6 +822,7 @@ Lỗi riêng (cộng với lỗi chung tại mục 2.3):
 | --- | --- | --- |
 | 403 | RESOURCE_FORBIDDEN | Không phải SV của đơn hoặc chủ tin; Admin cũng bị chặn. |
 | 404 | APPLICATION_NOT_FOUND | Không có đơn. |
+| 404 | CV_NOT_FOUND | Đúng quyền nhưng đơn không nộp CV; không đọc storage. |
 | 500 | CV_UNAVAILABLE | Đơn có metadata nhưng file không đọc được; không trả file khác thay thế. |
 
 ### 4.18. API-18 — NTD duyệt muộn hoặc từ chối đơn
@@ -1447,7 +1447,7 @@ FR1/FR17/FR18. Path user_id; không query/body. 200 bytes ảnh đã kiểm tra,
 | Đối tượng | Từ → Đến | Điều kiện / tác động |
 | --- | --- | --- |
 | Tin | Tạo → RECRUITING | NTD EMPLOYER ACTIVE tạo hợp lệ, có 1–21 ca; moderation_status=PENDING. |
-| Đơn | Tạo → PENDING | SV nộp CV + selected_slot_ids hợp lệ; riêng legacy không lịch cho [] |
+| Đơn | Tạo → PENDING | SV nộp đơn với CV tùy chọn + selected_slot_ids hợp lệ; riêng legacy không lịch cho [] |
 | Đơn | PENDING → APPROVED | NTD duyệt khi còn ca tương lai; decided_at=thời điểm duyệt; notification nguyên tử. |
 | Đơn | PENDING → REJECTED | NTD từ chối, decided_at=thời điểm quyết định; notification. |
 | Đơn | PENDING → JOB_EXPIRED | Không còn bất kỳ lần làm có thời điểm BẮT ĐẦU tương lai thuộc các ca SV chọn; không cần chờ tin EXPIRED. |
@@ -1489,7 +1489,7 @@ Giao dịch v4.1: đăng ký user/profile/logo bù trừ file; khóa users theo 
 | US09 | FR3 | UC03b Xem chi tiết | AC3.4, AC3.5, AC3.8 | MUST • API-10 |
 | US10 | FR3 | UC03c Tìm kiếm | AC3.2, AC3.6, AC3.9 | MUST • API-09; FE reset |
 | US11 | FR3 | UC03d Lọc tin | AC3.1–AC3.3, AC3.7, AC3.10–AC3.12 | MUST • API-07/09/27/28 |
-| US12 | FR4, FR1 | UC04 Ứng tuyển kèm CV và chọn ca | AC4.1–AC4.12; AC1.7 | MUST • API-02/10/13/17; FE quay lại |
+| US12 | FR4, FR1 | UC04 Ứng tuyển, chọn ca và CV tùy chọn | AC4.1–AC4.12; AC1.7 | MUST • API-02/10/13/17; FE quay lại |
 | US13 | FR5 | UC05a Xem ứng viên/CV/ca | AC5.4, AC5.7 | MUST • API-15/16/17 |
 | US14 | FR5 | UC05b Duyệt và duyệt muộn | AC5.1, AC5.3, AC5.5–AC5.7 | MUST • API-18 |
 | US15 | FR5 | UC05c Từ chối đơn | AC5.2–AC5.3 | MUST • API-18 |
@@ -1568,7 +1568,7 @@ Giao dịch v4.1: đăng ký user/profile/logo bù trừ file; khóa users theo 
 | V4-06 | 17/42/05/06 | Chủ đơn/chủ tin, người ngoài truy cập CV; quyền logo | Đúng quyền, không lộ key, không mặc nhiên Admin xem mọi CV. |
 | V4-07 | 01/06/08/11/37 + migration | DB legacy thiếu mã, tài khoản khóa | Không tự duyệt/backfill sai/xóa lịch sử; token thiếu version bị chặn sau rollout. |
 
-Kiểm thử bổ sung API-13: selected_slot_ids thiếu, JSON sai, chứa ca của tin khác, trùng ID, ca ONE_TIME bắt đầu trong lúc form đang mở, WEEKLY hết hiệu lực; CV không phải PDF, PDF >5 MiB; quyền EMPLOYER gọi; nộp lại cùng tin. API-09: lọc date_from/to, ca đêm theo giờ địa phương và tin legacy không ca. API-18: xác nhận duyệt muộn thiếu cờ và race với JOB_EXPIRED; quyết định không được tạo notification giả.
+Kiểm thử bổ sung API-13: selected_slot_ids thiếu, JSON sai, chứa ca của tin khác, trùng ID, ca ONE_TIME bắt đầu trong lúc form đang mở, WEEKLY hết hiệu lực; có CV hợp lệ và không CV đều 201; API-14/15/16 trả cv:null khi thiếu; UI NTD đúng "Ứng viên không nộp CV"; API-17 không CV trả 404 CV_NOT_FOUND sau kiểm quyền, file cũ mất trả 500 CV_UNAVAILABLE; CV rỗng/giả/không phải PDF, PDF >5 MiB; quyền EMPLOYER gọi; nộp lại cùng tin. API-09: lọc date_from/to, ca đêm theo giờ địa phương và tin legacy không ca. API-18: xác nhận duyệt muộn thiếu cờ và race với JOB_EXPIRED; quyết định không được tạo notification giả.
 
 NFR và kiểm thử nền từ v2.2 vẫn phải giữ: đăng ký/đăng nhập đủ ba vai trò; phân quyền 401/403; hồ sơ không được sửa role/email; đánh giá một lần mỗi bên; giới hạn phân trang; tối thiểu 100 tin mô phỏng/5 người dùng đồng thời cho đo hiệu năng; Chrome/Edge từ 360px. Các yêu cầu này không được xem là PASS chỉ vì có đặc tả.
 
@@ -1585,7 +1585,7 @@ Ca M01–M21 dùng fixture NTD ACTIVE và tin APPROVED đủ điều kiện; th�
 | job_posts | 08–12/19/26/34–36 | Giữ lịch, hủy, 5 status, city/location_detail; thêm province_code,ward_code,moderation_status,moderation_reason,moderated_at/by; không required_workers. |
 | job_time_slots | 08/09/10/11/13/26 | Ca WEEKLY: day_of_week/start_time/end_time; ONE_TIME: start_at/end_at TIMESTAMPTZ; ca đêm 1 record; job_slot_id và FK job_id. |
 | student_availability_slots | 24/25/26 | day_of_week/start_time/end_time; 0–21 slots, qua đêm logic 1 record. |
-| applications | 13–18/19/20 | 5 trạng thái; decided_at; status_before_cancel; unique(student_id,job_id); CV PDF metadata. |
+| applications | 13–18/19/20 | 5 trạng thái; decided_at; status_before_cancel; unique(student_id,job_id); CV PDF metadata tùy chọn, bốn trường cùng NULL hoặc cùng có dữ liệu. |
 | application_selected_slots | 13–16/18/26 | Bảng liên kết (application_id,job_slot_id) unique; giữ lựa chọn khi đơn hết hạn/hủy. |
 | notifications | 18/19/22 + worker | recipient_id/application_id/message/created_at; insert cùng transaction trạng thái. |
 | reviews | 20/21 | UNIQUE(application_id,reviewer_id); chỉ APPROVED + COMPLETED. |
@@ -1599,7 +1599,7 @@ Ca M01–M21 dùng fixture NTD ACTIVE và tin APPROVED đủ điều kiện; th�
 
 SRS v2.1 phạm vi v4.1 là chuẩn yêu cầu; Backlog v4.1 chuẩn US/ưu tiên. API-01–26 giữ method/URL, API-27–29/34–42 giữ hợp đồng mục tiêu; 30–33 ngoài MVP. Schema v4.1 là thiết kế đích; ERD/UC/Sprint/kiến trúc/bối cảnh/AGENTS cần đồng bộ tiếp.
 
-Legacy không lịch: API-10 time_slots:[] khi đủ quyền; API-13 CV không chọn ca chỉ khi đạt điều kiện FR4/công khai; không Matching, không đoán hạn hủy từ work_time. Không gán đoán mã địa bàn; tin legacy chưa duyệt PENDING, metadata NULL; không tự APPROVED. Giữ DB nguồn và V001–V006; kiểm chứng backup/restore trước migration.
+Legacy không lịch: API-10 time_slots:[] khi đủ quyền; API-13 đơn có hoặc không CV, không chọn ca chỉ khi đạt điều kiện FR4/công khai; không Matching, không đoán hạn hủy từ work_time. Không gán đoán mã địa bàn; tin legacy chưa duyệt PENDING, metadata NULL; không tự APPROVED. Giữ DB nguồn và V001–V006; kiểm chứng backup/restore trước migration.
 
 Không tính lương/chấm công; NTD không xác nhận COMPLETED thì chưa review; WEEKLY vô hạn có thể PENDING lâu. Các BR đã chốt; các việc dưới đây là kiểm chứng kỹ thuật, không hỏi lại nghiệp vụ đã duyệt.
 

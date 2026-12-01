@@ -2,13 +2,14 @@
 const {ApiError}=require('../middleware/errorHandler');
 const {summary,detail}=require('../repositories/jobRepository');
 const {eligibleForList,canReadPublicDetail}=require('./jobVisibility');
+const {validateSchedule,matchesSchedule}=require('./scheduleRules');
 function jobService(repository) {
   return {
     async list(q) {
       // D07 will implement full query evaluation. Do not silently ignore filters.
-      if (Object.keys(q).some(key=>!['page','size','status'].includes(key)))
+      if (Object.keys(q).some(key=>!['page','size','status','schedule_type','day_of_week','time_from','time_to','date_from','date_to'].includes(key)))
         throw new ApiError(400,'INVALID_QUERY','Bộ lọc nâng cao chưa sẵn sàng trong bản kiểm thử nền.');
-      const all=(await repository.read()).filter(job=>eligibleForList(job,q.status));
+      const all=(await repository.read()).filter(job=>eligibleForList(job,q.status) && matchesSchedule(job,q));
       return {data:all.slice((q.page-1)*q.size,q.page*q.size).map(summary),meta:{page:q.page,size:q.size,total_elements:all.length,total_pages:Math.ceil(all.length/q.size)}};
     },
     async detail(id) {
@@ -18,4 +19,67 @@ function jobService(repository) {
     },
   };
 }
-module.exports={jobService};
+function employerJobService({db} = {}) {
+  const {getPool} = require('../config/db');
+  const {employerJobRepository} = require('../repositories/jobRepository');
+  const {jobCategoryRepository} = require('../repositories/jobCategoryRepository');
+  const {recheckAuthAfterLock} = require('./authService');
+  const {ownerDetail}=require('../repositories/jobRepository');
+  const {jobInput,scheduleFields}=require('../validators/jobInputValidator');
+  const pool = () => db || getPool();
+  async function write(claims,input,id) {
+    const client=await pool().connect();
+    try {
+      await client.query('BEGIN');
+      const auth=await recheckAuthAfterLock(client,claims);
+      if(auth.role!=='EMPLOYER')throw new ApiError(403,'ROLE_FORBIDDEN','Chỉ nhà tuyển dụng được sửa hoặc tạo tin.');
+      const repo=employerJobRepository(client);
+      if(!await repo.lockProfile(auth.user_id))throw new ApiError(500,'PROFILE_INCONSISTENT','Tài khoản chưa có hồ sơ nhà tuyển dụng.');
+      const previous=id?await repo.find(id):null;
+      if(id && !previous)throw new ApiError(404,'JOB_NOT_FOUND','Không tìm thấy tin tuyển dụng.');
+      if(previous && previous.employer_id!==auth.user_id)throw new ApiError(403,'RESOURCE_FORBIDDEN','Tin thuộc nhà tuyển dụng khác.');
+      // All employer writers hold the profile before reading the category/job.
+      const categoryId=input.category_id??previous?.category_id;
+      const category=await jobCategoryRepository(client).lock(categoryId);
+      if(!category)throw new ApiError(400,'CATEGORY_NOT_FOUND','Ngành nghề không tồn tại.');
+      if((!previous || categoryId!==previous.category_id) && !category.is_active)throw new ApiError(400,'CATEGORY_INACTIVE','Ngành nghề đã ngừng sử dụng.',[{field:'category_id',reason:'Chọn ngành nghề đang hoạt động.'}]);
+      const job=id?await repo.find(id,{lock:true}):null;
+      if(job && job.status!=='RECRUITING')throw new ApiError(409,'JOB_NOT_EDITABLE','Tin không còn đang tuyển.');
+      const changesSchedule=scheduleFields.some(k=>Object.hasOwn(input,k));
+      if(job && await repo.hasApplications(id))throw new ApiError(409,changesSchedule?'SCHEDULE_LOCKED':'MODERATION_EDIT_NOT_ALLOWED','Tin đã có đơn ứng tuyển, không thể sửa nội dung hoặc lịch ca.');
+      const merged={...job,...input};
+      // Validate the final salary pair, not just fields present in the PATCH.
+      jobInput({salary_min:merged.salary_min,salary_max:merged.salary_max},{partial:true});
+      if(!job || Object.hasOwn(input,'province_code') || Object.hasOwn(input,'city')) {
+        const location=await repo.lockLocation(merged.province_code,merged.ward_code);
+        if(!location || input.city!==undefined && input.city!==location.city)throw new ApiError(400,'INVALID_LOCATION','Địa bàn không hợp lệ.',[{field:'ward_code',reason:'Chọn phường/xã đang hoạt động thuộc tỉnh đã chọn.'}]);
+        merged.city=location.city;
+      }
+      if(!job || changesSchedule) {
+        // Client-supplied slot IDs are rejected; only stored DTO IDs are removed.
+        const clean={...merged,time_slots:Object.hasOwn(input,'time_slots')?input.time_slots:merged.time_slots?.map(({job_slot_id,...s})=>s)};
+        Object.assign(merged,validateSchedule(clean,{requireFuture:true}));
+      }
+      const jobId=id??await repo.insert(auth.user_id,merged);
+      if(job)await repo.update(jobId,merged);
+      if(!job || Object.hasOwn(input,'time_slots'))await repo.replaceSlots(jobId,merged);
+      const result=ownerDetail(await repo.find(jobId));
+      await client.query('COMMIT');return {data:result};
+    } catch(error) {await client.query('ROLLBACK');throw error;}
+    finally {client.release();}
+  }
+  return {
+    async list(auth,query) { return employerJobRepository(pool()).list(auth.user_id,query); },
+    create(claims,input) {return write(claims,input);},
+    update(claims,id,input) {return write(claims,input,id);},
+    async detail(auth,id) {
+      const repo=employerJobRepository(pool()),job=await repo.find(id);
+      if(!job)throw new ApiError(404,'JOB_NOT_FOUND','Không tìm thấy tin tuyển dụng.');
+      if(auth?.role==='EMPLOYER' && auth.user_id===job.employer_id)return {data:ownerDetail(job),editLocked:job.status!=='RECRUITING' || await repo.hasApplications(id)};
+      if(auth?.role==='STUDENT' && await repo.hasApplications(id,auth.user_id))return {data:detail(job)};
+      // Public reads stay gated until D15B; D01 harness exercises public DTOs.
+      throw new ApiError(404,'JOB_NOT_FOUND','Không tìm thấy tin tuyển dụng.');
+    },
+  };
+}
+module.exports={jobService,employerJobService};

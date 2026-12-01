@@ -44,13 +44,17 @@ test('Health thất bại trả 503 và không lộ lỗi DB (probe giả lập)
 
 test('Chưa mount API các đợt sau hoặc route xác minh NTD', async () => {
   await withServer(async () => {}, async base => {
-    for (const [method, route] of [['GET', '/api/jobs'], ['GET','/api/jobs/301'],
-      ['GET','/api/jobs?preview=true&internal=true'], ['GET','/api/jobs/301?skip_moderation=true'],
+    for (const [method, route] of [['GET', '/api/jobs'],
+      ['GET','/api/jobs?preview=true&internal=true'],
       ['GET', '/api/admin/employers']]) {
       const res = await fetch(base + route, { method });
       assert.equal(res.status, 404);
       assert.equal((await res.json()).error.code, 'NOT_FOUND');
     }
+    // D07A owner/history detail is mounted; guests still cannot read it and
+    // bypass-style query flags are rejected by the actual detail controller.
+    const detail=await fetch(base+'/api/jobs/301');assert.equal(detail.status,404);assert.equal((await detail.json()).error.code,'JOB_NOT_FOUND');
+    const bypass=await fetch(base+'/api/jobs/301?skip_moderation=true');assert.equal(bypass.status,400);assert.equal((await bypass.json()).error.code,'INVALID_QUERY');
   });
 });
 
