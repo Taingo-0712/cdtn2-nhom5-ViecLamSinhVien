@@ -77,7 +77,7 @@ function employerJobService({db} = {}) {
       if(!job)throw new ApiError(404,'JOB_NOT_FOUND','Không tìm thấy tin tuyển dụng.');
       if(auth?.role==='EMPLOYER' && auth.user_id===job.employer_id)return {data:ownerDetail(job),editLocked:job.status!=='RECRUITING' || await repo.hasApplications(id)};
       if(auth?.role==='STUDENT' && await repo.hasApplications(id,auth.user_id))return {data:detail(job)};
-      // Public reads stay gated until D15B; D01 harness exercises public DTOs.
+      if(canReadPublicDetail(job))return {data:detail(job)};
       throw new ApiError(404,'JOB_NOT_FOUND','Không tìm thấy tin tuyển dụng.');
     },
   };

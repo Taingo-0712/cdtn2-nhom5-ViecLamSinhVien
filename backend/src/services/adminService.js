@@ -5,8 +5,41 @@ const { userRepository } = require('../repositories/userRepository');
 const { adminRepository } = require('../repositories/adminRepository');
 const { assertCurrentUser } = require('./authService');
 const { jobCategoryRepository } = require('../repositories/jobCategoryRepository');
+const { employerJobRepository,ownerDetail } = require('../repositories/jobRepository');
+const { hasFutureSlot } = require('./jobVisibility');
 function adminService({db} = {}) {
   return {
+    listJobs: query => adminRepository(db).listJobs(query),
+    async jobDetail(id) {
+      const job = await employerJobRepository(db || getPool()).find(id);
+      if (!job) throw new ApiError(404,'JOB_NOT_FOUND','Không tìm thấy tin tuyển dụng.');
+      return ownerDetail(job);
+    },
+    async moderateJob(claims,id,input) {
+      const client = await (db || getPool()).connect();
+      try {
+        await client.query('BEGIN');
+        // Resolve the immutable owner before locking users in ascending ID order.
+        const repo = employerJobRepository(client), previous = await repo.find(id);
+        const ids = [...new Set([claims.sub,...(previous?[previous.employer_id]:[])])].sort((a,b)=>BigInt(a)<BigInt(b)?-1:1);
+        const users = new Map();
+        for (const userId of ids) users.set(userId,await userRepository(client).lockById(userId));
+        const actor = assertCurrentUser(users.get(claims.sub),claims);
+        if (actor.role !== 'ADMIN') throw new ApiError(403,'ROLE_FORBIDDEN','Chỉ quản trị viên được kiểm duyệt tin.');
+        if (!previous) throw new ApiError(404,'JOB_NOT_FOUND','Không tìm thấy tin tuyển dụng.');
+        await repo.lockProfile(previous.employer_id);
+        const job = await repo.find(id,{lock:true});
+        if (!job) throw new ApiError(404,'JOB_NOT_FOUND','Không tìm thấy tin tuyển dụng.');
+        if (job.moderation_status !== 'PENDING') throw new ApiError(409,'MODERATION_ALREADY_DECIDED','Tin đã có quyết định kiểm duyệt.');
+        const owner = users.get(job.employer_id);
+        // Wall-clock time is evaluated after all waits, never transaction-start now().
+        if (input.moderation_status === 'APPROVED' && (!owner || owner.role !== 'EMPLOYER' || owner.account_status !== 'ACTIVE' || job.employer_id !== previous.employer_id || job.status !== 'RECRUITING' || !hasFutureSlot(job))) throw new ApiError(409,'JOB_NOT_MODERATABLE','Tin không còn đủ điều kiện nhận đơn để duyệt.');
+        const result = await adminRepository(client).moderateJob(id,actor.user_id,input);
+        await client.query('COMMIT');
+        return result;
+      } catch (error) { await client.query('ROLLBACK');throw error; }
+      finally { client.release(); }
+    },
     listCategories: query => jobCategoryRepository(db).listAdmin(query),
     async saveCategory(claims,id,input) {
       const client = await (db || getPool()).connect();

@@ -16,6 +16,9 @@ function adminRoutes(options) {
     next();
   };
   router.get('/job-categories',...guards,categoryRead,categories.listAdmin);
+  router.get('/jobs',...guards,categoryRead,controller.listJobs);
+  router.get('/jobs/:job_id',...guards,noQuery,categoryRead,controller.jobDetail);
+  router.patch('/jobs/:job_id/moderation',...guards,noQuery,categoryJson,express.json({limit:'16kb'}),controller.moderateJob);
   router.post('/job-categories',...guards,noQuery,categoryJson,express.json({limit:'16kb'}),categories.create);
   router.patch('/job-categories/:category_id',...guards,noQuery,categoryJson,express.json({limit:'16kb'}),categories.update);
   router.get('/users',...guards,(req,res,next)=>{

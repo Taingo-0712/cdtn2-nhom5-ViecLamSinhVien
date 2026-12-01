@@ -24,10 +24,8 @@ function createApp({ probe = checkDatabase, locationDb, authDb, jwtSecret, corsO
   app.use('/api/admin', require('./routes/adminRoutes').adminRoutes({ db:authDb, secret:jwtSecret }));
   app.use('/api/job-categories', require('./routes/jobCategoryRoutes').jobCategoryRoutes({ db:authDb }));
   app.use('/api', require('./routes/jobRoutes').employerJobRoutes({ db:authDb, secret:jwtSecret }));
-  // D07A mounts owner/student-history detail above; public list/detail remain
-  // gated until D15B. Only
-  // the isolated test app mounts public reads. Open them after D02/D07A/D15B/D07
-  // integrate auth, schema, visibility and complete query semantics.
+  // D15B opens API-10 with shared moderation/account visibility and history scopes.
+  // API-09 stays gated until D07 completes all advertised query semantics.
   app.use((req, res, next) => next(new ApiError(404, 'NOT_FOUND', 'Đường dẫn không tồn tại.')));
   app.use(errorHandler);
   return app;

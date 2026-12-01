@@ -4,6 +4,26 @@ const statusFields = 'user_id,role,account_status,locked_at,locked_by,lock_reaso
 function adminRepository(db) {
   const query = (sql,values) => (db || getPool()).query(sql,values);
   return {
+    async listJobs({moderation_status,status,page,size}) {
+      const { ownerSummary } = require('./jobRepository');
+      const {rows} = await query(`WITH filtered AS (
+        SELECT j.*,j.schedule_start_date::text AS start_date_text,j.schedule_end_date::text AS end_date_text,
+          e.display_name,CASE WHEN e.logo_storage_key IS NOT NULL THEN '/api/employers/' || e.user_id || '/logo' ELSE NULL END AS logo_url,
+          c.name AS category_name
+        FROM job_posts j JOIN employer_profiles e ON e.user_id=j.employer_id JOIN job_categories c USING(category_id)
+        WHERE ($1::text IS NULL OR j.moderation_status=$1) AND ($2::text IS NULL OR j.status=$2)
+      ) SELECT items.*,totals.total_elements FROM (SELECT count(*) AS total_elements FROM filtered) totals
+        LEFT JOIN LATERAL (SELECT * FROM filtered ORDER BY created_at DESC,job_id DESC LIMIT $3 OFFSET $4) items ON true
+        ORDER BY items.created_at DESC,items.job_id DESC`,[moderation_status ?? null,status ?? null,size,(page-1)*size]);
+      const total = Number(rows[0].total_elements);
+      return {data:rows.filter(row=>row.job_id!==null).map(row=>ownerSummary({...row,schedule_start_date:row.start_date_text,schedule_end_date:row.end_date_text})),meta:{page,size,total_elements:total,total_pages:Math.ceil(total/size)}};
+    },
+    async moderateJob(id,actorId,{moderation_status,moderation_reason}) {
+      return (await query(`UPDATE job_posts SET moderation_status=$2,moderation_reason=$3,
+        moderated_by=$4,moderated_at=clock_timestamp(),updated_at=clock_timestamp()
+        WHERE job_id=$1 RETURNING job_id,moderation_status,moderation_reason,moderated_at,moderated_by,status`,
+      [id,moderation_status,moderation_reason,actorId])).rows[0];
+    },
     async listUsers({role,account_status,page,size}) {
       // Count and page share one PostgreSQL snapshot, including an empty page.
       const {rows} = await query(`WITH filtered AS (
