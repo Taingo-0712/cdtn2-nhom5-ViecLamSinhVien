@@ -1,6 +1,6 @@
 'use strict';
 // API-09 eligibility and API-10 read access are intentionally separate.
-// Production does not mount job routes until D02/D07A/D15B/D07 integrate.
+// Reuse for moderation eligibility, public reads and future application/matching APIs.
 function isPublicJob(job) {
   return job.moderation_status === 'APPROVED' && job.employer_role === 'EMPLOYER' && job.account_status === 'ACTIVE';
 }
@@ -23,7 +23,6 @@ function hasFutureSlot(job, now = new Date()) {
 function eligibleForList(job, status='RECRUITING', now=new Date()) {
   return isPublicJob(job) && job.status === status && (status!=='RECRUITING' || hasFutureSlot(job,now));
 }
-// Authenticated owner/student-history branches belong to D02/D15 integration.
-// Never interpret unverified client claims here.
+// Owner/student-history access is checked separately using authenticated DB identity.
 function canReadPublicDetail(job) { return isPublicJob(job); }
 module.exports={ isPublicJob, hasFutureSlot, eligibleForList, canReadPublicDetail };

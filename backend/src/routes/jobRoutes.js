@@ -32,6 +32,10 @@ module.exports.employerJobRoutes = function employerJobRoutes(options) {
   };
   router.post('/jobs',...guards,noQuery,jsonBody,express.json({limit:'128kb'}),controller.create);
   router.patch('/jobs/:jobId',...guards,noQuery,jsonBody,express.json({limit:'128kb'}),controller.update);
-  router.get('/jobs/:jobId',noQuery,(req,res,next)=>req.headers.authorization===undefined?next():requireAuth(options)(req,res,next),controller.detail);
+  router.get('/jobs/:jobId',noQuery,(req,res,next)=>{
+    res.set('Cache-Control','no-store');
+    if(req.headers['transfer-encoding'] || Number(req.headers['content-length']||0)>0)return next(new ApiError(400,'INVALID_QUERY','GET không nhận body.'));
+    return req.headers.authorization===undefined?next():requireAuth(options)(req,res,next);
+  },controller.detail);
   return router;
 };

@@ -10,7 +10,7 @@ export function safeReturnTo(value, role) {
     return '/' + (search.size ? '?' + search : '');
   }
   if (url.pathname === roleHome[role] && !url.search) return url.pathname;
-  if (role === 'ADMIN' && ['/admin/users','/admin/job-categories'].includes(url.pathname) && !url.search) return url.pathname;
+  if (role === 'ADMIN' && ['/admin/users','/admin/job-categories','/admin/jobs'].includes(url.pathname) && !url.search) return url.pathname;
   if (role === 'EMPLOYER' && ['/employer/jobs','/employer/jobs/new'].includes(url.pathname) && !url.search) return url.pathname;
   const editJob=/^\/employer\/jobs\/([1-9]\d{0,18})\/edit$/.exec(url.pathname);
   if(role==='EMPLOYER' && editJob && BigInt(editJob[1])<=9223372036854775807n && !url.search)return url.pathname;

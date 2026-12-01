@@ -1,4 +1,15 @@
 import { httpClient } from './httpClient.js';
+export function getAdminJobs(filters,options = {}) {
+  const query = new URLSearchParams();
+  for (const [key,value] of Object.entries(filters)) if (value !== '') query.set(key,String(value));
+  return httpClient('/api/admin/jobs?'+query,options);
+}
+export function getAdminJob(jobId,options = {}) {
+  return httpClient(`/api/admin/jobs/${jobId}`,options);
+}
+export function moderateJob(jobId,patch) {
+  return httpClient(`/api/admin/jobs/${jobId}/moderation`,{method:'PATCH',json:patch});
+}
 export function getAdminUsers(filters,options = {}) {
   const query = new URLSearchParams();
   for (const [key,value] of Object.entries(filters)) if (value !== '') query.set(key,String(value));
