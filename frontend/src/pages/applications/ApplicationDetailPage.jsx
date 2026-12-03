@@ -1,9 +1,9 @@
 import {useEffect,useRef,useState} from 'react';
 import {Link,useParams} from 'react-router-dom';
 import {getApplication,decideApplication} from '../../api/applicationApi.js';
-import ApplicationContent from './ApplicationContent.jsx';
+import ApplicationContent,{jobStatuses} from './ApplicationContent.jsx';
+import {useAuth} from '../../auth/AuthContext.jsx';
 import '../../styles/applications.css';
-const jobStatuses={RECRUITING:'Đang tuyển',FILLED:'Đã đóng tuyển',COMPLETED:'Đã hoàn thành',EXPIRED:'Đã hết hạn',CANCELLED:'Đã hủy'};
 function ApplicationDecision({application:a,onSaved,onReload}) {
   const [busy,setBusy]=useState(false),[error,setError]=useState(''),[stale,setStale]=useState(false),[late,setLate]=useState(null);
   const request=useRef(null),dialog=useRef(null),approve=useRef(null);
@@ -41,6 +41,7 @@ function ApplicationDecision({application:a,onSaved,onReload}) {
 }
 export default function ApplicationDetailPage() {
   const {applicationId}=useParams();
+  const {user}=useAuth(),student=user.role==='STUDENT';
   const [data,setData]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState(''),[reload,setReload]=useState(0),[now,setNow]=useState(Date.now());
   useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),1000);return ()=>clearInterval(timer);},[]);
   useEffect(()=>{
@@ -48,12 +49,13 @@ export default function ApplicationDetailPage() {
     getApplication(applicationId,{signal:controller.signal}).then(result=>{if(!controller.signal.aborted)setData(result.data);}).catch(err=>{if(!controller.signal.aborted)setError(err.message);}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});
     return ()=>controller.abort();
   },[applicationId,reload]);
-  return <main id="main-content" className="site-container application-page"><h1>Đơn ứng tuyển #{applicationId}</h1><Link to="/employer/jobs">Về tin tuyển dụng của tôi</Link>
+  return <main id="main-content" className="site-container application-page"><h1>Đơn ứng tuyển #{applicationId}</h1><Link to={student?'/student/applications':'/employer/jobs'}>{student?'Về đơn ứng tuyển của tôi':'Về tin tuyển dụng của tôi'}</Link>
     {loading?<p role="status">Đang tải đơn ứng tuyển…</p>:error?<div role="alert"><p>{error}</p><button onClick={()=>setReload(n=>n+1)}>Thử lại</button></div>:data && <>
       <h2>{data.student.full_name}</h2><p>{data.job.title} · Trạng thái tin: {jobStatuses[data.job.status]}</p>
-      <Link to={`/employer/jobs/${data.job_id}/applications`}>Về danh sách ứng viên</Link><ApplicationContent key={data.application_id} application={data} now={now}/>
+      {!student && <Link to={`/employer/jobs/${data.job_id}/applications`}>Về danh sách ứng viên</Link>}
+      {student && <p><button onClick={()=>setReload(n=>n+1)}>Tải lại đơn</button></p>}<ApplicationContent key={'content-'+data.application_id} application={data} now={now}/>
       {notice && <p role="status">{notice}</p>}
-      <ApplicationDecision key={data.application_id} application={data} onReload={()=>setReload(n=>n+1)} onSaved={value=>{setData(value);setNotice(value.status==='APPROVED'?'Đã duyệt đơn ứng tuyển.':'Đã từ chối đơn ứng tuyển.');}}/>
+      {!student && <ApplicationDecision key={'decision-'+data.application_id} application={data} onReload={()=>setReload(n=>n+1)} onSaved={value=>{setData(value);setNotice(value.status==='APPROVED'?'Đã duyệt đơn ứng tuyển.':'Đã từ chối đơn ứng tuyển.');}}/>}
     </>}
   </main>;
 }

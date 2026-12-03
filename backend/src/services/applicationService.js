@@ -36,12 +36,14 @@ function applicationService({db,cvStorage}={}) {
       throw new ApiError(403,'RESOURCE_FORBIDDEN','Bạn không có quyền xem đơn ứng tuyển này.');
     return row;
   }
-  function dto(row,detail=false) {
+  function dto(row,detail=false,includeStudent=true) {
     const slots=row.selected_slots.map(s=>s.start_at?{...s,start_at:new Date(s.start_at).toISOString(),end_at:new Date(s.end_at).toISOString(),
       approval_effect:row.status!=='APPROVED'?'NOT_APPROVED':new Date(s.start_at)>new Date(row.decided_at)?'EFFECTIVE':'PASSED_BEFORE_APPROVAL'}:s);
-    const result={...applicationDto(row,slots),student:{user_id:row.student_id,full_name:row.full_name}};
+    const result=applicationDto(row,slots);
+    if(includeStudent)result.student={user_id:row.student_id,full_name:row.full_name};
     if(detail)result.job={job_id:row.job_id,title:row.title,status:row.job_status,employer_id:row.employer_id,
-      schedule_type:row.schedule_type,schedule_start_date:row.schedule_start_date,schedule_end_date:row.schedule_end_date};
+      schedule_type:row.schedule_type,schedule_start_date:row.schedule_start_date,schedule_end_date:row.schedule_end_date,
+      cancelled_at:row.cancelled_at?new Date(row.cancelled_at).toISOString():null,cancel_reason:row.cancel_reason};
     return result;
   }
   return {
@@ -84,6 +86,10 @@ function applicationService({db,cvStorage}={}) {
       } catch(error) {if(!committed)await client.query('ROLLBACK').catch(()=>{});throw error;}
       finally {client.release();}
     },
+    listStudent(claims,q) {return read(claims,async(repo,auth)=>{
+      if(auth.role!=='STUDENT')throw new ApiError(403,'ROLE_FORBIDDEN','Chỉ sinh viên được xem danh sách đơn của mình.');
+      const {rows,meta}=await repo.listStudent(auth.user_id,q);return {data:rows.map(row=>dto(row,true,false)),meta};
+    });},
     list(claims,id,q) {return read(claims,async(repo,auth)=>{
       if(auth.role!=='EMPLOYER')throw new ApiError(403,'ROLE_FORBIDDEN','Chỉ nhà tuyển dụng được xem danh sách ứng viên.');
       const owner=await repo.employer(id);

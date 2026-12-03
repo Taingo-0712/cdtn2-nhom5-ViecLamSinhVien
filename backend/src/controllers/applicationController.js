@@ -5,6 +5,7 @@ const {jobId}=require('../validators/jobQueryValidator');
 function applicationController(options) {
   const service=applicationService(options);
   return {
+    async listStudent(req,res) {res.json(await service.listStudent(req.authClaims,applicationQuery(new URL(req.originalUrl,'http://localhost').searchParams)));},
     async decide(req,res) {res.json(await service.decide(req.authClaims,jobId(req.params.applicationId),applicationDecision(req.body)));},
     async list(req,res) {res.json(await service.list(req.authClaims,jobId(req.params.jobId),applicationQuery(new URL(req.originalUrl,'http://localhost').searchParams)));},
     async detail(req,res) {res.json(await service.detail(req.authClaims,jobId(req.params.applicationId)));},
