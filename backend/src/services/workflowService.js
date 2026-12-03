@@ -9,6 +9,13 @@ const {futureSlots}=require('./jobVisibility');
 const {lifecycleBounds,vietnamDate}=require('./scheduleRules');
 const databaseClock=async client=>(await client.query('SELECT clock_timestamp() AS now')).rows[0].now;
 const invalid=message=>new ApiError(409,'INVALID_JOB_TRANSITION',message||'Không thể chuyển trạng thái tin theo yêu cầu.');
+const reviewDto=row=>({...row,created_at:new Date(row.created_at).toISOString()});
+function reviewParty(row,auth) {
+  if(!row)throw new ApiError(404,'APPLICATION_NOT_FOUND','Không tìm thấy đơn ứng tuyển.');
+  if(auth.role==='STUDENT' && auth.user_id===row.student_id)return row.employer_id;
+  if(auth.role==='EMPLOYER' && auth.user_id===row.employer_id)return row.student_id;
+  throw new ApiError(403,'RESOURCE_FORBIDDEN','Chỉ sinh viên của đơn và chủ tin được truy cập đánh giá.');
+}
 function workflowService({db,clock=databaseClock}={}) {
   const pool=()=>db||getPool();
   async function transaction(work) {
@@ -47,6 +54,43 @@ function workflowService({db,clock=databaseClock}={}) {
     }
   }
   return {
+    async reviews(claims,id) {
+      const client=await pool().connect();
+      try {
+        await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+        const repo=workflowRepository(client),applications=applicationRepository(client);
+        const auth=assertCurrentUser(await applications.currentUser(claims.sub),claims);
+        reviewParty(await repo.reviewContext(id),auth);
+        const data=(await repo.reviews(id)).map(reviewDto);
+        await client.query('COMMIT');return {data};
+      } catch(error){await client.query('ROLLBACK').catch(()=>{});throw error;}
+      finally {client.release();}
+    },
+    async createReview(claims,id,input) {
+      try {return await transaction(async client=>{
+        const repo=workflowRepository(client),applications=applicationRepository(client),jobs=employerJobRepository(client);
+        const initial=await repo.reviewContext(id);
+        if(!initial)throw new ApiError(404,'APPLICATION_NOT_FOUND','Không tìm thấy đơn ứng tuyển.');
+        const users=await applications.lockUsers([claims.sub,initial.student_id,initial.employer_id]);
+        const auth=assertCurrentUser(users.find(u=>u.user_id===claims.sub),claims);
+        reviewParty(initial,auth);
+        await jobs.lockProfile(initial.employer_id);
+        await repo.lockJob(initial.job_id);
+        await applications.lock(id);
+        // Re-read the relation and both statuses after all locks. Completion,
+        // cancellation and account locking cannot race the eligibility check.
+        const row=await repo.reviewContext(id),reviewee=reviewParty(row,auth);
+        if(row.job_id!==initial.job_id || row.student_id!==initial.student_id || row.employer_id!==initial.employer_id)
+          throw new ApiError(403,'RESOURCE_FORBIDDEN','Quan hệ đơn đã thay đổi. Vui lòng tải lại.');
+        if(row.status!=='APPROVED' || row.job_status!=='COMPLETED')
+          throw new ApiError(409,'REVIEW_NOT_ALLOWED','Chỉ đánh giá khi tin đã hoàn thành và đơn được duyệt.');
+        return {data:reviewDto(await repo.createReview(id,auth.user_id,reviewee,input))};
+      });} catch(error) {
+        if(error.code==='23505' && error.constraint==='uq_reviews_application_reviewer')
+          throw new ApiError(409,'REVIEW_ALREADY_EXISTS','Bạn đã đánh giá đơn này. Mỗi bên chỉ được đánh giá một lần.');
+        throw error;
+      }
+    },
     async changeStatus(claims,id,input) {
       const result=await transaction(async client=>{
         const repo=workflowRepository(client),applications=applicationRepository(client),jobs=employerJobRepository(client);

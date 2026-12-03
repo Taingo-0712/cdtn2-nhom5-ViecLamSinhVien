@@ -11,4 +11,12 @@ function jobStatusInput(body) {
   if(reason && [...reason].length>1000)throw new ApiError(400,'VALIDATION_ERROR','Lý do hủy tối đa 1000 ký tự.');
   return {status:body.status,cancel_reason:reason};
 }
-module.exports={jobStatusInput};
+function reviewInput(body) {
+  if(!body || typeof body!=='object' || Array.isArray(body) ||
+    Object.keys(body).some(key=>!['rating','comment'].includes(key)) ||
+    !Number.isInteger(body.rating) || body.rating<1 || body.rating>5 ||
+    (body.comment!==undefined && body.comment!==null && (typeof body.comment!=='string' || [...body.comment].length>2000 || body.comment.includes('\u0000'))))
+    throw new ApiError(400,'VALIDATION_ERROR','Chọn điểm nguyên từ 1 đến 5; nhận xét tối đa 2000 ký tự.');
+  return {rating:body.rating,comment:body.comment??null};
+}
+module.exports={jobStatusInput,reviewInput};

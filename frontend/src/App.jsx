@@ -22,6 +22,7 @@ import ApplyPage from './pages/applications/ApplyPage.jsx';
 import EmployerApplicationsPage from './pages/applications/EmployerApplicationsPage.jsx';
 import ApplicationDetailPage from './pages/applications/ApplicationDetailPage.jsx';
 import StudentApplicationsPage from './pages/applications/StudentApplicationsPage.jsx';
+import ReviewPage from './pages/applications/ReviewPage.jsx';
 import './styles/jobs.css';
 const LocationPreviewPage=import.meta.env.DEV?lazy(()=>import('./pages/dev/LocationPreviewPage.jsx')):null;
 function LegacyJobsRedirect() {
@@ -33,6 +34,7 @@ export default function App(){const location=useLocation();return <AuthProvider>
   <Route element={<JobLayout/>}><Route path="/login" element={<LoginPage/>}/><Route path="/register" element={<RegisterPage/>}/>
     {['STUDENT','EMPLOYER','ADMIN'].map(role=><Route key={role} element={<RequireRole role={role}/>}><Route path={'/'+role.toLowerCase()} element={<AccountHomePage/>}/></Route>)}
     {['STUDENT','EMPLOYER'].map(role=><Route key={role+'-profile'} element={<RequireRole role={role}/>}><Route path={'/'+role.toLowerCase()+'/profile'} element={<ProfilePage key={role}/>}/></Route>)}
+    {['STUDENT','EMPLOYER'].map(role=><Route key={role+'-reviews'} element={<RequireRole role={role}/>}><Route path={'/'+role.toLowerCase()+'/applications/:applicationId/reviews'} element={<ReviewPage key={location.pathname}/>}/></Route>)}
     <Route element={<RequireRole role="ADMIN"/>}><Route path="/admin/users" element={<AdminUsersPage/>}/><Route path="/admin/job-categories" element={<JobCategoriesPage/>}/><Route path="/admin/jobs" element={<JobModerationPage/>}/></Route>
     <Route element={<RequireRole role="EMPLOYER"/>}><Route path="/employer/jobs" element={<EmployerJobsPage/>}/><Route path="/employer/jobs/new" element={<CreateJobPage/>}/><Route path="/employer/jobs/:jobId/edit" element={<EditJobPage/>}/><Route path="/employer/jobs/:jobId/applications" element={<EmployerApplicationsPage key={location.pathname}/>}/><Route path="/employer/applications/:applicationId" element={<ApplicationDetailPage key={location.pathname}/>}/></Route>
     <Route element={<RequireRole role="STUDENT"/>}><Route path="/student/availability" element={<AvailabilityPage/>}/><Route path="/student/recommendations" element={<RecommendationsPage/>}/><Route path="/student/applications" element={<StudentApplicationsPage/>}/><Route path="/student/applications/:applicationId" element={<ApplicationDetailPage key={location.pathname}/>}/><Route path="/jobs/:jobId/apply" element={<ApplyPage key={location.pathname}/>}/></Route>

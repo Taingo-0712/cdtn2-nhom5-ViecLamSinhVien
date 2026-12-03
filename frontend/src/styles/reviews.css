@@ -1,0 +1,12 @@
+.review-page { max-width: 860px; padding-block: 2rem; }
+.review-page h2 { margin-top: 1.5rem; }
+.review-page button { min-height: 44px; padding: .65rem 1rem; cursor: pointer; }
+.review-page button:disabled { cursor: wait; opacity: .65; }
+.review-page fieldset { border: 1px solid #aebbc7; border-radius: .5rem; margin: 1rem 0; }
+.review-stars { display: flex; flex-wrap: wrap; gap: .5rem; }
+.review-stars label { display: flex; align-items: center; gap: .35rem; min-height: 44px; padding: .35rem .65rem; }
+.review-page textarea { display: block; width: 100%; box-sizing: border-box; margin-top: .5rem; padding: .75rem; font: inherit; resize: vertical; }
+.review-list { padding: 0; list-style: none; }
+.review-list li { border-bottom: 1px solid #d5dce3; padding-block: 1rem; }
+.review-comment { white-space: pre-wrap; overflow-wrap: anywhere; }
+.review-page :focus-visible { outline: 3px solid #156b90; outline-offset: 3px; }

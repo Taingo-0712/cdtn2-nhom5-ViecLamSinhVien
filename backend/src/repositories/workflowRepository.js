@@ -1,6 +1,18 @@
 'use strict';
 function workflowRepository(db) {
   return {
+    async reviewContext(id) {
+      return (await db.query(`SELECT a.application_id,a.job_id,a.student_id,a.status,j.employer_id,j.status AS job_status
+        FROM applications a JOIN job_posts j USING(job_id) WHERE a.application_id=$1`,[id])).rows[0];
+    },
+    async reviews(id) {
+      return (await db.query('SELECT review_id,application_id,reviewer_id,reviewee_id,rating,comment,created_at FROM reviews WHERE application_id=$1 ORDER BY created_at,review_id',[id])).rows;
+    },
+    async createReview(id,reviewer,reviewee,input) {
+      return (await db.query(`INSERT INTO reviews(application_id,reviewer_id,reviewee_id,rating,comment)
+        VALUES($1,$2,$3,$4,$5) RETURNING review_id,application_id,reviewer_id,reviewee_id,rating,comment,created_at`,
+      [id,reviewer,reviewee,input.rating,input.comment])).rows[0];
+    },
     // Lock first, then read the joined job/slots with a fresh READ COMMITTED
     // snapshot. A concurrent schedule edit must not leave stale bounds.
     async lockJob(id) {await db.query('SELECT job_id FROM job_posts WHERE job_id=$1 FOR UPDATE',[id]);},
