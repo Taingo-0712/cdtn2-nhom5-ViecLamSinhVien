@@ -10,6 +10,12 @@ export function safeReturnTo(value, role) {
     return '/' + (search.size ? '?' + search : '');
   }
   if (url.pathname === roleHome[role] && !url.search) return url.pathname;
+  if (role === 'STUDENT' && url.pathname==='/student/availability' && !url.search) return url.pathname;
+  if (role === 'STUDENT' && url.pathname==='/student/recommendations') {
+    const clean=compatibleJobSearch(url.search);
+    for(const key of [...clean.keys()])if(!['category_id','city','locations','page','size'].includes(key))clean.delete(key);
+    return url.pathname+(clean.size?'?'+clean:'');
+  }
   if (role === 'ADMIN' && ['/admin/users','/admin/job-categories','/admin/jobs'].includes(url.pathname) && !url.search) return url.pathname;
   if (role === 'EMPLOYER' && ['/employer/jobs','/employer/jobs/new'].includes(url.pathname) && !url.search) return url.pathname;
   const editJob=/^\/employer\/jobs\/([1-9]\d{0,18})\/edit$/.exec(url.pathname);
