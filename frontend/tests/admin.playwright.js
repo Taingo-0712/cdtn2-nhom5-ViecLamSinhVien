@@ -5,11 +5,12 @@ async (page,fixture) => {
   const check=(name,pass)=>{if(!pass)throw Error(name+' at '+page.url());checks.push(name);};
   page.on('pageerror',error=>errors.push(error.message));
   async function login(user,returnTo) {
-    await page.goto(base+'/login'+(returnTo?'?'+new URLSearchParams({return_to:returnTo}):''));
+    returnTo=returnTo || '/'+user.role.toLowerCase();
+    await page.goto(base+'/login?'+new URLSearchParams({return_to:returnTo}));
     await page.getByLabel('Email',{exact:true}).fill(user.email);await page.getByLabel('Mật khẩu',{exact:true}).fill(fixture.password);await page.getByRole('button',{name:'Đăng nhập →',exact:true}).click();
     await page.waitForURL(base+(returnTo || '/'+user.role.toLowerCase()));
   }
-  const logout=()=>page.getByRole('button',{name:'Đăng xuất',exact:true}).click();
+  const logout=async()=>{await page.getByRole('button',{name:/^Tài khoản của /}).click();await page.getByRole('button',{name:'Đăng xuất',exact:true}).click();};
   const session=()=>page.evaluate(()=>JSON.parse(sessionStorage.getItem('student-jobs-v4-session')));
   const headers=token=>({Authorization:'Bearer '+token});
   const card=user=>page.locator('.admin-user-card').filter({hasText:user.email});

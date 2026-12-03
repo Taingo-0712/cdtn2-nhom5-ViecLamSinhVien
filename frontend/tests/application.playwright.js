@@ -3,7 +3,7 @@ async function run(page,{base,api,fixture:f,password,pdf},{inspect}={}) {
   const check=(value,message)=>{if(!value)throw Error(message);passed++;};
   const row=async id=>(await f.db.query('SELECT * FROM applications WHERE student_id=$1 AND job_id=$2',[f.a.user_id,id])).rows[0];
   async function login(actor) {await page.getByLabel('Email',{exact:true}).fill(actor.email);await page.getByLabel('Mật khẩu',{exact:true}).fill(password);await page.getByRole('button',{name:'Đăng nhập →',exact:true}).click();}
-  async function signOut() {await page.getByRole('button',{name:'Đăng xuất',exact:true}).click();}
+  async function signOut() {await page.getByRole('button',{name:/^Tài khoản của /}).click();await page.getByRole('button',{name:'Đăng xuất',exact:true}).click();}
   const confirmation=()=>page.getByRole('checkbox',{name:/Tôi xác nhận/});
   const send=()=>page.getByRole('button',{name:'Gửi đơn ứng tuyển',exact:true});
   const choices=()=>page.locator('.application-slots input[type=checkbox]');
@@ -12,15 +12,16 @@ async function run(page,{base,api,fixture:f,password,pdf},{inspect}={}) {
   const register=page.getByRole('link',{name:'Đăng ký',exact:true});check((await register.getAttribute('href')).includes(encodeURIComponent('/jobs/'+f.ids.all)),'Registration preserves return-to');
   await login(f.a);await page.waitForURL(base+'/jobs/'+f.ids.all);await page.getByRole('link',{name:'Chọn ca và ứng tuyển →',exact:true}).waitFor();check(posts===0,'Login never auto-submits');
   await page.getByRole('link',{name:'Chọn ca và ứng tuyển →',exact:true}).click();await choices().first().waitFor();check(await send().isDisabled(),'Confirmation and slot required');
-  await page.getByText('Bạn chưa khai lịch rảnh.',{exact:false}).waitFor();check(true,'No availability does not block');
+  check(await choices().first().isEnabled(),'No availability does not block slot selection');
   await choices().first().check();await confirmation().check();
   if(inspect)await inspect(page,'desktop');
   await send().dblclick();await page.getByRole('heading',{name:'Đã gửi đơn ứng tuyển',exact:true}).waitFor();
+  if(inspect)await inspect(page,'success');
   const noCv=await row(f.ids.all);check(noCv && noCv.cv_storage_key===null && noCv.cv_size_bytes===null,'Real SQL no-CV application');check(posts===1,'Double click creates exactly one request');
   check((await f.db.query('SELECT count(*) FROM application_selected_slots WHERE application_id=$1',[noCv.application_id])).rows[0].count==='1','Partial ALL persisted exactly one slot');
   await page.reload();await choices().first().waitFor();await choices().first().check();await confirmation().check();await send().click();await page.getByRole('alert').filter({hasText:'Bạn đã ứng tuyển tin này.'}).waitFor();check(await send().isDisabled(),'Duplicate retry is stopped');
   await f.db.query("INSERT INTO student_availability_slots(student_id,day_of_week,start_time,end_time) VALUES($1,2,'08:00','09:00')",[f.a.user_id]);
-  await page.goto(base+'/jobs/'+f.ids.once+'/apply');await choices().first().waitFor();check(await choices().first().isDisabled(),'Past ONE_TIME disabled');await choices().last().check();check(await page.getByText('Ca đã chọn không khớp trọn lịch rảnh',{exact:false}).isVisible(),'Nonmatching schedule warns');
+  await page.goto(base+'/jobs/'+f.ids.once+'/apply');await choices().first().waitFor();check(await choices().first().isDisabled(),'Past ONE_TIME disabled');await choices().last().check();await page.getByText('Ca đã chọn không khớp trọn lịch rảnh',{exact:false}).waitFor();check(await page.getByText('Ca đã chọn không khớp trọn lịch rảnh',{exact:false}).isVisible(),'Nonmatching schedule warns');
   await page.getByLabel('Có thể bỏ qua CV',{exact:false}).setInputFiles({name:'cv.pdf',mimeType:'application/pdf',buffer:pdf});await confirmation().check();await send().click();await page.getByRole('heading',{name:'Đã gửi đơn ứng tuyển',exact:true}).waitFor();
   const withCv=await row(f.ids.once);check(withCv.cv_size_bytes===pdf.length && withCv.cv_mime_type==='application/pdf','PDF metadata in real SQL');const fs=await import('node:fs/promises'),path=await import('node:path');check((await fs.readFile(path.join(f.root,withCv.cv_storage_key))).equals(pdf),'Private CV exact bytes');
   await page.goto(base+'/jobs/'+f.ids.night+'/apply');await choices().first().waitFor();
@@ -50,6 +51,6 @@ async function run(page,{base,api,fixture:f,password,pdf},{inspect}={}) {
   await confirmation().check();await send().click();await page.getByRole('heading',{name:'Đã gửi đơn ứng tuyển',exact:true}).waitFor();check((await row(f.ids.legacy)).cv_storage_key===null,'Legacy/no-CV submitted from mobile');
   await signOut();await page.goto(base+'/jobs/'+f.ids.day+'/apply');await page.waitForURL(/\/login\?/);check(new URL(page.url()).searchParams.get('return_to').endsWith('/apply'),'Direct form return-to');
   await f.db.query("UPDATE job_posts SET status='FILLED' WHERE job_id=$1",[f.ids.day]);await login(f.a);await page.getByText('Tin hiện không còn nhận đơn ứng tuyển.',{exact:true}).waitFor();check(await send().count()===0,'State re-fetched after login');
-  await signOut();await page.goto(base+'/jobs/'+f.ids.any+'/apply');await page.waitForURL(/\/login\?/);await login(f.owner);await page.waitForURL(base+'/employer');check(await choices().count()===0,'Wrong role never opens form');
+  await signOut();await page.goto(base+'/jobs/'+f.ids.any+'/apply');await page.waitForURL(/\/login\?/);await login(f.owner);await page.waitForURL(base+'/employer/jobs');check(await choices().count()===0,'Wrong role never opens form');
   check(errors.length===0,JSON.stringify(errors));return {passed,apiMocks:0,pageErrors:errors.length};
 }

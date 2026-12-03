@@ -1,7 +1,11 @@
+import PageHeading from '../../components/PageHeading.jsx';
+import Breadcrumbs from '../../components/Breadcrumbs.jsx';
 import {useEffect,useRef,useState} from 'react';
-import {Link,useParams} from 'react-router-dom';
+import {useNavigate,useParams} from 'react-router-dom';
 import {getApplication,decideApplication} from '../../api/applicationApi.js';
-import ApplicationContent,{jobStatuses} from './ApplicationContent.jsx';
+import ApplicationContent from './ApplicationContent.jsx';
+import StudentApplicationDetails from './StudentApplicationDetails.jsx';
+import ApplicationReviewLink from './ApplicationReviewLink.jsx';
 import {useAuth} from '../../auth/AuthContext.jsx';
 import '../../styles/applications.css';
 function ApplicationDecision({application:a,onSaved,onReload}) {
@@ -25,7 +29,7 @@ function ApplicationDecision({application:a,onSaved,onReload}) {
   const disabled=busy || stale || a.status!=='PENDING' || a.job.status!=='RECRUITING';
   return <section className="application-decision" aria-label="Quyết định đơn ứng tuyển" aria-busy={busy}>
     <h3>Quyết định đơn ứng tuyển</h3><p>Quyết định áp dụng cho toàn bộ đơn và các ca đã chọn.</p>
-    <div className="application-decision-actions"><button ref={approve} disabled={disabled} onClick={()=>decide('APPROVED')}>Duyệt đơn</button><button disabled={disabled} onClick={()=>decide('REJECTED')}>Từ chối đơn</button></div>
+    <div className="application-decision-actions"><button className="application-reject-button" disabled={disabled} onClick={()=>decide('REJECTED')}>Từ chối đơn</button><button className="application-approve-button" ref={approve} disabled={disabled} onClick={()=>decide('APPROVED')}>Duyệt đơn</button></div>
     {busy && <p role="status">Đang lưu quyết định…</p>}
     {error && <p role="alert">{error}</p>}
     {stale && <button onClick={onReload}>Tải lại đơn</button>}
@@ -40,8 +44,9 @@ function ApplicationDecision({application:a,onSaved,onReload}) {
   </section>;
 }
 export default function ApplicationDetailPage() {
-  const {applicationId}=useParams();
+  const {applicationId}=useParams(),navigate=useNavigate();
   const {user}=useAuth(),student=user.role==='STUDENT';
+  const resultDialog=useRef(null);
   const [data,setData]=useState(null),[loading,setLoading]=useState(true),[error,setError]=useState(''),[notice,setNotice]=useState(''),[reload,setReload]=useState(0),[now,setNow]=useState(Date.now());
   useEffect(()=>{const timer=setInterval(()=>setNow(Date.now()),1000);return ()=>clearInterval(timer);},[]);
   useEffect(()=>{
@@ -49,14 +54,33 @@ export default function ApplicationDetailPage() {
     getApplication(applicationId,{signal:controller.signal}).then(result=>{if(!controller.signal.aborted)setData(result.data);}).catch(err=>{if(!controller.signal.aborted)setError(err.message);}).finally(()=>{if(!controller.signal.aborted)setLoading(false);});
     return ()=>controller.abort();
   },[applicationId,reload]);
-  return <main id="main-content" className="site-container application-page"><h1>Đơn ứng tuyển #{applicationId}</h1><Link to={student?'/student/applications':'/employer/jobs'}>{student?'Về đơn ứng tuyển của tôi':'Về tin tuyển dụng của tôi'}</Link>
+  useEffect(()=>{
+    if(student || !notice || data?.application_id!==applicationId || !['APPROVED','REJECTED'].includes(data.status))return;
+    const popup=resultDialog.current;
+    popup.showModal();
+    const timer=setTimeout(()=>navigate(`/employer/jobs/${data.job_id}/applications`,{replace:true}),1500);
+    return ()=>{clearTimeout(timer);popup.close();};
+  },[student,notice,data,applicationId,navigate]);
+  if(student)return <main id="main-content" className="site-container application-page student-application-detail">
+    <PageHeading>Chi tiết đơn ứng tuyển</PageHeading>
+    <Breadcrumbs items={[{label:'Đơn ứng tuyển của tôi',to:'/student/applications'},{label:'Chi tiết đơn ứng tuyển'}]}/>
+    <section className="application-detail-card" aria-label="Thông tin đơn ứng tuyển">
+      <header className="application-detail-header"><p>Mã đơn: #{applicationId}</p></header>
+      {loading?<p role="status">Đang tải đơn ứng tuyển…</p>:error?<div role="alert"><p>{error}</p><button onClick={()=>setReload(n=>n+1)}>Thử lại</button></div>:data && <StudentApplicationDetails key={data.application_id} application={data} now={now}/>}
+    </section>
+  </main>;
+  return <main id="main-content" className="site-container application-page employer-application-detail-page"><PageHeading>Chi tiết đơn ứng tuyển</PageHeading>
+    <Breadcrumbs items={[{label:'Quản lý tin tuyển dụng',to:'/employer/jobs'},{label:'Ứng viên của tin',to:data?`/employer/jobs/${data.job_id}/applications`:undefined},{label:'Chi tiết đơn ứng tuyển'}]}/>
+    <section className="application-detail-content application-detail-card employer-application-detail" aria-label="Thông tin đơn ứng tuyển">
     {loading?<p role="status">Đang tải đơn ứng tuyển…</p>:error?<div role="alert"><p>{error}</p><button onClick={()=>setReload(n=>n+1)}>Thử lại</button></div>:data && <>
-      <h2>{data.student.full_name}</h2><p>{data.job.title} · Trạng thái tin: {jobStatuses[data.job.status]}</p>
-      {!student && <Link to={`/employer/jobs/${data.job_id}/applications`}>Về danh sách ứng viên</Link>}
-      {student && <p><button onClick={()=>setReload(n=>n+1)}>Tải lại đơn</button></p>}<ApplicationContent key={'content-'+data.application_id} application={data} now={now}/>
-      {notice && <p role="status">{notice}</p>}
-      <p><Link to={`/${student?'student':'employer'}/applications/${data.application_id}/reviews`}>{data.status==='APPROVED' && data.job.status==='COMPLETED'?'Đánh giá hai chiều':'Xem đánh giá'}</Link></p>
-      {!student && <ApplicationDecision key={'decision-'+data.application_id} application={data} onReload={()=>setReload(n=>n+1)} onSaved={value=>{setData(value);setNotice(value.status==='APPROVED'?'Đã duyệt đơn ứng tuyển.':'Đã từ chối đơn ứng tuyển.');}}/>}
+      <ApplicationContent key={'content-'+data.application_id} application={data} now={now}/>
+      <p className="employer-application-review"><ApplicationReviewLink applicationId={data.application_id} canReview={data.status==='APPROVED' && data.job.status==='COMPLETED'} reviewLabel="Đánh giá hai chiều"/></p>
+      <ApplicationDecision key={'decision-'+data.application_id} application={data} onReload={()=>setReload(n=>n+1)} onSaved={value=>{setData(value);setNotice(value.status==='APPROVED'?'Đã duyệt đơn ứng tuyển.':'Đã từ chối đơn ứng tuyển.');}}/>
     </>}
+    </section>
+    <dialog ref={resultDialog} className="application-result-dialog" aria-labelledby="application-decision-notice" onCancel={event=>event.preventDefault()}>
+      <span className="application-result-icon" aria-hidden="true">✓</span>
+      <p id="application-decision-notice" role="status" tabIndex={-1} autoFocus>{notice}</p>
+    </dialog>
   </main>;
 }

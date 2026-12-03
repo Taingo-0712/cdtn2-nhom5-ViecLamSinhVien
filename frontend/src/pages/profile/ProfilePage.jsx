@@ -1,5 +1,6 @@
+import PageHeading from '../../components/PageHeading.jsx';
+import Breadcrumbs from '../../components/Breadcrumbs.jsx';
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import { useAuth } from '../../auth/AuthContext.jsx';
 import { getProfile, getProfileLogo, updateProfile } from '../../api/profileApi.js';
 import { businessIndustries } from '../../api/authApi.js';
@@ -85,7 +86,7 @@ export default function ProfilePage() {
     } catch(error) {if (mounted.current) {setFailure(error);requestAnimationFrame(()=>document.getElementById('profile-failure')?.focus());}}
     finally {pending.current=false;if (mounted.current) setBusy(false);}
   }
-  return <main id="main-content" className="site-container profile-page"><Link to={'/'+user.role.toLowerCase()}>← Tài khoản của bạn</Link><p className="section-kicker">THÔNG TIN CỦA BẠN</p><h1>{employer?'Hồ sơ nhà tuyển dụng':'Hồ sơ cá nhân'}</h1>
+  return <main id="main-content" className="site-container profile-page"><PageHeading eyebrow="THÔNG TIN CỦA BẠN">{employer?'Hồ sơ nhà tuyển dụng':'Hồ sơ cá nhân'}</PageHeading><Breadcrumbs items={[{label:'Tài khoản',to:'/'+user.role.toLowerCase()},{label:employer?'Hồ sơ nhà tuyển dụng':'Hồ sơ cá nhân'}]}/>
     {loading ? <p role="status">Đang tải hồ sơ…</p> : <section className="auth-card profile-card">
       {failure && <div role="alert" id="profile-failure" tabIndex={-1} className="auth-error"><p>{failure.message || 'Chưa tải được hồ sơ.'}</p>{failure.details?.map((item,i)=><p key={i}>{names[item.field] || item.field}: {item.reason}</p>)}{!profile && <button type="button" onClick={()=>setAttempt(n=>n+1)}>Thử lại hồ sơ</button>}</div>}
       {success && <p role="status" className="profile-success">{success}</p>}

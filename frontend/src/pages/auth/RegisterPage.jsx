@@ -6,11 +6,13 @@ import { loginDestination, safeReturnTo } from '../../auth/returnTo.js';
 import LocationSelector from '../../components/LocationSelector.jsx';
 import '../../styles/auth.css';
 
-const messages = { EMAIL_ALREADY_EXISTS:'Email đã được đăng ký. Vui lòng dùng email khác hoặc đăng nhập.', VALIDATION_ERROR:'Vui lòng kiểm tra các thông tin bên dưới.', INDUSTRY_NOT_FOUND:'Lĩnh vực đã ngừng sử dụng. Vui lòng tải lại danh mục và chọn lại.', INVALID_LOCATION:'Địa bàn không hợp lệ hoặc đã ngừng sử dụng. Vui lòng chọn lại.', LOGO_TOO_LARGE:'Logo tối đa 2 MiB.', LOGO_TYPE_NOT_ALLOWED:'Logo cần đúng định dạng JPG, PNG hoặc WebP.', LOGO_SAVE_FAILED:'Chưa lưu được logo. Vui lòng thử lại.' };
+const messages = { EMAIL_ALREADY_EXISTS:'Email đã được đăng ký. Vui lòng dùng email khác hoặc đăng nhập.', VALIDATION_ERROR:'Vui lòng kiểm tra các thông tin bên dưới.', INDUSTRY_NOT_FOUND:'Lĩnh vực đã ngừng sử dụng. Vui lòng tải lại danh mục và chọn lại.', INVALID_LOCATION:'Khu vực không hợp lệ hoặc đã ngừng sử dụng. Vui lòng chọn lại.', LOGO_TOO_LARGE:'Logo tối đa 2 MiB.', LOGO_TYPE_NOT_ALLOWED:'Logo cần đúng định dạng JPG, PNG hoặc WebP.', LOGO_SAVE_FAILED:'Chưa lưu được logo. Vui lòng thử lại.' };
 export default function RegisterPage() {
   const { user } = useAuth();
   const navigate = useNavigate(), [query] = useSearchParams();
-  const [role,setRole] = useState('STUDENT');
+  const requestedReturn = query.getAll('return_to').length === 1 ? query.get('return_to') : null;
+  const returnTo = safeReturnTo(requestedReturn,'STUDENT') || safeReturnTo(requestedReturn,'EMPLOYER');
+  const [role,setRole] = useState(() => returnTo === '/employer/jobs/new' ? 'EMPLOYER' : 'STUDENT');
   const [values,setValues] = useState({email:'',password:'',full_name:'',display_name:'',contact_name:'',phone:'',business_type:'COMPANY',tax_code:'',industry_id:'',address_detail:'',website_url:'',introduction:''});
   const [location,setLocation] = useState({province_code:'',ward_code:''});
   const [logo,setLogo] = useState(null), [preview,setPreview] = useState('');
@@ -19,8 +21,8 @@ export default function RegisterPage() {
   const pending = useRef(false), fileInput = useRef(null);
   const request = useRef(null);
   useEffect(() => () => request.current?.abort(), []);
-  const returnTo = query.getAll('return_to').length === 1 ? safeReturnTo(query.get('return_to'),'STUDENT') : null;
-  const loginPath = '/login' + (returnTo ? '?' + new URLSearchParams({return_to:returnTo}) : '');
+  const selectedReturn = safeReturnTo(returnTo,role);
+  const loginPath = '/login' + (selectedReturn ? '?' + new URLSearchParams({return_to:selectedReturn}) : '');
   useEffect(() => {
     if (role !== 'EMPLOYER') return;
     const controller = new AbortController(); setIndustries({status:'loading',data:[]});
@@ -57,15 +59,15 @@ export default function RegisterPage() {
       await register(profile,employer ? logo : null,{signal:controller.signal});
       if (controller.signal.aborted || source !== window.location.pathname + window.location.search) return;
       setValues(current=>({...current,password:''})); setLogo(null);
-      navigate(employer ? '/login' : loginPath,{replace:true,state:{registered:true}});
+      navigate(loginPath,{replace:true,state:{registered:true}});
     } catch (error) {
       if (controller.signal.aborted) return;
       setFailure({message:messages[error.code] || 'Chưa thể đăng ký. Vui lòng thử lại.',details:error.details});
       requestAnimationFrame(()=>document.getElementById('register-error')?.focus());
     } finally { if (!controller.signal.aborted) { request.current = null; pending.current = false; setBusy(false); } }
   }
-  return <main id="main-content" className="site-container auth-page register-page">
-    <section className="auth-intro"><p className="section-kicker">VIỆC LÀM SINH VIÊN</p><h1>Bắt đầu từ<br/> cơ hội mới<span className="green-dot">.</span></h1><p>Tạo tài khoản để tìm việc phù hợp hoặc kết nối với sinh viên.</p><Link to="/">← Khám phá cơ hội việc làm</Link></section>
+  return <main id="main-content" className="site-container auth-page register-page branded-auth-page">
+    <section className="auth-intro"><h1>Chào mừng bạn<br/> đến với <span className="auth-brand">JobRảnh</span><span className="green-dot">.</span></h1><p>Tạo tài khoản để tìm việc phù hợp hoặc kết nối với sinh viên.</p><Link to="/" className="auth-explore">← Khám phá cơ hội việc làm</Link></section>
     <section className="auth-card" aria-labelledby="register-title"><h2 id="register-title">Đăng ký tài khoản</h2><p>Chọn vai trò và điền thông tin của bạn.</p>
       <form onSubmit={submit} aria-busy={busy}><fieldset className="register-fields" disabled={busy}>
         <label htmlFor="register-role">Bạn tham gia với vai trò</label><select id="register-role" value={role} onChange={event=>{setRole(event.target.value);setFailure(null);setLogo(null);}}><option value="STUDENT">Sinh viên</option><option value="EMPLOYER">Nhà tuyển dụng</option></select>
@@ -81,6 +83,6 @@ export default function RegisterPage() {
         <label htmlFor="register-introduction">Giới thiệu <span className="optional-field">(tùy chọn)</span></label><textarea id="register-introduction" rows={3} maxLength={5000} value={values.introduction} onChange={event=>setValues(current=>({...current,introduction:event.target.value}))}/>
         {failure && <div id="register-error" tabIndex={-1} className="auth-error" role="alert"><p>{failure.message}</p>{details.length > 0 && <ul>{details.map((item,index)=><li key={index}>{item.reason}</li>)}</ul>}</div>}
         <button type="submit" className="primary-button auth-submit" disabled={busy || (employer && (industries.status !== 'ready' || !industries.data.some(item=>item.industry_id === values.industry_id) || !location.ward_code))}>{busy ? 'Đang tạo tài khoản…' : 'Tạo tài khoản →'}</button>
-      </fieldset></form><p>Đã có tài khoản? <Link to={loginPath}>Đăng nhập</Link></p>
+      </fieldset></form><p className="auth-switch">Đã có tài khoản? <Link to={loginPath}>Đăng nhập</Link></p>
     </section></main>;
 }

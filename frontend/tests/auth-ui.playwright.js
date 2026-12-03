@@ -23,9 +23,10 @@ async (page) => {
   release(); await page.getByRole('alert').waitFor();
   check('Network error displays retryable message without granting session', (await page.getByRole('alert').innerText()).includes('Chưa thể đăng nhập') && await page.getByRole('button', { name: 'Đăng nhập →', exact: true }).isEnabled() && await page.evaluate(() => sessionStorage.length) === 0, 'NETWORK_MOCK_503');
   await page.unroute('**/api/auth/login');
-  await page.getByRole('button', { name: 'Đăng nhập →', exact: true }).click(); await page.waitForURL(base + '/student');
+  await page.getByRole('button', { name: 'Đăng nhập →', exact: true }).click(); await page.waitForURL(base + '/');await page.goto(base + '/student');
   const roleForbidden = await page.evaluate(async () => { const { httpClient } = await import('/src/api/httpClient.js'), session = await import('/src/auth/session.js'); try { await httpClient('/__d02/admin'); return false; } catch (error) { return error.code === 'ROLE_FORBIDDEN' && session.getSession() !== null; } });
   check('Real ROLE_FORBIDDEN keeps valid session', roleForbidden && new URL(page.url()).pathname === '/student', 'REAL_HTTP_POSTGRESQL');
+  await page.getByRole('button',{name:/^Tài khoản của /}).click();
   check('Logout button has contrasting text and background', await page.getByRole('button', { name: 'Đăng xuất', exact: true }).evaluate(el => getComputedStyle(el).backgroundColor === 'rgba(0, 0, 0, 0)'));
   await page.evaluate(async () => {
     const session = await import('/src/auth/session.js'), current = session.getSession(), pieces = current.access_token.split('.');

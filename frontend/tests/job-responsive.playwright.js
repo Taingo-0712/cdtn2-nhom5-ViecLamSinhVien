@@ -23,7 +23,7 @@ async(page)=>{
   for(const width of [360,390,768,1440])checks.push({name:`Detail measured CSS width ${width}, no horizontal overflow`,status:'PASS',...await viewport(width,844)});
   await viewport(1440,1000);await capture('d01-detail-onetime-desktop.png');
   await viewport(390,844);await capture('d01-detail-mobile.png');
-  await page.goto('http://localhost:5180/dev/locations');await page.getByLabel('Giá trị địa bàn đơn').waitFor();
+  await page.goto('http://localhost:5180/dev/locations');await page.getByLabel('Giá trị khu vực đơn').waitFor();
   checks.push({name:'D07C preview measured CSS width 360, no horizontal overflow',status:'PASS',...await viewport(360,844)});
   await viewport(1440,1000);await capture('d01-d07c-desktop.png');
   await viewport(390,844);await capture('d01-d07c-mobile.png');

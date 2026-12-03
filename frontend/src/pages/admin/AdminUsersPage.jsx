@@ -1,3 +1,4 @@
+import PageHeading from '../../components/PageHeading.jsx';
 import { useEffect,useRef,useState } from 'react';
 import { getAdminUsers,changeUserStatus } from '../../api/adminApi.js';
 import '../../styles/admin-users.css';
@@ -50,8 +51,7 @@ export default function AdminUsersPage() {
   },[filters,refresh]);
   function filter(key,value) {setFilters(current=>({...current,[key]:value,page:1}));setNotice('');}
   return <main id="main-content" className="site-container admin-users-page">
-    <p className="section-kicker">QUẢN TRỊ</p><h1>Quản lý tài khoản</h1>
-    <p className="admin-intro">Xem tài khoản sinh viên, nhà tuyển dụng và quản lý quyền sử dụng.</p>
+    <PageHeading eyebrow="QUẢN TRỊ">Quản lý tài khoản</PageHeading>
     <section className="admin-users-panel" aria-label="Danh sách tài khoản">
       <div className="admin-filters"><div className="admin-filter-field"><label htmlFor="user-role">Vai trò</label><select id="user-role" value={filters.role} onChange={event=>filter('role',event.target.value)}><option value="">Tất cả vai trò</option><option value="STUDENT">Sinh viên</option><option value="EMPLOYER">Nhà tuyển dụng</option></select></div>
         <div className="admin-filter-field"><label htmlFor="user-status">Trạng thái</label><select id="user-status" value={filters.account_status} onChange={event=>filter('account_status',event.target.value)}><option value="">Tất cả trạng thái</option><option value="ACTIVE">Hoạt động</option><option value="LOCKED">Đã khóa</option></select></div>
@@ -64,7 +64,7 @@ export default function AdminUsersPage() {
           <span className={'admin-user-status '+(user.account_status==='LOCKED'?'is-locked':'is-active')}>{statusLabels[user.account_status]}</span>
           <button className={user.account_status==='ACTIVE'?'admin-lock-button':'admin-secondary'} onClick={()=>{setSelected(user);setNotice('');}} aria-label={`${user.account_status==='ACTIVE'?'Khóa':'Mở khóa'} ${user.email}`}>{user.account_status==='ACTIVE'?'Khóa tài khoản':'Mở khóa'}</button>
         </li>)}</ul>}
-        <nav className="admin-pagination" aria-label="Phân trang tài khoản"><button className="admin-secondary" disabled={filters.page<=1} onClick={()=>setFilters(current=>({...current,page:current.page-1}))}>Trang trước</button><span>Trang {result.meta.page} / {Math.max(1,result.meta.total_pages)}</span><button className="admin-secondary" disabled={filters.page>=result.meta.total_pages} onClick={()=>setFilters(current=>({...current,page:current.page+1}))}>Trang sau</button></nav>
+        <nav className="admin-pagination page-pagination" aria-label="Phân trang tài khoản"><button aria-label="Trang trước" className="admin-secondary" disabled={filters.page<=1} onClick={()=>setFilters(current=>({...current,page:current.page-1}))}>←</button><span>Trang {result.meta.page} / {Math.max(1,result.meta.total_pages)}</span><button aria-label="Trang sau" className="admin-secondary" disabled={filters.page>=result.meta.total_pages} onClick={()=>setFilters(current=>({...current,page:current.page+1}))}>→</button></nav>
       </>}
     </section>
     {selected && <StatusDialog user={selected} onClose={()=>{setSelected(null);setRefresh(value=>value+1);}} onSaved={message=>{setSelected(null);setNotice(message);setRefresh(value=>value+1);}}/>}

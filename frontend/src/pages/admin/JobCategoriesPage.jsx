@@ -1,5 +1,5 @@
+import PageHeading from '../../components/PageHeading.jsx';
 import { useEffect,useRef,useState } from 'react';
-import { Link } from 'react-router-dom';
 import { getAdminCategories,createCategory,updateCategory } from '../../api/adminApi.js';
 import '../../styles/admin-users.css';
 import '../../styles/job-categories.css';
@@ -47,8 +47,7 @@ export default function JobCategoriesPage() {
   },[filters,refresh]);
   const choose = (category,mode)=>{setSelection({category,mode});setNotice('');};
   return <main id="main-content" className="site-container admin-users-page categories-page">
-    <p className="section-kicker">QUẢN TRỊ</p><h1>Quản lý danh mục</h1><p className="admin-intro">Ngành nghề tuyển dụng và lĩnh vực nhà tuyển dụng dùng chung danh mục.</p>
-    <Link to="/admin">Về tài khoản quản trị →</Link>
+    <PageHeading eyebrow="QUẢN TRỊ">Quản lý danh mục</PageHeading>
     <section className="admin-users-panel" aria-label="Danh sách danh mục"><div className="admin-filters">
       <div className="admin-filter-field"><label htmlFor="category-status">Trạng thái danh mục</label><select id="category-status" value={filters.is_active} onChange={event=>{setFilters(current=>({...current,is_active:event.target.value,page:1}));setNotice('');}}><option value="">Tất cả trạng thái</option><option value="true">Đang sử dụng</option><option value="false">Ngừng sử dụng</option></select></div>
       <button className="admin-secondary" disabled={loading} onClick={()=>setRefresh(n=>n+1)}>Tải lại danh sách</button><button onClick={()=>choose(null,'name')}>Thêm danh mục</button>
@@ -60,7 +59,7 @@ export default function JobCategoriesPage() {
           <div className="admin-user-identity"><h2>{category.name}</h2><p>Mã danh mục: {category.category_id}</p></div><span className={'admin-user-status '+(category.is_active?'is-active':'is-locked')}>{category.is_active?'Đang sử dụng':'Ngừng sử dụng'}</span>
           <div className="category-actions"><button className="admin-secondary" onClick={()=>choose(category,'name')} aria-label={`Sửa tên ${category.name}`}>Sửa tên</button><button className={category.is_active?'admin-lock-button':'admin-secondary'} onClick={()=>choose(category,'status')} aria-label={`${category.is_active?'Ngừng sử dụng':'Kích hoạt lại'} ${category.name}`}>{category.is_active?'Ngừng sử dụng':'Kích hoạt lại'}</button></div>
         </li>)}</ul>}
-        <nav className="admin-pagination" aria-label="Phân trang danh mục"><button className="admin-secondary" disabled={filters.page<=1} onClick={()=>setFilters(current=>({...current,page:current.page-1}))}>Trang trước</button><span>Trang {result.meta.page} / {Math.max(1,result.meta.total_pages)}</span><button className="admin-secondary" disabled={filters.page>=result.meta.total_pages} onClick={()=>setFilters(current=>({...current,page:current.page+1}))}>Trang sau</button></nav>
+        <nav className="admin-pagination page-pagination" aria-label="Phân trang danh mục"><button aria-label="Trang trước" className="admin-secondary" disabled={filters.page<=1} onClick={()=>setFilters(current=>({...current,page:current.page-1}))}>←</button><span>Trang {result.meta.page} / {Math.max(1,result.meta.total_pages)}</span><button aria-label="Trang sau" className="admin-secondary" disabled={filters.page>=result.meta.total_pages} onClick={()=>setFilters(current=>({...current,page:current.page+1}))}>→</button></nav>
       </>}
     </section>
     {selection && <CategoryDialog selection={selection} onClose={()=>{setSelection(null);setRefresh(n=>n+1);}} onSaved={message=>{setSelection(null);setNotice(message);setRefresh(n=>n+1);}}/>}

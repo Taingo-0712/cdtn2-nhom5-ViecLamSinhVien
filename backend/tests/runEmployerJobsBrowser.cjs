@@ -7,7 +7,7 @@ const {chromium} = require('playwright');
 const {openRegistrationFixture,SECRET} = require('./helpers/registrationFixture');
 const {hashPassword} = require('../src/services/authService');
 const {createApp} = require('../src/app');
-async function runEmployerJobsBrowser({inspect,scenario='employer-jobs'}={}) {
+async function runEmployerJobsBrowser({inspect,scenario='employer-jobs',demoAutoApprove=false}={}) {
   if(process.env.NODE_ENV!=='test')throw Error('D05 browser runner requires NODE_ENV=test.');
   let db,server,vite,browser,page;
   try {
@@ -29,7 +29,8 @@ async function runEmployerJobsBrowser({inspect,scenario='employer-jobs'}={}) {
         [fixture.employer.user_id,inactive.category_id,fixture.prefix+' tin '+i,status,status==='COMPLETED'?new Date(Date.now()+1000):null,status==='CANCELLED'?new Date(Date.now()+1000):null,moderation,moderation==='REJECTED'?'Lý do từ chối fixture D05':null,moderation==='PENDING'?null:new Date(),moderation==='PENDING'?null:fixture.admin.user_id]);
     }
     fixture.location=(await db.query('SELECT province_code,ward_code FROM administrative_wards WHERE is_active ORDER BY ward_code LIMIT 1')).rows[0];
-    server=createApp({authDb:db,locationDb:db,jwtSecret:SECRET,corsOrigin:fixture.base,probe:async()=>{}}).listen(8095,'localhost');await once(server,'listening');
+    fixture.demoAutoApprove=demoAutoApprove;
+    server=createApp({authDb:db,locationDb:db,jwtSecret:SECRET,corsOrigin:fixture.base,probe:async()=>{},demoAutoApproveAdminId:demoAutoApprove?fixture.admin.user_id:null}).listen(8095,'localhost');await once(server,'listening');
     const frontend=path.resolve(__dirname,'../../frontend');
     vite=spawn(process.execPath,[path.join(frontend,'node_modules/vite/bin/vite.js'),'--host','localhost','--port','5185','--strictPort','--mode','test'],{cwd:frontend,env:{...process.env,VITE_API_BASE_URL:fixture.api},windowsHide:true,stdio:['ignore','pipe','pipe']});
     let viteError='';vite.stderr.on('data',data=>{viteError+=data;});

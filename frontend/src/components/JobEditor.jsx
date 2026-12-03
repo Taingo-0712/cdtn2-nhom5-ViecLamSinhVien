@@ -9,6 +9,12 @@ export default function JobEditor({job,onSave,editLocked=false}) {
   const [form,setForm] = useState({title:'',description:'',work_time:'',salary_min:'',salary_max:'',salary_unit:'HOUR',province_code:'',ward_code:'',location_detail:'',schedule_type:'WEEKLY',schedule_mode:'ANY',schedule_start_date:'',schedule_end_date:null,time_slots:[{day_of_week:1,start_time:'08:00',end_time:'12:00'}],...job,category_id:job?.category.category_id??''});
   const [busy,setBusy]=useState(false),[error,setError]=useState(null),[saved,setSaved]=useState(null),[locked,setLocked]=useState(editLocked);
   const saving=useRef(false);
+  const successNotice=useRef(null);
+  useEffect(()=>{
+    if (!saved || job) return;
+    successNotice.current?.focus({preventScroll:true});
+    successNotice.current?.scrollIntoView({block:'start'});
+  },[saved,job]);
   const [catalog,setCatalog] = useState({status:'loading',data:[]}),[attempt,setAttempt] = useState(0);
   useEffect(()=>{
     const controller = new AbortController();setCatalog({status:'loading',data:[]});
@@ -39,9 +45,9 @@ export default function JobEditor({job,onSave,editLocked=false}) {
     } finally {saving.current=false;setBusy(false);}
   }
   return <>
-    <p className="employer-job-notice">{job?'Chỉ sửa nội dung và lịch ca khi tin đang tuyển và chưa có bất kỳ đơn ứng tuyển nào, kể cả đơn đã bị từ chối hoặc hết hạn.':'Tin mới cần từ 1 đến 21 ca làm việc.'} Lưu thành công sẽ chuyển tin về chờ kiểm duyệt, xóa kết quả kiểm duyệt cũ và ẩn tin công khai cho đến khi được duyệt lại.</p>
+    {job && <p className="employer-job-notice">Chỉ sửa nội dung và lịch ca khi tin đang tuyển và chưa có bất kỳ đơn ứng tuyển nào, kể cả đơn đã bị từ chối hoặc hết hạn. Lưu thành công sẽ chuyển tin về chờ kiểm duyệt, xóa kết quả kiểm duyệt cũ và ẩn tin công khai cho đến khi được duyệt lại.</p>}
     {!saved && job?.moderation_reason && <p className="employer-job-reason"><strong>Lý do từ chối: </strong>{job.moderation_reason}</p>}
-    {saved && <section role="status" className="employer-panel"><h2>Đã lưu tin · Chờ kiểm duyệt</h2><p>Tin chưa xuất hiện công khai.</p><JobSchedule job={saved} now={new Date()}/></section>}
+    {saved && <section ref={successNotice} role="status" aria-atomic="true" tabIndex={-1} className="employer-panel job-save-success"><h2>{saved.moderation_status==='APPROVED'?'Tạo tin thành công, tin đã được duyệt':job?'Đã lưu tin · Chờ kiểm duyệt':'Tạo tin thành công, chờ kiểm duyệt'}</h2><p>{saved.moderation_status==='APPROVED'?'Sinh viên có thể tìm và ứng tuyển vào các ca còn phù hợp.':'Tin chưa xuất hiện công khai.'}</p><JobSchedule job={saved} now={new Date()}/></section>}
     {error && <div role="alert"><p>{error.message}</p>{error.details?.length>0 && <ul>{error.details.map((d,i)=><li key={i}>{d.field}: {d.reason}</li>)}</ul>}</div>}
     <form className="employer-panel employer-job-form" onSubmit={submit}>
       <fieldset disabled={busy || locked || !!saved} className="job-editor-fields">
@@ -59,12 +65,12 @@ export default function JobEditor({job,onSave,editLocked=false}) {
         <label>Lương tối đa (VND) *<input name="salary_max" inputMode="decimal" value={form.salary_max} onChange={change} pattern="[0-9]{1,10}(\.[0-9]{1,2})?" required/></label>
         <div className="employer-form-field"><label htmlFor="job-salary-unit">Đơn vị lương *</label><select id="job-salary-unit" name="salary_unit" value={form.salary_unit} onChange={change}>{Object.entries({HOUR:'Theo giờ',DAY:'Theo ngày',SHIFT:'Theo ca',MONTH:'Theo tháng'}).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></div></div>
       <LocationSelector required={!job || locationChanged} value={form} onChange={value=>setForm(current=>({...current,...value}))}/>
-      {job && <p className="muted">Có thể giữ ngành nghề và địa bàn hiện tại, kể cả dữ liệu cũ không còn trong danh mục. Khi đổi địa bàn, hãy chọn đủ tỉnh và phường/xã.</p>}
+      {job && <p className="muted">Có thể giữ ngành nghề và khu vực hiện tại, kể cả dữ liệu cũ không còn trong danh mục. Khi đổi khu vực, hãy chọn đủ tỉnh và phường/xã.</p>}
       <label>Địa chỉ cụ thể *<input name="location_detail" value={form.location_detail} onChange={change} maxLength={255} required/></label>
       <div className="employer-form-field"><label htmlFor={id+'-work-time'}>Mô tả thời gian làm việc *</label><textarea id={id+'-work-time'} name="work_time" value={form.work_time} onChange={change} maxLength={5000} rows={3} required/></div>
       <ScheduleEditor value={form} required={!job || !!form.schedule_type} onChange={value=>setForm(current=>({...current,...value}))}/>
       </fieldset>
-      <button type="submit" disabled={busy || locked || !!saved || (!job && (catalog.status!=='ready' || !catalog.data.length))}>{busy?'Đang lưu…':job?'Lưu tin và gửi kiểm duyệt':'Gửi kiểm duyệt'}</button>
+      <button type="submit" disabled={busy || locked || !!saved || (!job && (catalog.status!=='ready' || !catalog.data.length))}>{busy?(job?'Đang lưu…':'Đang tạo tin…'):job?'Lưu tin và gửi kiểm duyệt':'Tạo tin'}</button>
       {locked && <p role="status">Không thể sửa nội dung hoặc lịch ca của tin này. Tin đã có đơn ứng tuyển hoặc không còn đang tuyển. Hãy quay lại danh sách để tải thông tin mới nhất.</p>}
     </form>
   </>;

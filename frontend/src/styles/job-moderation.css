@@ -1,15 +1,24 @@
-.moderation-dialog{width:min(760px,calc(100vw - 32px));max-height:90dvh;box-sizing:border-box;border:1px solid #d9e2de;border-radius:18px;padding:24px;color:#173b31;overflow:auto;overflow-wrap:anywhere}
+.job-moderation-page .employer-job-card{background:var(--bg-accent-soft)}
+.job-moderation-page .admin-notice{margin-top:20px}
+.job-moderation-page .moderation-job-count{margin-top:20px}
+.job-moderation-page .employer-jobs-toolbar{grid-template-columns:repeat(2,minmax(0,1fr)) auto}
+.job-moderation-page .employer-jobs-toolbar>button{min-height:50px;margin-top:0}
+@media(max-width:640px){.job-moderation-page .employer-jobs-toolbar{grid-template-columns:minmax(0,1fr)}}
+.moderation-dialog{width:min(760px,calc(100vw - 32px));max-height:90dvh;box-sizing:border-box;border:1px solid var(--border-subtle);border-radius:18px;padding:0;color:var(--text-primary);background:var(--bg-surface);overflow:hidden;overflow-wrap:anywhere}
+.moderation-dialog[open]{display:flex;flex-direction:column}
 .moderation-dialog::backdrop{background:rgb(15 38 31 / 55%)}
-.moderation-dialog-heading{position:sticky;top:0;z-index:1;background:#fff;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid #d9e2de}
+.moderation-dialog-heading{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 24px;border-bottom:1px solid var(--border-subtle)}
 .moderation-dialog-heading h2{margin:0}
+.moderation-dialog-heading>button{margin:0;flex-shrink:0}
+.moderation-dialog-body{min-height:0;overflow:auto;overscroll-behavior:contain;padding:24px}
 .moderation-dialog h3{font-size:1.4rem;margin-bottom:16px}
 .moderation-dialog h4{font-size:1.05rem;margin-bottom:12px}
 .moderation-text{white-space:pre-wrap;line-height:1.7}
-.moderation-decision{border-top:1px solid #d9e2de;margin-top:24px;padding-top:20px}
+.moderation-decision{border-top:1px solid var(--border-subtle);margin-top:24px;padding-top:20px}
 .moderation-decision label{display:block;font-weight:600;margin-bottom:8px}
 .moderation-decision textarea{box-sizing:border-box;width:100%;resize:vertical;border:1px solid #a9bdb4;border-radius:8px;padding:12px;font:inherit}
 .moderation-dialog button{min-height:44px;padding:10px 16px;border:1px solid #b8ccc3;border-radius:8px;font:inherit;cursor:pointer}
 .moderation-dialog button:disabled{opacity:.6;cursor:default}
 .moderation-dialog .admin-danger{background:#fff1f0;color:#9f3025;border-color:#e8b4ae}
 .moderation-dialog .admin-actions{flex-wrap:wrap;margin:16px 0}
-@media(max-width:600px){.moderation-dialog{padding:16px}.moderation-dialog-heading{align-items:flex-start}.moderation-dialog-heading h2{font-size:1.2rem}.moderation-dialog .slot-list{padding:0}}
+@media(max-width:600px){.moderation-dialog-heading{padding:16px;gap:12px;flex-wrap:wrap}.moderation-dialog-heading h2{font-size:1.2rem}.moderation-dialog-body{padding:16px}.moderation-dialog .slot-list{padding:0}}

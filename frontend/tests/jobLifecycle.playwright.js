@@ -4,9 +4,9 @@ async function run(page,{base,api,fixture:f,password},{inspect}={}) {
   page.on('pageerror',e=>errors.push(e.message));
   const claims=u=>({sub:u.user_id,role:u.role,token_version:u.token_version});
   async function login(user) {
-    await page.goto(base+'/login');await page.getByLabel('Email',{exact:true}).fill(user.email);await page.getByLabel('Mật khẩu',{exact:true}).fill(password);await page.getByRole('button',{name:'Đăng nhập →',exact:true}).click();await page.waitForURL(base+'/'+user.role.toLowerCase());
+    await page.goto(base+'/login');await page.getByLabel('Email',{exact:true}).fill(user.email);await page.getByLabel('Mật khẩu',{exact:true}).fill(password);await page.getByRole('button',{name:'Đăng nhập →',exact:true}).click();await page.waitForURL(base+(user.role==='EMPLOYER'?'/employer/jobs':user.role==='STUDENT'?'/':'/admin'));
   }
-  const logout=()=>page.getByRole('button',{name:'Đăng xuất',exact:true}).click();
+  const logout=async()=>{await page.getByRole('button',{name:/^Tài khoản của /}).click();await page.getByRole('button',{name:'Đăng xuất',exact:true}).click();};
   const card=name=>page.locator('.employer-job-card').filter({has:page.getByRole('heading',{name:'D12 '+name,exact:true})});
   const list=async()=>{await page.goto(base+'/employer/jobs');await card('close').waitFor();};
   await login(f.owner);await list();
@@ -53,11 +53,11 @@ async function run(page,{base,api,fixture:f,password},{inspect}={}) {
   await logout();await login(f.a);await page.goto(base+'/student/applications/'+f.lifecycle.cancel.application);await page.getByText('Lý do hủy: '+reason,{exact:true}).waitFor();
   check(await page.getByText('Trước khi hủy: Đã được duyệt',{exact:true}).isVisible(),'D11 sees actual D12 cancellation history');check(await page.locator('main script').count()===0,'Cancellation reason rendered as text');
   check(await page.getByRole('button',{name:'Hủy tin',exact:true}).count()===0,'Student has no employer lifecycle action');
-  await page.goto(base+'/student/applications/'+f.lifecycle.close.application);await page.getByText('Trạng thái tin: Đã hoàn thành',{exact:false}).waitFor();check(await page.getByText('Trạng thái đơn: Đã được duyệt',{exact:true}).isVisible(),'D11 separates actual COMPLETED job and APPROVED application');
+  await page.goto(base+'/student/applications/'+f.lifecycle.close.application);await page.getByLabel('Trạng thái tin: Đã hoàn thành',{exact:false}).waitFor();check(await page.getByLabel('Trạng thái đơn: Đã được duyệt',{exact:true}).isVisible(),'D11 separates actual COMPLETED job and APPROVED application');
   check(await page.getByRole('button',{name:/đánh giá/i}).count()===0,'No unimplemented D13 review action');
   const {startJobLifecycleWorker}=require('../src/workers/jobLifecycleWorker');
   const worker=startJobLifecycleWorker({db:f.db,clock:async()=>new Date('2100-01-01T00:00Z')});try{await worker.ready;}finally{await worker.stop();}
-  await page.goto(base+'/student/applications/'+f.lifecycle.auto.application);await page.getByText('Trạng thái tin: Đã đóng tuyển',{exact:false}).waitFor();check(await page.getByText('Trạng thái đơn: Đã được duyệt',{exact:true}).isVisible(),'Real startup worker -> FILLED is distinct from COMPLETED in D11');
+  await page.goto(base+'/student/applications/'+f.lifecycle.auto.application);await page.getByLabel('Trạng thái tin: Đã đóng tuyển',{exact:false}).waitFor();check(await page.getByLabel('Trạng thái đơn: Đã được duyệt',{exact:true}).isVisible(),'Real startup worker -> FILLED is distinct from COMPLETED in D11');
   if(inspect)await inspect(page,'lifecycle-student-mobile');
   check(errors.length===0,'No browser page errors');return {passed:checks.length,checks};
 }

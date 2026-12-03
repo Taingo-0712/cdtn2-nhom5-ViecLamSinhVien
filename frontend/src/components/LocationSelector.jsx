@@ -32,7 +32,7 @@ function CatalogStatus({ catalog, name }) {
  * Empty ward_codes means the entire province. Commit only complete, valid groups.
  * A saved inactive code is displayed as unavailable; never silently replaced.
  */
-export default function LocationSelector({ mode = 'single', value, onChange, disabled = false, required = false, label = 'Địa bàn' }) {
+export default function LocationSelector({ mode = 'single', value, onChange, disabled = false, required = false, label = 'Khu vực', compact = false, collapsible = false }) {
   const id = useId();
   const multiple = mode === 'multiple';
   const groups = multiple ? (value || []) : [];
@@ -40,6 +40,8 @@ export default function LocationSelector({ mode = 'single', value, onChange, dis
   const [draftWards, setDraftWards] = useState([]);
   const [whole, setWhole] = useState(true);
   const [editing, setEditing] = useState(null);
+  const [pickerOpen, setPickerOpen] = useState(false);
+  const folded = multiple && collapsible;
   const province = multiple ? draftProvince : (value?.province_code || '');
   const provinces = useCatalog(signal => locationApi.provinces({ signal }), 'provinces');
   const provinceActive = provinces.data.some(item => item.province_code === province);
@@ -64,16 +66,21 @@ export default function LocationSelector({ mode = 'single', value, onChange, dis
     next.push({ province_code: province, ward_codes: whole ? [] : draftWards });
     onChange(next); clearDraft();
   }
-  return <fieldset className="location-selector" disabled={disabled}>
+  return <fieldset className={`location-selector${folded ? ' location-selector-folded' : ''}`} disabled={disabled}>
     <legend>{label}</legend>
-    {multiple && groups.length > 0 && <ul className="location-groups" aria-label="Địa bàn đã chọn">{groups.map(group => {
+    {folded && <span className="location-filter-label" aria-hidden="true">{label}</span>}
+    {folded && <button type="button" className="location-trigger" aria-expanded={pickerOpen} aria-controls={`${id}-picker`} onClick={() => setPickerOpen(open => !open)}>{groups.length ? `${groups.length} khu vực đã chọn` : 'Chọn khu vực'}<span aria-hidden="true">{pickerOpen ? '⌃' : '⌄'}</span></button>}
+    {multiple && groups.length > 0 && <ul className="location-groups" aria-label="Khu vực đã chọn">{groups.map(group => {
       const name = provinces.data.find(item => item.province_code === group.province_code)?.name || `Mã ${group.province_code} (không còn trong danh mục)`;
       return <li key={group.province_code}>
-        <span>{name} — {group.ward_codes.length ? `${group.ward_codes.length} phường/xã/đặc khu` : 'Toàn tỉnh/thành'}</span>
-        <button type="button" onClick={() => { setEditing(group.province_code); setDraftProvince(group.province_code); setDraftWards(group.ward_codes); setWhole(!group.ward_codes.length); }}>Sửa {name}</button>
-        <button type="button" onClick={() => { onChange(groups.filter(item => item !== group)); clearDraft(); }}>Bỏ {name}</button>
+        <span>{name}{group.ward_codes.length ? `${folded ? ' · ' : ' — '}${group.ward_codes.length} phường/xã${folded ? '' : '/đặc khu'}` : folded ? '' : ' — Toàn tỉnh/thành'}</span>
+        <div className="location-group-actions">
+          <button type="button" aria-label={`Sửa ${name}`} onClick={() => { setEditing(group.province_code); setDraftProvince(group.province_code); setDraftWards(group.ward_codes); setWhole(!group.ward_codes.length); setPickerOpen(true); }}>Sửa</button>
+          <button type="button" aria-label={`Bỏ ${name}`} onClick={() => { onChange(groups.filter(item => item !== group)); clearDraft(); }}>Bỏ</button>
+        </div>
       </li>;
     })}</ul>}
+    <div id={`${id}-picker`} className={folded ? 'location-picker' : undefined} hidden={folded && !pickerOpen}>
     <div className="location-fields">
       <div><label htmlFor={`${id}-province`}>Tỉnh/thành phố</label>
         <select id={`${id}-province`} value={province} required={!multiple && required} disabled={provinces.status !== 'ready'} onChange={event => changeProvince(event.target.value)}>
@@ -92,7 +99,7 @@ export default function LocationSelector({ mode = 'single', value, onChange, dis
     </div>
     <CatalogStatus catalog={provinces} name="tỉnh/thành phố" />
     {provinceActive && <CatalogStatus catalog={wards} name="phường/xã/đặc khu" />}
-    {multiple && <>
+    {multiple && (!compact || province || groups.length>0) && <>
       <label className="location-whole"><input type="checkbox" checked={whole} onChange={event => { setWhole(event.target.checked); setDraftWards([]); }} /> Toàn tỉnh/thành</label>
       {!whole && <div><label htmlFor={`${id}-wards`}>Phường/xã/đặc khu (chọn nhiều)</label>
         <select id={`${id}-wards`} multiple size={6} value={draftWards} disabled={!available} onChange={event => {
@@ -104,11 +111,13 @@ export default function LocationSelector({ mode = 'single', value, onChange, dis
       {totalWards > 200 && <p role="alert">Chỉ được chọn tối đa 200 phường/xã/đặc khu.</p>}
       {groups.length >= 34 && !editing && <p role="status">Đã chọn tối đa 34 tỉnh/thành phố.</p>}
       <div className="location-actions">
-        <button type="button" disabled={!provinceActive || (!whole && (!available || !selectedWardsValid)) || totalWards > 200 || (groups.length >= 34 && !editing)} onClick={saveGroup}>{editing ? 'Cập nhật địa bàn' : 'Thêm địa bàn'}</button>
-        <button type="button" onClick={clearDraft}>Xóa lựa chọn đang nhập</button>
-        <button type="button" onClick={() => { onChange([]); clearDraft(); }}>Bỏ toàn bộ địa bàn</button>
+        <button type="button" disabled={!provinceActive || (!whole && (!available || !selectedWardsValid)) || totalWards > 200 || (groups.length >= 34 && !editing)} onClick={saveGroup}>{editing ? 'Cập nhật khu vực' : 'Thêm khu vực'}</button>
+        {!folded && <><button type="button" onClick={clearDraft}>Xóa lựa chọn đang nhập</button>
+        <button type="button" onClick={() => { onChange([]); clearDraft(); }}>Bỏ toàn bộ khu vực</button></>}
+        {folded && <button type="button" className="location-close" onClick={() => setPickerOpen(false)}>Đóng</button>}
       </div>
-      {!whole && !draftWards.length && <p role="status">Chọn ít nhất một phường/xã/đặc khu trước khi thêm địa bàn.</p>}
+      {!whole && !draftWards.length && <p role="status">Chọn ít nhất một phường/xã/đặc khu trước khi thêm khu vực.</p>}
     </>}
+    </div>
   </fieldset>;
 }

@@ -5,8 +5,9 @@ async (page,fixture)=>{
   page.on('pageerror',e=>errors.push(e.message));
   const loaded=()=>page.locator('.admin-total').waitFor();
   const card=name=>page.locator('.category-card').filter({has:page.getByRole('heading',{name,exact:true})});
-  const logout=()=>page.getByRole('button',{name:'Đăng xuất',exact:true}).click();
+  const logout=async()=>{await page.getByRole('button',{name:/^Tài khoản của /}).click();await page.getByRole('button',{name:'Đăng xuất',exact:true}).click();};
   async function login(user,returnTo) {
+    returnTo=returnTo || '/'+user.role.toLowerCase();
     await page.goto(base+'/login'+(returnTo?'?'+new URLSearchParams({return_to:returnTo}):''));await page.getByLabel('Email',{exact:true}).fill(user.email);await page.getByLabel('Mật khẩu',{exact:true}).fill(fixture.password);await page.getByRole('button',{name:'Đăng nhập →',exact:true}).click();await page.waitForURL(base+(returnTo || '/'+user.role.toLowerCase()));
   }
   async function save() {const response=page.waitForResponse(r=>['POST','PATCH'].includes(r.request().method())&&r.url().includes('/api/admin/job-categories'));await page.getByRole('button',{name:'Lưu danh mục',exact:true}).click();return response;}
@@ -16,7 +17,9 @@ async (page,fixture)=>{
   await page.setViewportSize({width:1440,height:1000});await page.goto(base+'/admin/job-categories');await page.waitForURL(/\/login\?/);check('Guest Admin return-to',new URL(page.url()).searchParams.get('return_to')==='/admin/job-categories');
   for(const role of ['student','employer']) {await login(fixture[role]);await page.goto(base+'/admin/job-categories');await page.waitForURL(base+'/'+role);check(role+' route denied',!await page.getByRole('button',{name:'Thêm danh mục',exact:true}).count());await logout();}
   await login(fixture.admin,'/admin/job-categories');await loaded();check('Admin return-to works',true);
-  await page.getByRole('link',{name:'Về tài khoản quản trị →'}).click();await page.getByRole('link',{name:'Quản lý danh mục →',exact:true}).click();await loaded();check('Admin navigation entry works',true);
+  const navigation=page.getByRole('navigation',{name:'Điều hướng chính',exact:true});
+  await navigation.getByRole('link',{name:'Thống kê',exact:true}).click();await page.waitForURL(base+'/admin/dashboard');
+  await navigation.getByRole('link',{name:'Quản lý danh mục',exact:true}).click();await loaded();check('Admin navigation entry works',true);
   await page.getByRole('button',{name:'Thêm danh mục',exact:true}).click();await page.getByRole('button',{name:'Hủy',exact:true}).click();check('Create cancel closes dialog',!await page.getByRole('dialog').count());
   await page.getByRole('button',{name:'Thêm danh mục',exact:true}).click();await page.getByRole('textbox',{name:'Tên danh mục *',exact:true}).fill('   ');await page.getByRole('button',{name:'Lưu danh mục',exact:true}).click();await page.getByRole('alert').waitFor();check('Whitespace name rejected in form',(await page.getByRole('alert').innerText()).includes('100'));
   const name=prefix+' A';await page.getByRole('textbox',{name:'Tên danh mục *',exact:true}).fill('  '+name+'  ');check('Create real HTTP 201',(await save()).status()===201);await page.getByRole('dialog').waitFor({state:'hidden'});await loaded();await card(name).waitFor();check('Trimmed name appears active',(await card(name).innerText()).includes('Đang sử dụng'));
@@ -32,8 +35,8 @@ async (page,fixture)=>{
   const restored=await activeList('/api/job-categories');check('Reactivated choice is public again',restored.some(x=>x.name===renamed));
   await page.getByLabel('Trạng thái danh mục',{exact:true}).selectOption('');await loaded();await page.getByRole('button',{name:'Trang sau',exact:true}).click();await loaded();check('Pagination page 2',(await page.getByRole('navigation',{name:'Phân trang danh mục'}).innerText()).includes('Trang 2 /'));
   await page.getByLabel('Trạng thái danh mục',{exact:true}).selectOption('true');await loaded();check('Filtering resets page',(await page.getByRole('navigation',{name:'Phân trang danh mục'}).innerText()).includes('Trang 1 /'));
-  await page.screenshot({path:fixture.desktopScreenshot,fullPage:true});
-  await page.setViewportSize({width:390,height:844});await page.screenshot({path:fixture.mobileScreenshot,fullPage:true});check('Mobile no horizontal overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  if(fixture.desktopScreenshot)await page.screenshot({path:fixture.desktopScreenshot,fullPage:true});
+  await page.setViewportSize({width:390,height:844});if(fixture.mobileScreenshot)await page.screenshot({path:fixture.mobileScreenshot,fullPage:true});check('Mobile no horizontal overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   await card(renamed).getByRole('button',{name:'Sửa tên '+renamed,exact:true}).click();check('Mobile dialog fits viewport',await page.getByRole('dialog').evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.top>=0&&r.bottom<=innerHeight;}));await page.keyboard.press('Escape');await loaded();check('Escape closes dialog',!await page.getByRole('dialog').count());
   // Network fault/empty/late responses are UI-only mocks, never reported as real DB outcomes.
   const pattern='**/api/admin/job-categories?*';

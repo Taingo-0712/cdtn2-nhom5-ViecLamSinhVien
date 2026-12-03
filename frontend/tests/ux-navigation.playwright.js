@@ -14,8 +14,8 @@ async (page,{base,api,fixture:f,password},{inspect}={})=>{
     await page.waitForURL(base+to);
   };
   const logout=async()=>{
-    await page.getByRole('button',{name:'Đăng xuất',exact:true}).click();
-    await page.getByRole('link',{name:'Đăng nhập →',exact:true}).waitFor();
+    await page.getByRole('button',{name:/^Tài khoản của /}).click();await page.getByRole('button',{name:'Đăng xuất',exact:true}).click();
+    await page.locator('.header-auth a[href="/login"], #login-title').first().waitFor();
   };
   const dbCount=async()=>Number((await f.db.query('SELECT count(*) n FROM applications')).rows[0].n);
   const before=await dbCount();
@@ -65,8 +65,33 @@ async (page,{base,api,fixture:f,password},{inspect}={})=>{
   check(posts.length===1 && await dbCount()===before+1,'Register and login return without submitting');
   await page.goto(base+'/register?'+new URLSearchParams({return_to:'/jobs/'+f.ids.monday}));await page.waitForURL(detail(f.ids.monday));
   check(true,'Already signed-in student registration link preserves destination');await logout();
+  await page.goto(base+'/register');
+  check(await page.getByLabel('Bạn tham gia với vai trò',{exact:true}).inputValue()==='STUDENT','Ordinary registration still defaults to student');
+  await page.goto(base+'/');await page.getByRole('link',{name:'Đăng tuyển ngay',exact:true}).click();
+  await page.getByRole('link',{name:'Đăng ký',exact:true}).click();
+  await page.waitForURL(u=>u.pathname==='/register' && u.searchParams.get('return_to')==='/employer/jobs/new');
+  const roleSelect=page.getByLabel('Bạn tham gia với vai trò',{exact:true});
+  await page.getByLabel('Tên đơn vị',{exact:true}).waitFor();
+  check(await roleSelect.inputValue()==='EMPLOYER','Posting action through login defaults registration to employer');
+  await roleSelect.selectOption('STUDENT');await page.getByLabel('Họ và tên',{exact:true}).waitFor();
+  check(await page.getByRole('link',{name:'Đăng nhập',exact:true}).getAttribute('href')==='/login','Manual student choice clears incompatible employer return-to');
+  await roleSelect.selectOption('EMPLOYER');
+  const employerEmail='d16-employer-'+Date.now()+'@example.invalid';
+  await page.getByLabel('Email',{exact:true}).fill(employerEmail);await page.getByLabel('Mật khẩu',{exact:true}).fill(password);
+  await page.getByLabel('Tên đơn vị',{exact:true}).fill('Đơn vị thử luồng đăng tuyển');await page.getByLabel('Người liên hệ',{exact:true}).fill('Người thử đăng ký');await page.getByLabel('Số điện thoại',{exact:true}).fill('0900000000');
+  await page.locator('#register-industry option[value="'+f.category.category_id+'"]').waitFor({state:'attached'});
+  await page.getByLabel('Lĩnh vực hoạt động',{exact:true}).selectOption(f.category.category_id);
+  await page.getByLabel('Tỉnh/thành phố',{exact:true}).selectOption(f.location.province_code);
+  const wardSelect=page.getByLabel('Phường/xã/đặc khu',{exact:true});await wardSelect.locator('option[value="'+f.location.ward_code+'"]').waitFor({state:'attached'});await wardSelect.selectOption(f.location.ward_code);
+  await page.getByLabel('Địa chỉ cụ thể',{exact:true}).fill('Địa chỉ fixture không phải dữ liệu thật');
+  const employerRegistered=page.waitForResponse(api+'/api/auth/register');await page.getByRole('button',{name:'Tạo tài khoản →',exact:true}).click();const employerResponse=await employerRegistered;
+  const newEmployer=(await f.db.query('SELECT * FROM users WHERE email=$1',[employerEmail])).rows[0];if(newEmployer)f.browserUsers.push(newEmployer.user_id);
+  await page.waitForURL(u=>u.pathname==='/login' && u.searchParams.get('return_to')==='/employer/jobs/new');
+  check(employerResponse.status()===201 && employerResponse.request().postDataJSON().role==='EMPLOYER','Employer registration retains posting intent after real API success');
+  await submitLogin(newEmployer);await page.waitForURL(base+'/employer/jobs/new');await page.getByRole('heading',{name:'Tạo tin tuyển dụng',exact:true}).waitFor();
+  check(Number((await f.db.query('SELECT count(*) n FROM job_posts WHERE employer_id=$1',[newEmployer.user_id])).rows[0].n)===0,'New employer login reaches posting form without automatically creating a job');await logout();
   for(const user of [f.owner,f.admin]) {
-    await page.goto(base+'/login?'+new URLSearchParams({return_to:'/jobs/'+f.ids.day}));await submitLogin(user);await page.waitForURL(base+'/'+user.role.toLowerCase());
+    await page.goto(base+'/login?'+new URLSearchParams({return_to:'/jobs/'+f.ids.day}));await submitLogin(user);await page.waitForURL(base+(user.role==='ADMIN'?'/admin/dashboard':'/employer/jobs'));
     check(await page.locator('.application-slots,input[type=file]').count()===0,user.role+' intent resolves to correct role home');
     await page.goto(apply(f.ids.night));await page.waitForURL(base+'/'+user.role.toLowerCase());check(true,user.role+' direct apply cannot open form');
     await page.setViewportSize({width:360,height:900});check(await fits(),user.role+' mobile header and account fit 360px');
@@ -75,11 +100,11 @@ async (page,{base,api,fixture:f,password},{inspect}={})=>{
     await logout();await page.setViewportSize({width:1440,height:1000});
   }
   for(const target of ['https://evil.invalid/path','//evil.invalid','/%2f%2fevil.invalid','/jobs/../student','/jobs/01','/login']) {
-    await page.goto(base+'/login?'+new URLSearchParams({return_to:target}));await submitLogin();await page.waitForURL(base+'/student');
+    await page.goto(base+'/login?'+new URLSearchParams({return_to:target}));await submitLogin();await page.waitForURL(base+'/');
     check(new URL(page.url()).origin===base,'Reject unsafe target '+target);await logout();
   }
-  await page.goto(base+'/login?return_to=/student/profile&return_to=/student/availability');await submitLogin();await page.waitForURL(base+'/student');check(true,'Duplicate return_to falls back safely');await logout();
-  await page.goto(base+'/login');await submitLogin();await page.waitForURL(base+'/student');check(true,'Direct login uses role home');await logout();
+  await page.goto(base+'/login?return_to=/student/profile&return_to=/student/availability');await submitLogin();await page.waitForURL(base+'/');check(true,'Duplicate return_to falls back safely');await logout();
+  await page.goto(base+'/login');await submitLogin();await page.waitForURL(base+'/');check(true,'Direct login goes home');await logout();
 
   // A genuine employer edit puts the job back into PENDING while guest is at login.
   const changed=await f.job('D16 thay đổi trong lúc đăng nhập');await guestApply(changed);
@@ -108,7 +133,7 @@ async (page,{base,api,fixture:f,password},{inspect}={})=>{
   const unlock=await page.request.patch(api+'/api/admin/users/'+f.a.user_id+'/status',{headers:{Authorization:'Bearer '+f.token(f.admin)},data:{account_status:'ACTIVE'}});check(unlock.status()===200,'Admin unlocks student');
   await submitLogin();await page.waitForURL(apply(schedule));await slots.first().waitFor();check(!await slots.first().isChecked() && await page.locator('#cv').inputValue()==='','Re-login into protected apply fetches without auto selection or CV');
   // A protected review route also survives a new login with its role intact.
-  await logout();await login(f.a,'/student/applications/'+f.noCv.application_id+'/reviews');await page.getByRole('heading',{name:'Đánh giá hai chiều',exact:true}).waitFor();check(true,'Review return-to keeps exact application route');
+  await logout();await login(f.a,'/student/applications/'+f.noCv.application_id+'/reviews');await page.getByRole('heading',{name:'Đánh giá nhà tuyển dụng',exact:true}).waitFor();check(true,'Review return-to keeps exact application route');
   await routeLayout(['/student/profile','/student/availability','/student/recommendations','/student/applications','/student/applications/'+f.noCv.application_id,'/student/notifications','/student/applications/'+f.noCv.application_id+'/reviews']);
 
   for(const width of [360,768,1440]) {
@@ -130,21 +155,25 @@ async (page,{base,api,fixture:f,password},{inspect}={})=>{
   await page.getByLabel('Tìm công việc',{exact:true}).focus();await page.keyboard.type('abc');
   check(await page.getByLabel('Tìm công việc',{exact:true}).inputValue()==='abc' && await page.evaluate(()=>document.activeElement.id)==='job-keyword','Query navigation preserves typing and keyboard focus');
   await page.waitForURL(u=>u.searchParams.get('keyword')==='abc');
-  await page.getByLabel('Loại lịch',{exact:true}).selectOption('WEEKLY');await page.getByRole('button',{name:'Áp dụng bộ lọc',exact:true}).click();await page.waitForURL(u=>u.searchParams.get('schedule_type')==='WEEKLY');await page.waitForLoadState('networkidle');
+  await page.locator('.filter-schedule > summary').click();
+  await page.getByRole('group',{name:'Loại lịch',exact:true}).getByRole('radio',{name:'Hằng tuần',exact:true}).check();await page.getByRole('button',{name:'Áp dụng bộ lọc',exact:true}).click();await page.waitForURL(u=>u.searchParams.get('schedule_type')==='WEEKLY');await page.waitForLoadState('networkidle');
   await page.getByLabel('Tìm công việc',{exact:true}).fill('different');await page.waitForURL(u=>u.searchParams.get('keyword')==='different');await page.waitForLoadState('networkidle');
   await page.goBack();await page.waitForURL(u=>u.searchParams.get('keyword')==='abc');
-  await page.waitForFunction(()=>document.getElementById('job-keyword')?.value==='abc' && document.querySelector('[name=schedule_type]')?.value==='').catch(async()=>{throw Error('History Back state '+JSON.stringify(await page.evaluate(()=>({url:location.href,keyword:document.getElementById('job-keyword')?.value,schedule:document.querySelector('[name=schedule_type]')?.value}))));});
-  check(await page.getByLabel('Tìm công việc',{exact:true}).inputValue()==='abc' && await page.getByLabel('Loại lịch',{exact:true}).inputValue()==='','History Back restores keyword and filter controls');
+  await page.waitForFunction(()=>document.getElementById('job-keyword')?.value==='abc' && document.querySelector('[name=schedule_type]:checked')?.value==='').catch(async()=>{throw Error('History Back state '+JSON.stringify(await page.evaluate(()=>({url:location.href,keyword:document.getElementById('job-keyword')?.value,schedule:document.querySelector('[name=schedule_type]:checked')?.value}))));});
+  check(await page.getByLabel('Tìm công việc',{exact:true}).inputValue()==='abc' && await page.locator('[name=schedule_type]:checked').inputValue()==='','History Back restores keyword and filter controls');
   await page.goForward();await page.waitForURL(u=>u.searchParams.get('keyword')==='different');
   await page.waitForFunction(()=>document.getElementById('job-keyword')?.value==='different');
   check(await page.getByLabel('Tìm công việc',{exact:true}).inputValue()==='different','History Forward restores keyword');
+  await page.getByRole('button',{name:'Bộ lọc',exact:true}).click();
   await page.getByRole('button',{name:'Bỏ toàn bộ bộ lọc',exact:true}).first().click();await page.locator('.results[aria-busy=false]').waitFor();
   check(new URL(page.url()).search==='' && await page.getByLabel('Tìm công việc',{exact:true}).inputValue()==='','Reset removes every filter');
   await page.goto(base+'/jobs?keyword=D07B&status=RECRUITING&page=1&bad=x');await page.waitForURL(u=>u.pathname==='/');await page.locator('.results[aria-busy=false]').waitFor();
   check(new URL(page.url()).searchParams.get('keyword')==='D07B' && !new URL(page.url()).searchParams.has('bad'),'Legacy /jobs preserves valid queries only');
-  await page.getByRole('navigation',{name:'Điều hướng chính',exact:true}).getByRole('link',{name:/Khám phá cơ hội/}).click();await page.waitForURL(base+'/#co-hoi');
-  await page.waitForFunction(()=>document.activeElement.id==='co-hoi');
-  check(await page.evaluate(()=>document.activeElement.id)==='co-hoi','SPA anchor navigation moves focus to opportunities');
+  check(await page.getByRole('navigation',{name:'Điều hướng chính',exact:true}).getByRole('link',{name:/Khám phá cơ hội/}).count()===0,'Explore link removed from top navigation');
+  const exploreQuery=new URL(page.url()).search;
+  await page.locator('.home-hero').getByRole('link',{name:'Khám phá cơ hội',exact:true}).click();await page.waitForURL(u=>u.pathname==='/' && u.hash==='#co-hoi');
+  await page.waitForFunction(()=>{const r=document.getElementById('co-hoi').getBoundingClientRect();return scrollY>0 && r.top<innerHeight && r.bottom>0;});
+  check(new URL(page.url()).search===exploreQuery,'Homepage explore button scrolls to opportunities and retains filters');
   await page.goto(base+'/unknown-d16');await page.getByRole('heading',{name:'Trang không tồn tại',exact:true}).waitFor();await page.getByRole('link',{name:'Về trang chủ',exact:true}).click();await page.waitForURL(base+'/');check(true,'Unknown route offers working home action');
   await logout();
 
@@ -154,7 +183,7 @@ async (page,{base,api,fixture:f,password},{inspect}={})=>{
   await page.goto(base+'/login');await submitLogin();await started;
   check(await page.getByRole('button',{name:'Đang đăng nhập…',exact:true}).isDisabled(),'Login disables repeat submit while real response waits');
   await page.getByRole('link',{name:'Đăng ký',exact:true}).click();await page.waitForURL(base+'/register');release();await page.unrouteAll({behavior:'wait'});await page.waitForLoadState('networkidle');
-  check(new URL(page.url()).pathname==='/register' && await page.getByRole('link',{name:'Đăng nhập →',exact:true}).isVisible(),'Late login after leaving cannot authenticate or redirect');
+  check(new URL(page.url()).pathname==='/register' && await page.getByRole('heading',{name:'Đăng ký tài khoản',exact:true}).isVisible() && await page.evaluate(()=>sessionStorage.getItem('student-jobs-v4-session'))===null,'Late login after leaving cannot authenticate or redirect');
   let releaseRegister,registerArrive;
   const registerHeld=new Promise(r=>releaseRegister=r),registerStarted=new Promise(r=>registerArrive=r);
   await page.route(api+'/api/auth/register',async route=>{const response=await route.fetch();registerArrive();await registerHeld;await route.fulfill({response}).catch(()=>{});});
@@ -163,8 +192,9 @@ async (page,{base,api,fixture:f,password},{inspect}={})=>{
   await page.getByRole('button',{name:'Tạo tài khoản →',exact:true}).click();await registerStarted;
   const lateUser=(await f.db.query('SELECT user_id FROM users WHERE email=$1',[lateEmail])).rows[0];if(lateUser)f.browserUsers.push(lateUser.user_id);
   check(await page.getByRole('button',{name:'Đang tạo tài khoản…',exact:true}).isDisabled(),'Register disables duplicate submit while actual response waits');
-  await page.getByRole('link',{name:'Việc làm sinh viên — Trang chủ',exact:true}).click();await page.waitForURL(base+'/');releaseRegister();await page.unrouteAll({behavior:'wait'});await page.waitForLoadState('networkidle');
-  check(new URL(page.url()).pathname==='/' && await page.getByRole('link',{name:'Đăng nhập →',exact:true}).isVisible(),'Late registration cannot navigate away from the new page');
+  await page.getByRole('link',{name:'JobRảnh — Trang chủ',exact:true}).click();await page.waitForURL(base+'/');releaseRegister();await page.unrouteAll({behavior:'wait'});await page.waitForLoadState('networkidle');
+  await page.locator('.home-hero').waitFor();
+  check(new URL(page.url()).pathname==='/' && await page.getByRole('link',{name:'Đăng nhập →',exact:true}).isVisible(),'Late registration cannot navigate away from the new page; URL='+page.url());
   // Network errors preserve the original intent and recover using the same real API.
   await page.route(api+'/api/auth/login',r=>r.abort('failed'));await page.goto(base+'/login?'+new URLSearchParams({return_to:'/jobs/'+f.ids.night}));await submitLogin();await page.getByRole('alert').filter({hasText:'Chưa thể đăng nhập'}).waitFor();await page.unroute(api+'/api/auth/login');
   check(new URL(page.url()).searchParams.get('return_to')==='/jobs/'+f.ids.night,'Network login error retains intent');await submitLogin();await page.waitForURL(detail(f.ids.night));check(true,'Retry recovers real login');

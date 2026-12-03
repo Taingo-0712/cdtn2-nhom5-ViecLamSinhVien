@@ -4,10 +4,10 @@ async (page,fixture,{inspect,db})=>{
   const check=(name,pass)=>{if(!pass)throw Error(name);checks.push(name);};
   page.on('pageerror',e=>errors.push(e.message));
   const loaded=()=>page.locator('.employer-job-pagination').waitFor();
-  async function login(user,returnTo) {
+  async function login(user,returnTo='/'+user.role.toLowerCase()) {
     await page.goto(base+'/login'+(returnTo?'?'+new URLSearchParams({return_to:returnTo}):''));await page.getByLabel('Email',{exact:true}).fill(user.email);await page.getByLabel('Mật khẩu',{exact:true}).fill(fixture.password);await page.getByRole('button',{name:'Đăng nhập →',exact:true}).click();await page.waitForURL(base+(returnTo || '/'+user.role.toLowerCase()));
   }
-  const logout=()=>page.getByRole('button',{name:'Đăng xuất',exact:true}).click();
+  const logout=async()=>{await page.getByRole('button',{name:/^Tài khoản của /}).click();await page.getByRole('button',{name:'Đăng xuất',exact:true}).click();};
   await page.goto(base+'/employer/jobs/new');await page.waitForURL(/\/login\?/);check('Guest redirected with internal return-to',new URL(page.url()).searchParams.get('return_to')==='/employer/jobs/new');
   await login(fixture.employer,'/employer/jobs/new');await page.getByRole('heading',{name:'Tạo tin tuyển dụng',exact:true}).waitFor();
   check('Employer return-to opens create form',true);
@@ -23,7 +23,7 @@ async (page,fixture,{inspect,db})=>{
   const options=await page.getByLabel('Tỉnh/thành phố',{exact:true}).locator('option').evaluateAll(items=>items.map(x=>x.value).filter(Boolean));
   await page.getByLabel('Tỉnh/thành phố',{exact:true}).selectOption(options.find(x=>x!==fixture.location.province_code));
   check('Changing province clears ward',await page.getByLabel('Phường/xã/đặc khu',{exact:true}).inputValue()==='');
-  check('D07A schedule editor and send available',await page.getByRole('button',{name:'Gửi kiểm duyệt',exact:true}).isEnabled() && await page.getByLabel('Loại lịch',{exact:true}).count()===1);
+  check('D07A schedule editor and send available',await page.getByRole('button',{name:'Tạo tin',exact:true}).isEnabled() && await page.getByLabel('Loại lịch',{exact:true}).count()===1);
   check('No required workers field',await page.locator('[name="required_workers"]').count()===0);
   await db.query('UPDATE job_categories SET is_active=false WHERE category_id=$1',[fixture.activeCategory.category_id]);
   await page.getByRole('button',{name:'Tải lại ngành nghề',exact:true}).click();await category.getByRole('option',{name:'Ngành nghề không còn khả dụng',exact:true}).waitFor({state:'attached'});
@@ -38,7 +38,7 @@ async (page,fixture,{inspect,db})=>{
   await page.route(categoryPattern,r=>r.fulfill({status:200,contentType:'application/json',body:JSON.stringify({data:[]})}));await page.getByRole('button',{name:'Tải lại ngành nghề',exact:true}).click();await page.getByText('Không có ngành nghề đang hoạt động.',{exact:true}).waitFor();check('Mock empty category state',true);await page.unroute(categoryPattern);
   if(inspect)await inspect(page,'create-desktop');
   await page.setViewportSize({width:390,height:844});check('Create mobile no overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));if(inspect)await inspect(page,'create-mobile');
-  await page.getByRole('link',{name:'← Tin tuyển dụng của tôi',exact:true}).click();await loaded();
+  await page.getByRole('navigation',{name:'Điều hướng phân cấp',exact:true}).getByRole('link',{name:'Quản lý tin tuyển dụng',exact:true}).click();await loaded();
   check('Real owner list paginated 20/23',await page.locator('.employer-job-card').count()===20&&(await page.locator('.employer-job-pagination').innerText()).includes('Trang 1 / 2'));
   check('Historical inactive category still visible',(await page.locator('.employer-job-list').innerText()).includes(fixture.inactiveCategory.name));
   check('Private moderation reason visible to owner',(await page.locator('.employer-job-list').innerText()).includes('Lý do từ chối fixture D05'));
@@ -50,7 +50,8 @@ async (page,fixture,{inspect,db})=>{
   await page.getByLabel('Kiểm duyệt',{exact:true}).selectOption('REJECTED');await loaded();check('Real AND filters return one cancelled/rejected job',await page.locator('.employer-job-card').count()===1&&(await page.locator('.employer-job-card').innerText()).includes('Đã hủy'));
   const pattern='**/api/employer/jobs?*';
   // UI-only list network error and delayed-response mocks.
-  await page.route(pattern,r=>r.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:{message:'Lỗi mạng fixture D05'}})}));await page.getByRole('button',{name:'Tải lại danh sách',exact:true}).click();await page.getByRole('alert').waitFor();check('Mock list error hides stale cards',await page.locator('.employer-job-card').count()===0);await page.unroute(pattern);await page.getByRole('button',{name:'Thử lại danh sách',exact:true}).click();await loaded();check('Retry restores real owner list',await page.locator('.employer-job-card').count()===1);
+  await page.route(pattern,r=>r.fulfill({status:503,contentType:'application/json',body:JSON.stringify({error:{message:'Lỗi mạng fixture D05'}})}));await page.reload();await page.getByRole('alert').waitFor();check('Mock list error hides stale cards',await page.locator('.employer-job-card').count()===0);await page.unroute(pattern);await page.getByRole('button',{name:'Thử lại danh sách',exact:true}).click();await loaded();check('Retry restores real owner list',await page.locator('.employer-job-card').count()===20);
+  await page.getByLabel('Trạng thái tuyển dụng',{exact:true}).selectOption('CANCELLED');await loaded();await page.getByLabel('Kiểm duyệt',{exact:true}).selectOption('REJECTED');await loaded();
   let lateStarted=false;
   await page.route(pattern,async route=>{if(new URL(route.request().url()).searchParams.get('status')==='RECRUITING'){lateStarted=true;const response=await route.fetch();await new Promise(resolve=>setTimeout(resolve,800));await route.fulfill({response}).catch(()=>{});}else await route.continue();});
   await page.getByLabel('Trạng thái tuyển dụng',{exact:true}).selectOption('RECRUITING');await page.waitForTimeout(100);check('Delayed request started',lateStarted);await page.getByLabel('Trạng thái tuyển dụng',{exact:true}).selectOption('CANCELLED');await loaded();await page.waitForTimeout(1000);check('Late response cannot overwrite latest filter',(await page.locator('.employer-job-card').innerText()).includes('Đã hủy'));await page.unroute(pattern);

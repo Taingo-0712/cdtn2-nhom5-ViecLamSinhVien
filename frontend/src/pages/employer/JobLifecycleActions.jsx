@@ -25,7 +25,7 @@ function Confirmation({job,action,onClose,onChanged}) {
         <textarea id={id+'-reason'} value={reason} onChange={event=>setReason(event.target.value)} maxLength={1000} rows={4} disabled={busy}/></>}
       <p>Không thể mở tuyển lại sau thao tác này.</p>
       {error && <p role="alert">{error}</p>}
-      <div className="job-lifecycle-buttons"><button type="submit" disabled={busy}>{busy?'Đang xử lý…':action==='COMPLETED'?'Xác nhận hoàn thành':'Xác nhận '+labels[action].toLowerCase()}</button><button type="button" disabled={busy} onClick={onClose}>Quay lại</button></div>
+      <div className="job-lifecycle-buttons"><button className={action==='COMPLETED'?'job-complete-button':undefined} type="submit" disabled={busy}>{busy?'Đang xử lý…':action==='COMPLETED'?'Xác nhận hoàn thành':'Xác nhận '+labels[action].toLowerCase()}</button><button type="button" disabled={busy} onClick={onClose}>Quay lại</button></div>
     </form>
   </dialog>;
 }
@@ -33,7 +33,7 @@ export default function JobLifecycleActions({job,onChanged}) {
   const [action,setAction]=useState(null);
   if(!['RECRUITING','FILLED'].includes(job.status))return null;
   return <div className="job-lifecycle-buttons">
-    {job.status==='RECRUITING'?<button onClick={()=>setAction('FILLED')}>Đóng tuyển</button>:<button onClick={()=>setAction('COMPLETED')}>Xác nhận hoàn thành</button>}
+    {job.status==='RECRUITING'?<button onClick={()=>setAction('FILLED')}>Đóng tuyển</button>:<button className="job-complete-button" onClick={()=>setAction('COMPLETED')}>Xác nhận hoàn thành</button>}
     <button onClick={()=>setAction('CANCELLED')}>Hủy tin</button>
     {action && <Confirmation job={job} action={action} onClose={()=>setAction(null)} onChanged={onChanged}/>}
   </div>;

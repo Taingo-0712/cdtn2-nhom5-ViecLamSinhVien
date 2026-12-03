@@ -1,7 +1,7 @@
 'use strict';
 const {ApiError}=require('../middleware/errorHandler');
 const {summary,detail}=require('../repositories/jobRepository');
-const {eligibleForList,canReadPublicDetail}=require('./jobVisibility');
+const {eligibleForList,canReadPublicDetail,hasFutureSlot}=require('./jobVisibility');
 const {validateSchedule,matchesSchedule}=require('./scheduleRules');
 function jobService(repository) {
   return {
@@ -23,11 +23,13 @@ function jobService(repository) {
     },
   };
 }
-function employerJobService({db} = {}) {
+function employerJobService({db,demoAutoApproveAdminId=null} = {}) {
   const {getPool} = require('../config/db');
   const {employerJobRepository} = require('../repositories/jobRepository');
   const {jobCategoryRepository} = require('../repositories/jobCategoryRepository');
-  const {recheckAuthAfterLock} = require('./authService');
+  const {recheckAuthAfterLock,assertCurrentUser} = require('./authService');
+  const {userRepository} = require('../repositories/userRepository');
+  const {adminRepository} = require('../repositories/adminRepository');
   const {ownerDetail}=require('../repositories/jobRepository');
   const {jobInput,scheduleFields}=require('../validators/jobInputValidator');
   const pool = () => db || getPool();
@@ -35,7 +37,16 @@ function employerJobService({db} = {}) {
     const client=await pool().connect();
     try {
       await client.query('BEGIN');
-      const auth=await recheckAuthAfterLock(client,claims);
+      let auth;
+      const autoApprove = !id && demoAutoApproveAdminId !== null;
+      if (autoApprove) {
+        // Same user-lock order as manual moderation and account locking.
+        const ids=[...new Set([claims.sub,demoAutoApproveAdminId])].sort((a,b)=>BigInt(a)<BigInt(b)?-1:1),users=new Map();
+        for(const userId of ids)users.set(userId,await userRepository(client).lockById(userId));
+        auth=assertCurrentUser(users.get(claims.sub),claims);
+        const moderator=users.get(demoAutoApproveAdminId);
+        if(moderator?.role!=='ADMIN' || moderator.account_status!=='ACTIVE')throw new ApiError(503,'DEMO_MODERATOR_UNAVAILABLE','Chưa thể tự duyệt tin. Vui lòng thử lại sau.');
+      } else auth=await recheckAuthAfterLock(client,claims);
       if(auth.role!=='EMPLOYER')throw new ApiError(403,'ROLE_FORBIDDEN','Chỉ nhà tuyển dụng được sửa hoặc tạo tin.');
       const repo=employerJobRepository(client);
       if(!await repo.lockProfile(auth.user_id))throw new ApiError(500,'PROFILE_INCONSISTENT','Tài khoản chưa có hồ sơ nhà tuyển dụng.');
@@ -69,6 +80,10 @@ function employerJobService({db} = {}) {
       const jobId=id??await repo.insert(auth.user_id,merged);
       if(job)await repo.update(jobId,merged);
       if(!job || Object.hasOwn(input,'time_slots'))await repo.replaceSlots(jobId,merged);
+      if(autoApprove) {
+        if(!hasFutureSlot(await repo.find(jobId)))throw new ApiError(409,'JOB_NOT_MODERATABLE','Tin không còn ca làm việc có thể ứng tuyển.');
+        await adminRepository(client).moderateJob(jobId,demoAutoApproveAdminId,{moderation_status:'APPROVED'});
+      }
       const result=ownerDetail(await repo.find(jobId));
       await client.query('COMMIT');return {data:result};
     } catch(error) {await client.query('ROLLBACK');throw error;}

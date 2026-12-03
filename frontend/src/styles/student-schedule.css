@@ -1,1 +1,104 @@
-.student-schedule{padding-top:40px;padding-bottom:60px;min-height:65vh}.student-schedule h1{font-size:clamp(28px,5vw,42px)}.availability-form{border:0;padding:0;max-width:900px}.availability-slot{border:1px solid #d7e4dd;border-radius:12px;padding:20px;margin:20px 0}.availability-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.student-schedule label{display:flex;flex-direction:column;gap:7px;font-weight:600}.student-schedule input[type="time"],.student-schedule select{padding:10px;border:1px solid #bbcfc4;border-radius:7px;min-width:0;width:100%;box-sizing:border-box;background:#fff;color:#173b2b}.student-schedule .location-whole{display:flex;flex-direction:row;align-items:center;font-weight:400}.student-actions{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}.student-schedule button{cursor:pointer}.student-schedule button:disabled{cursor:default;opacity:.55}.recommendation-filters{padding:22px;border:1px solid #d7e4dd;border-radius:12px;margin:24px 0}.recommendation-filters>label{max-width:420px;margin-bottom:16px}.recommendation-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}.recommendation-item{min-width:0;border:1px solid #d7e4dd;border-radius:15px;overflow:hidden}.recommendation-item .job-card{border:0;border-radius:0}.matched-schedule{padding:0 24px 24px}.matched-schedule h2{font-size:19px}.student-schedule [role=alert]{color:#9e3027}.availability-slot button{margin-top:12px}@media(max-width:700px){.availability-fields,.recommendation-grid{grid-template-columns:1fr}.student-schedule{padding-top:24px}.recommendation-filters,.availability-slot{padding:16px}.student-actions>*{flex:1 1 auto}}
+.student-schedule { padding-top:40px; padding-bottom:60px; min-height:65vh; }
+.student-schedule h1 { font-size:clamp(28px,5vw,42px); }
+.student-schedule label { display:flex; flex-direction:column; gap:7px; font-weight:600; }
+.student-schedule input[type=time],.student-schedule select { padding:10px; border:1px solid var(--border-subtle); border-radius:7px; min-width:0; width:100%; background:var(--bg-surface); color:var(--text-primary); font:inherit; }
+.student-schedule .location-whole { display:flex; flex-direction:row; align-items:center; font-weight:400; }
+.student-schedule button { cursor:pointer; }
+.student-schedule button:disabled { cursor:not-allowed; opacity:.55; }
+.student-schedule [role=alert] { color:var(--text-danger); }
+.student-actions { display:flex; gap:12px; flex-wrap:wrap; margin:20px 0; }
+.availability-intro { margin:0 0 24px; color:var(--text-secondary); font-size:.9375rem; }
+.student-schedule .availability-form { min-width:0; width:100%; max-width:none; margin:0; padding:24px; border:1px solid var(--border-subtle); border-radius:16px; background:var(--bg-surface); box-shadow:0 4px 14px rgb(15 118 110 / 5%); }
+.availability-sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+.availability-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:14px; margin-bottom:18px; }
+.availability-toolbar h2 { margin:0; font-size:1.125rem; }
+.availability-toolbar>button { gap:7px; min-height:44px; margin:0; padding:9px 14px; font-size:.8125rem; border-color:#99F6E4; }
+.availability-capacity { margin-left:4px; color:var(--text-secondary); font-size:.75rem; }
+.student-schedule .availability-empty { margin:0 0 16px; padding:10px; text-align:center; color:var(--text-secondary); font-size:.875rem; background:var(--bg-page); border-radius:8px; }
+.availability-week { overflow:hidden; border:1px solid var(--border-subtle); border-radius:12px; }
+.availability-day { display:grid; grid-template-columns:100px minmax(0,1fr) 44px; align-items:start; gap:14px; min-height:86px; padding:16px; background:var(--bg-accent-soft); }
+.availability-day+.availability-day { border-top:1px solid var(--border-subtle); }
+.availability-day h3 { margin:2px 0 4px; font-size:.875rem; }
+.availability-day header p { margin:0; font-size:.75rem; color:var(--text-secondary); }
+.availability-day-content { min-width:0; }
+.availability-day-content ul { display:grid; gap:8px; margin:0; padding:0; list-style:none; }
+.availability-period { display:flex; align-items:center; gap:10px; min-height:48px; min-width:0; padding:3px 6px 3px 12px; border:1px solid #99F6E4; border-radius:8px; background:var(--bg-primary-soft); }
+.availability-period>svg { flex-shrink:0; color:var(--color-primary); }
+.availability-period-time { flex:1; min-width:0; }
+.availability-period-time strong { display:block; font-size:.875rem; color:var(--color-primary); }
+.availability-period-time>span { display:block; margin:2px 0 4px; font-size:.75rem; line-height:1.6; color:var(--text-secondary); overflow-wrap:anywhere; }
+.availability-period-actions { display:flex; flex-shrink:0; gap:2px; }
+.jobs-app .availability-period-actions button,.jobs-app .availability-day-add { display:grid; place-items:center; width:44px; min-height:44px; margin:0; padding:6px; background:transparent; color:var(--color-primary); border:1px solid transparent; border-radius:7px; }
+.jobs-app .availability-period-actions .availability-delete { color:var(--text-danger); }
+.jobs-app .availability-period-actions button:hover:not(:disabled),.jobs-app .availability-day-add:hover:not(:disabled) { background:#CCFBF1; }
+.availability-day-content .availability-day-empty { margin:12px 0 0; font-size:.8125rem; color:var(--text-secondary); }
+.availability-footer { margin-top:18px; }
+.availability-save-state { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
+.availability-save-state p { margin:0; font-size:.8125rem; color:var(--text-secondary); }
+.availability-save-state .is-saved { color:#15803D; }
+.student-schedule .availability-clear { min-height:44px; margin:0; padding:8px 0; background:transparent; color:var(--text-danger); font-size:.8125rem; }
+.availability-footer>.availability-save { display:flex; width:100%; min-height:46px; gap:8px; margin:0; border-radius:999px; }
+.availability-hint { margin:20px 0 0; font-size:.8125rem; line-height:1.8; color:var(--text-secondary); }
+.availability-editor { width:min(560px,calc(100% - 32px)); max-height:calc(100dvh - 32px); overflow:auto; margin:auto; padding:24px; border:1px solid var(--border-subtle); border-radius:16px; background:var(--bg-surface); color:var(--text-primary); }
+.availability-editor::backdrop { background:rgb(15 23 42 / 35%); }
+.availability-editor h2 { margin:0 0 22px; font-size:1.25rem; }
+.availability-editor-fields { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px; }
+.availability-editor-fields label { min-width:0; font-size:.875rem; }
+.availability-editor .slot-warning { font-size:.8125rem; color:#B45309; }
+.availability-editor-actions { display:flex; justify-content:flex-end; gap:12px; margin-top:24px; }
+.availability-editor-actions button { min-height:44px; margin:0; padding:10px 18px; font-size:.875rem; }
+.recommendation-actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; margin:0 0 24px; }
+.recommendation-actions>a { min-height:44px; }
+@media(max-width:560px) { .recommendation-actions>a { flex:1 1 100%; } }
+.recommendations-page .page-heading .recommendation-actions { margin:18px 0 0; }
+.jobs-app .recommendations-page .page-heading .recommendation-actions .secondary-button { gap:8px; padding:10px 14px; color:var(--text-primary); border-color:var(--color-accent); background:var(--color-accent); }
+.jobs-app .recommendations-page .page-heading .recommendation-actions .secondary-button:hover { border-color:#FBBF24; background:#FBBF24; }
+.jobs-app .recommendations-page .recommendation-home-link { display:inline-flex; align-items:center; gap:8px; padding:8px 4px; color:white; font-size:.875rem; font-weight:600; }
+.jobs-app .recommendations-page .page-heading-subtitle { margin:8px 0 0; font-size:.875rem; font-weight:400; color:var(--bg-primary-soft); }
+.recommendation-results-header { display:flex; justify-content:space-between; align-items:center; gap:16px; margin:24px 0 16px; }
+.recommendation-results-header p { margin:0; font-size:.875rem; font-weight:700; }
+.recommendation-results-header p+p { margin-top:4px; color:var(--text-secondary); font-size:.75rem; font-weight:400; }
+.jobs-app .recommendation-filter-toggle { gap:8px; min-height:44px; margin:0; padding:8px 14px; border-radius:999px; font-size:.8125rem; }
+.recommendation-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; }
+.recommendation-item { display:flex; flex-direction:column; min-width:0; padding:22px; border:1px solid var(--border-subtle); border-radius:14px; background:var(--bg-accent-soft); box-shadow:0 4px 14px rgb(15 118 110 / 5%); }
+.recommendation-job-summary { flex:1; padding-bottom:20px; }
+.recommendation-employer { display:flex; align-items:center; gap:10px; }
+.recommendation-employer .employer-mark { flex-shrink:0; width:38px; height:38px; min-width:38px; font-size:.8125rem; }
+.recommendation-employer>div { min-width:0; }
+.recommendation-employer p { margin:0; font-size:.8125rem; font-weight:600; overflow-wrap:anywhere; }
+.recommendation-employer-meta { display:flex; flex-wrap:wrap; align-items:baseline; gap:3px 7px; color:var(--text-secondary); font-size:.75rem; }
+.recommendation-employer span:not(.employer-mark) { color:var(--text-secondary); font-size:.75rem; }
+.recommendation-job-summary h3 { min-height:52px; margin:16px 0 20px; font-size:1rem; line-height:1.6; overflow-wrap:anywhere; }
+.recommendation-salary { margin:0 0 8px; color:var(--color-primary); font-size:.875rem; font-weight:700; }
+.recommendation-place,.recommendation-category { display:flex; align-items:flex-start; gap:7px; margin:0; color:var(--text-secondary); font-size:.8125rem; }
+.recommendation-place svg,.recommendation-category svg { flex-shrink:0; margin-top:2px; }
+.recommendation-category { margin-top:8px; overflow-wrap:anywhere; }
+.recommendation-category>span { min-width:0; }
+.recommendation-match { display:grid; gap:12px; padding-top:18px; border-top:1px solid var(--border-subtle); }
+.recommendation-match-heading { display:flex; justify-content:space-between; align-items:center; gap:12px; }
+.recommendation-match-heading p { margin:0; color:var(--text-secondary); font-size:.8125rem; }
+.recommendation-match-heading strong { color:var(--color-primary); font-size:1.5rem; }
+.recommendation-match progress { display:block; width:100%; height:7px; appearance:none; border:0; border-radius:999px; overflow:hidden; background:var(--bg-primary-soft); }
+.recommendation-match progress::-webkit-progress-bar { background:var(--bg-primary-soft); border-radius:999px; }
+.recommendation-match progress::-webkit-progress-value { background:var(--color-primary); border-radius:999px; }
+.recommendation-match progress::-moz-progress-bar { background:var(--color-primary); border-radius:999px; }
+.recommendation-match .recommendation-match-count { display:flex; align-items:center; gap:7px; margin:0; font-size:.8125rem; }
+.recommendation-match-count svg { color:var(--color-primary); }
+.recommendation-mode { margin:0; color:var(--text-secondary); font-size:.75rem; }
+.recommendation-shifts { min-width:0; border:1px solid var(--border-subtle); border-radius:8px; background:var(--bg-page); }
+.recommendation-shifts>summary { display:flex; align-items:center; justify-content:space-between; gap:10px; min-height:44px; padding:10px 12px; cursor:pointer; list-style:none; font-size:.8125rem; font-weight:600; }
+.recommendation-shifts>summary::-webkit-details-marker { display:none; }
+.recommendation-shifts[open]>summary>span { transform:rotate(180deg); }
+.recommendation-shifts>summary:focus-visible { outline:3px solid var(--color-primary); outline-offset:2px; }
+.recommendation-shifts>.schedule-period,.recommendation-shifts>.muted { margin:0 12px 10px; padding:8px; font-size:.75rem; }
+.recommendation-shifts>.slot-list { margin:0 12px; }
+.recommendation-shifts .slot-list li { padding:12px 0; gap:10px; }
+.recommendation-shifts .slot-list strong { font-size:.8125rem; }
+.recommendation-shifts .slot-list p { font-size:.75rem; }
+.recommendation-shifts .slot-icon { width:32px; height:36px; min-width:32px; font-size:16px; }
+.recommendation-match>.recommendation-detail { width:100%; min-height:44px; gap:10px; padding:10px 14px; }
+.recommendation-empty { padding:24px; border:1px solid var(--border-subtle); border-radius:12px; background:var(--bg-surface); font-size:.875rem; }
+.recommendations-page>.muted { margin-top:24px; font-size:.8125rem; }
+@media(max-width:700px) { .recommendation-item { padding:18px; } }
+@media(max-width:700px) { .recommendation-grid { grid-template-columns:1fr; } .student-schedule { padding-top:24px; } .student-actions>* { flex:1 1 auto; } .student-schedule .availability-form { padding:16px; } .availability-day { grid-template-columns:80px minmax(0,1fr) 44px; gap:10px; padding:12px; } }
+@media(max-width:560px) { .availability-day { grid-template-columns:minmax(0,1fr) 44px; } .availability-day header { display:flex; align-items:baseline; gap:10px; } .availability-day-content { grid-column:1/-1; grid-row:2; } .availability-day-add { grid-column:2; grid-row:1; } .availability-day-content .availability-day-empty { margin:0 0 4px; } .availability-toolbar>button { padding:8px 10px; } .availability-period { padding-left:10px; gap:8px; } .availability-period-time strong { font-size:.8125rem; } .availability-editor-fields { grid-template-columns:repeat(2,minmax(0,1fr)); } .availability-editor-fields>label:first-child { grid-column:1/-1; } .availability-editor { padding:20px; } }

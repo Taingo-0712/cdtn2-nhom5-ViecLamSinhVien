@@ -1,0 +1,40 @@
+.jobs-app .job-card-expanded { padding:22px; border-color:var(--border-subtle); border-radius:16px; background:var(--bg-accent-soft); box-shadow:0 4px 14px rgb(15 118 110 / 5%); }
+.job-card-expanded .job-card-top { justify-content:flex-start; align-items:center; gap:12px; margin-bottom:18px; }
+.job-card-top>div { min-width:0; }
+.job-card-expanded .employer-mark { width:46px; height:46px; background:var(--bg-primary-soft); border-color:#99F6E4; color:var(--color-primary); }
+.job-card-expanded .company-name { margin:0 0 3px; font-size:.875rem; font-weight:700; color:var(--text-primary); overflow-wrap:anywhere; }
+.job-card-top time { color:var(--text-secondary); font-size:.75rem; }
+.jobs-app .job-card-expanded h3 { min-height:0; margin:0 0 16px; font-size:1.125rem; line-height:1.5; }
+.jobs-app .job-card-expanded .job-salary { margin:0 0 16px; padding:0; border:0; border-radius:0; background:transparent; color:var(--color-primary); font-size:1.125rem; line-height:1.6; font-weight:700; }
+.job-card-meta { display:grid; gap:10px; margin-bottom:18px; }
+.job-card-meta p { display:flex; align-items:flex-start; gap:9px; margin:0; font-size:.875rem; color:var(--text-secondary); }
+.job-card-meta svg { flex-shrink:0; margin-top:3px; color:var(--color-primary); }
+.job-card-schedule { margin-bottom:18px; padding-top:16px; border-top:1px solid var(--border-subtle); }
+.job-card-schedule>header { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:12px; }
+.job-card-schedule h4 { margin:0; font-size:.875rem; }
+.job-card-schedule>header>span { color:var(--text-secondary); font-size:.8125rem; }
+.job-card-schedule-period,.job-card-schedule-note { margin:0 0 12px; color:var(--text-secondary); font-size:.75rem; line-height:1.7; }
+.job-card-shifts { display:grid; gap:8px; margin:0; padding:0; list-style:none; }
+.job-card-shift { display:flex; align-items:center; gap:9px; min-width:0; padding:11px 12px; border:1px solid var(--border-subtle); border-radius:9px; background:var(--bg-accent-soft); }
+.job-card-shift>svg { flex-shrink:0; color:var(--color-primary); }
+.job-card-shift>div { flex:1; min-width:0; }
+.job-card-shift strong { font-size:.8125rem; font-weight:600; }
+.job-card-shift>span { flex-shrink:0; text-align:right; font-size:.8125rem; font-weight:600; }
+.job-card-shift small { display:block; color:var(--text-secondary); font-size:.6875rem; font-weight:400; }
+.job-card-shift.is-started { opacity:.7; }
+.job-card-more-shifts { margin-top:8px; }
+.job-card-more-shifts summary { display:flex; align-items:center; justify-content:center; gap:8px; min-height:44px; padding:8px; cursor:pointer; list-style:none; color:var(--color-primary); font-size:.8125rem; font-weight:600; }
+.job-card-more-shifts summary::-webkit-details-marker { display:none; }
+.job-card-more-shifts summary:focus-visible { outline:3px solid var(--color-primary); outline-offset:2px; border-radius:8px; }
+.job-card-more-shifts .job-card-less-label,.job-card-more-shifts[open] .job-card-more-label { display:none; }
+.job-card-more-shifts[open] .job-card-less-label { display:inline; }
+.job-card-more-shifts[open] .job-card-more-caret { transform:rotate(180deg); }
+.job-card-schedule-error p { margin:0; color:var(--text-secondary); font-size:.8125rem; }
+.jobs-app .job-card-schedule-error button { min-height:44px; margin-top:8px; padding:8px 12px; font-size:.8125rem; background:var(--bg-primary-soft); color:var(--color-primary); }
+.job-card-expanded .job-card-bottom { padding-top:16px; }
+.jobs-app .job-card-expanded .job-card-bottom>.job-card-detail { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:44px; margin:0; padding:9px 14px; font-size:.8125rem; color:white; }
+.job-card-bottom>.job-card-detail span { margin:0; font-size:1rem; }
+.job-card-expanded .job-status { display:inline-flex; align-items:center; gap:6px; padding:0; background:transparent; font-size:.8125rem; }
+.job-card-expanded .status-recruiting { color:#15803D; }
+.job-card-status-dot { display:inline-block; width:6px; height:6px; flex-shrink:0; border-radius:50%; background:currentColor; }
+@media(max-width:540px) { .jobs-app .job-card-expanded { padding:18px; } .jobs-app .job-card-expanded h3,.jobs-app .job-card-expanded .job-salary { font-size:1rem; } .job-card-shift { flex-wrap:wrap; gap:6px; padding:10px; } .job-card-shift>span { margin-left:auto; } }
