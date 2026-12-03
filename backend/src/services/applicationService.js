@@ -3,12 +3,51 @@ const {getPool}=require('../config/db');
 const {ApiError}=require('../middleware/errorHandler');
 const {assertCurrentUser}=require('./authService');
 const {employerJobRepository}=require('../repositories/jobRepository');
-const {applicationRepository}=require('../repositories/applicationRepository');
+const {applicationRepository,applicationDto}=require('../repositories/applicationRepository');
 const {isPublicJob,futureSlots}=require('./jobVisibility');
 const {cvStorageService,validateCv}=require('./cvStorageService');
 function applicationService({db,cvStorage}={}) {
   const storage=cvStorage||cvStorageService();
-  return {async apply(claims,id,ids,file) {
+  // Count, page, ownership and schedule share a read-only database snapshot.
+  async function read(claims,work) {
+    const client=await (db||getPool()).connect();
+    try {
+      await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+      const repo=applicationRepository(client),auth=assertCurrentUser(await repo.currentUser(claims.sub),claims);
+      const result=await work(repo,auth);await client.query('COMMIT');return result;
+    } catch(error) {await client.query('ROLLBACK').catch(()=>{});throw error;}
+    finally {client.release();}
+  }
+  async function owned(repo,auth,id) {
+    const row=await repo.find(id);
+    if(!row)throw new ApiError(404,'APPLICATION_NOT_FOUND','Không tìm thấy đơn ứng tuyển.');
+    if(!(auth.role==='STUDENT' && row.student_id===auth.user_id || auth.role==='EMPLOYER' && row.employer_id===auth.user_id))
+      throw new ApiError(403,'RESOURCE_FORBIDDEN','Bạn không có quyền xem đơn ứng tuyển này.');
+    return row;
+  }
+  function dto(row,detail=false) {
+    const slots=row.selected_slots.map(s=>s.start_at?{...s,start_at:new Date(s.start_at).toISOString(),end_at:new Date(s.end_at).toISOString(),
+      approval_effect:row.status!=='APPROVED'?'NOT_APPROVED':new Date(s.start_at)>new Date(row.decided_at)?'EFFECTIVE':'PASSED_BEFORE_APPROVAL'}:s);
+    const result={...applicationDto(row,slots),student:{user_id:row.student_id,full_name:row.full_name}};
+    if(detail)result.job={job_id:row.job_id,title:row.title,status:row.job_status,employer_id:row.employer_id,
+      schedule_type:row.schedule_type,schedule_start_date:row.schedule_start_date,schedule_end_date:row.schedule_end_date};
+    return result;
+  }
+  return {
+    list(claims,id,q) {return read(claims,async(repo,auth)=>{
+      if(auth.role!=='EMPLOYER')throw new ApiError(403,'ROLE_FORBIDDEN','Chỉ nhà tuyển dụng được xem danh sách ứng viên.');
+      const owner=await repo.employer(id);
+      if(!owner)throw new ApiError(404,'JOB_NOT_FOUND','Không tìm thấy tin tuyển dụng.');
+      if(owner!==auth.user_id)throw new ApiError(403,'RESOURCE_FORBIDDEN','Bạn không sở hữu tin tuyển dụng này.');
+      const {rows,meta}=await repo.list(id,q);return {data:rows.map(row=>dto(row)),meta};
+    });},
+    detail(claims,id) {return read(claims,async(repo,auth)=>({data:dto(await owned(repo,auth,id),true)}));},
+    cv(claims,id) {return read(claims,async(repo,auth)=>{
+      const row=await owned(repo,auth,id);
+      if(row.cv_storage_key===null)throw new ApiError(404,'CV_NOT_FOUND','Ứng viên không nộp CV');
+      return storage.read(row.cv_storage_key,row.cv_size_bytes);
+    });},
+    async apply(claims,id,ids,file) {
     if(file)validateCv(file);
     let client,key=null,committed=false;
     try {

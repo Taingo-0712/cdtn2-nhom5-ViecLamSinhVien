@@ -1,4 +1,11 @@
 import {httpClient} from './httpClient.js';
+export function getJobApplications(jobId,filters,options) {
+  const query=new URLSearchParams();
+  for(const [key,value] of Object.entries(filters))if(value!=='')query.set(key,value);
+  return httpClient(`/api/jobs/${encodeURIComponent(jobId)}/applications?${query}`,options);
+}
+export function getApplication(id,options) {return httpClient(`/api/applications/${encodeURIComponent(id)}`,options);}
+export function getApplicationCv(id,options) {return httpClient(`/api/applications/${encodeURIComponent(id)}/cv`,{...options,responseType:'blob'});}
 export function applyToJob(jobId,ids,file) {
   const body=new FormData();body.append('selected_slot_ids',JSON.stringify(ids));
   if(file)body.append('cv',file);

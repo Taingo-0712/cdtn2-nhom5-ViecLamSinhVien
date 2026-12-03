@@ -11,4 +11,19 @@ function applicationInput(body={}) {
   if(ids.length>21 || ids.some(id=>!validId(id)) || new Set(ids).size!==ids.length)throw new ApiError(400,'VALIDATION_ERROR','Chọn ca hợp lệ, không trùng, bằng ID chuỗi.');
   return ids;
 }
-module.exports={applicationInput};
+function applicationQuery(params) {
+  const q={};
+  const invalid=()=>{throw new ApiError(400,'INVALID_QUERY','Bộ lọc đơn ứng tuyển không hợp lệ.');};
+  for(const [key,value] of params) {
+    if(!['status','page','size'].includes(key) || Object.hasOwn(q,key) || /[\x00-\x1f\x7f]/.test(value))invalid();
+    q[key]=value.trim();
+  }
+  if(q.status!==undefined && !['PENDING','APPROVED','REJECTED','JOB_EXPIRED','JOB_CANCELLED'].includes(q.status))invalid();
+  for(const [key,fallback,max] of [['page',1,Number.MAX_SAFE_INTEGER],['size',20,100]]) {
+    if(q[key]!==undefined && (!/^[1-9]\d*$/.test(q[key]) || !Number.isSafeInteger(Number(q[key])) || Number(q[key])>max))invalid();
+    q[key]=Number(q[key]??fallback);
+  }
+  if(!Number.isSafeInteger((q.page-1)*q.size))invalid();
+  return q;
+}
+module.exports={applicationInput,applicationQuery};
