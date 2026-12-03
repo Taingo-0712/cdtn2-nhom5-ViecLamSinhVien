@@ -6,6 +6,17 @@ const {employerJobRepository}=require('../repositories/jobRepository');
 const {applicationRepository,applicationDto}=require('../repositories/applicationRepository');
 const {isPublicJob,futureSlots}=require('./jobVisibility');
 const {cvStorageService,validateCv}=require('./cvStorageService');
+// A weekly slot can have both past occurrences and another future occurrence.
+function startedSlots(job,slots,now) {
+  if(job.schedule_type==='ONE_TIME')return slots.filter(s=>new Date(s.start_at)<=now);
+  if(job.schedule_type!=='WEEKLY' || !job.schedule_start_date)return [];
+  return slots.filter(s=>{
+    const first=new Date(job.schedule_start_date+'T00:00:00Z');
+    first.setUTCDate(first.getUTCDate()+(s.day_of_week-(first.getUTCDay()||7)+7)%7);
+    const date=first.toISOString().slice(0,10);
+    return (!job.schedule_end_date || date<=job.schedule_end_date) && new Date(date+'T'+s.start_time+':00+07:00')<=now;
+  });
+}
 function applicationService({db,cvStorage}={}) {
   const storage=cvStorage||cvStorageService();
   // Count, page, ownership and schedule share a read-only database snapshot.
@@ -34,6 +45,45 @@ function applicationService({db,cvStorage}={}) {
     return result;
   }
   return {
+    async decide(claims,id,input) {
+      const client=await (db||getPool()).connect();
+      let committed=false;
+      try {
+        await client.query('BEGIN');
+        const repo=applicationRepository(client),jobs=employerJobRepository(client);
+        const initial=await repo.find(id);
+        if(!initial)throw new ApiError(404,'APPLICATION_NOT_FOUND','Không tìm thấy đơn ứng tuyển.');
+        const users=await repo.lockUsers([claims.sub,initial.employer_id,initial.student_id]);
+        const auth=assertCurrentUser(users.find(u=>u.user_id===claims.sub),claims);
+        if(auth.role!=='EMPLOYER')throw new ApiError(403,'ROLE_FORBIDDEN','Chỉ nhà tuyển dụng được quyết định đơn.');
+        if(initial.employer_id!==auth.user_id)throw new ApiError(403,'RESOURCE_FORBIDDEN','Bạn không sở hữu tin tuyển dụng này.');
+        await jobs.lockProfile(auth.user_id);
+        const job=await jobs.find(initial.job_id,{lock:true});
+        const row=await repo.lock(id);
+        if(!job || job.employer_id!==auth.user_id || !row || row.job_id!==initial.job_id || row.student_id!==initial.student_id)
+          throw new ApiError(403,'RESOURCE_FORBIDDEN','Quyền sở hữu đơn đã thay đổi. Vui lòng tải lại.');
+        if(row.status!=='PENDING')throw new ApiError(409,row.status==='JOB_EXPIRED'?'APPLICATION_EXPIRED':'APPLICATION_ALREADY_DECIDED','Đơn không còn chờ xét duyệt.');
+        if(job.status!=='RECRUITING')throw new ApiError(409,'JOB_NOT_RECRUITING','Tin không còn đang tuyển.');
+        if(input.status==='APPROVED' && users.find(u=>u.user_id===row.student_id)?.account_status==='LOCKED')
+          throw new ApiError(403,'ACCOUNT_LOCKED','Không thể duyệt mới sinh viên đang bị khóa.',[{field:'student_id',message:'Tài khoản sinh viên đã bị khóa.'}]);
+        const current=await repo.find(id);
+        const selected=job.time_slots.filter(s=>current.selected_slots.some(x=>x.job_slot_id===s.job_slot_id));
+        // Read the wall clock after all locks, never the transaction start time.
+        const now=(await client.query('SELECT clock_timestamp() AS now')).rows[0].now;
+        if(job.schedule_type!==null && !futureSlots({...job,time_slots:selected},now).length) {
+          await repo.decide(row,'JOB_EXPIRED',now);
+          await client.query('COMMIT');committed=true;
+          throw new ApiError(409,'APPLICATION_EXPIRED','Đơn đã hết mọi ca làm tương lai.');
+        }
+        const past=startedSlots(job,selected,now);
+        if(input.status==='APPROVED' && past.length && !input.confirm_late_approval)
+          throw new ApiError(409,'LATE_APPROVAL_CONFIRMATION_REQUIRED','Có ca đã bắt đầu. Chỉ các lần bắt đầu sau thời điểm duyệt có hiệu lực.',past.map(s=>({field:'selected_slots',message:`Ca #${s.job_slot_id} có lần đã bắt đầu trước khi duyệt.`})));
+        await repo.decide(row,input.status,now);
+        const data=dto(await repo.find(id),true);
+        await client.query('COMMIT');committed=true;return {data};
+      } catch(error) {if(!committed)await client.query('ROLLBACK').catch(()=>{});throw error;}
+      finally {client.release();}
+    },
     list(claims,id,q) {return read(claims,async(repo,auth)=>{
       if(auth.role!=='EMPLOYER')throw new ApiError(403,'ROLE_FORBIDDEN','Chỉ nhà tuyển dụng được xem danh sách ứng viên.');
       const owner=await repo.employer(id);

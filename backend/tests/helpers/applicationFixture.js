@@ -28,6 +28,7 @@ async function openApplicationFixture() {
   const f=await openAvailabilityFixture();let root;const close=f.close;
   f.close=async()=>{
     try {
+      await f.db.query('DELETE FROM notifications WHERE application_id IN (SELECT application_id FROM applications WHERE student_id=ANY($1::bigint[]))',[[f.a.user_id,f.b.user_id]]);
       await f.db.query('DELETE FROM application_selected_slots WHERE application_id IN (SELECT application_id FROM applications WHERE student_id=ANY($1::bigint[]))',[[f.a.user_id,f.b.user_id]]);
       await f.db.query('DELETE FROM applications WHERE student_id=ANY($1::bigint[])',[[f.a.user_id,f.b.user_id]]);
     } finally {try{await close();}finally{

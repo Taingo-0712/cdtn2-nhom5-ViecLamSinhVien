@@ -5,7 +5,7 @@ const {openApplicationFixture,pdfBytes}=require('./helpers/applicationFixture');
 const {applicationService}=require('../src/services/applicationService');
 const {createApp}=require('../src/app'),{SECRET}=require('./helpers/registrationFixture');
 const {hashPassword}=require('../src/services/authService');
-async function runApplicationReadBrowser({inspect}={}) {
+async function runApplicationReadBrowser({inspect,scenario='read'}={}) {
   if(process.env.NODE_ENV!=='test')throw Error('D09 browser runner requires NODE_ENV=test.');
   let fixture,server,vite,browser,page;const extra=[];
   try {
@@ -25,18 +25,30 @@ async function runApplicationReadBrowser({inspect}={}) {
     const now=Date.now();f.mixedJob=await f.job('D09 Lịch có ca đã qua và tương lai',{type:'ONE_TIME',slots:[{start_at:new Date(now-86400000),end_at:new Date(now-82800000)},{start_at:new Date(now+86400000),end_at:new Date(now+90000000)}]});
     f.mixedApp=(await f.db.query('INSERT INTO applications(job_id,student_id,applied_at) VALUES($1,$2,$3) RETURNING application_id',[f.mixedJob,f.a.user_id,new Date(now-172800000)])).rows[0].application_id;
     for(const id of await f.slots(f.mixedJob))await f.db.query('INSERT INTO application_selected_slots(application_id,job_slot_id) VALUES($1,$2)',[f.mixedApp,id]);
+    if(scenario==='decision') {
+      for(const [key,job] of [['lockedApp',f.ids.day],['staleApp',f.ids.night]])f[key]=(await service.apply(claims(f.a),job,await f.slots(job))).data.application_id;
+      async function historical(key,options) {
+        const job=await f.job('D10 '+key,options);
+        f[key]=(await f.db.query('INSERT INTO applications(job_id,student_id,applied_at) VALUES($1,$2,$3) RETURNING application_id',[job,f.a.user_id,new Date(now-172800000)])).rows[0].application_id;
+        for(const id of await f.slots(job))await f.db.query('INSERT INTO application_selected_slots(application_id,job_slot_id) VALUES($1,$2)',[f[key],id]);
+      }
+      await historical('expiredApp',{type:'ONE_TIME',slots:[{start_at:new Date(now-86400000),end_at:new Date(now-82800000)}]});
+      await historical('weeklyLateApp',{start:'2000-01-01'});
+      f.legacyApp=(await service.apply(claims(f.a),f.ids.legacy,[])).data.application_id;
+    }
     const app=createApp({authDb:f.db,locationDb:f.db,jwtSecret:SECRET,probe:async()=>{},cvStorage:f.storage,corsOrigin:'http://localhost:5188'});
     server=app.listen(8100,'127.0.0.1');await once(server,'listening');
     const frontend=path.resolve(__dirname,'../../frontend');
     vite=spawn(process.execPath,[path.join(frontend,'node_modules/vite/bin/vite.js'),'--host','127.0.0.1','--port','5188','--strictPort'],{cwd:frontend,env:{...process.env,VITE_API_BASE_URL:'http://localhost:8100'},stdio:'pipe',windowsHide:true});
     await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Vite did not start.')),15000);vite.stdout.on('data',chunk=>{if(String(chunk).includes('http://127.0.0.1:5188')){clearTimeout(timer);resolve();}});vite.once('exit',code=>{clearTimeout(timer);reject(Error('Vite exited: '+code));});});
     browser=await chromium.launch({channel:'msedge',headless:true});page=await browser.newPage();page.setDefaultTimeout(10000);
-    const run=eval('('+await fs.readFile(path.join(frontend,'tests/applicationRead.playwright.js'),'utf8')+')');
+    const run=eval('('+await fs.readFile(path.join(frontend,scenario==='decision'?'tests/applicationDecision.playwright.js':'tests/applicationRead.playwright.js'),'utf8')+')');
     return await run(page,{base:'http://localhost:5188',api:'http://localhost:8100',fixture:f,password,pdf:pdfBytes('D09 browser')},{inspect});
   }catch(error){if(page)console.error((await page.locator('main').innerText().catch(()=>'' )).slice(-1600));throw error;}
   finally {
     if(browser)await browser.close();if(vite&&vite.exitCode===null){const stopped=once(vite,'exit');vite.kill();await stopped;}if(server)await new Promise(resolve=>server.close(resolve));
     if(fixture){try{
+      await fixture.db.query('DELETE FROM notifications WHERE application_id IN (SELECT application_id FROM applications WHERE student_id=ANY($1::bigint[]))',[extra]);
       await fixture.db.query('DELETE FROM application_selected_slots WHERE application_id IN (SELECT application_id FROM applications WHERE student_id=ANY($1::bigint[]))',[extra]);
       await fixture.db.query('DELETE FROM applications WHERE student_id=ANY($1::bigint[])',[extra]);
       await fixture.db.query('DELETE FROM student_profiles WHERE user_id=ANY($1::bigint[])',[extra]);
@@ -46,4 +58,4 @@ async function runApplicationReadBrowser({inspect}={}) {
   }
 }
 module.exports={runApplicationReadBrowser};
-if(require.main===module)runApplicationReadBrowser().then(result=>console.log(JSON.stringify(result))).catch(error=>{console.error(error.stack);process.exitCode=1;});
+if(require.main===module)runApplicationReadBrowser({scenario:process.argv.includes('--decision')?'decision':'read'}).then(result=>console.log(JSON.stringify(result))).catch(error=>{console.error(error.stack);process.exitCode=1;});
