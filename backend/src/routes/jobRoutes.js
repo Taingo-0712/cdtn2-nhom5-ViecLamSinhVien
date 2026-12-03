@@ -4,10 +4,11 @@ const {jobController}=require('../controllers/jobController');
 const {jobService}=require('../services/jobService');
 const {jobRepository}=require('../repositories/jobRepository');
 const {requireAuth}=require('../middleware/requireAuth');
-// Public reads remain restricted to the D01 test harness.
+// Optional authentication still validates any supplied token on public reads.
 module.exports=function jobRoutes(db, authOptions) {
   const router=Router();
-  const controller=jobController(jobService(jobRepository(db)));
+  const repositoryDb=db || {query:(...args)=>require('../config/db').getPool().query(...args)};
+  const controller=jobController(jobService(jobRepository(repositoryDb)));
   router.use((req,res,next)=>{
     if(req.headers.authorization===undefined || !authOptions) return next();
     return requireAuth(authOptions)(req,res,next);

@@ -1,7 +1,7 @@
-// Compatibility redirect only. D07 will evaluate these filters against API-09.
+// Keep valid legacy filters when redirecting /jobs to the unified home page.
 const keys=['keyword','category_id','city','salary_min','salary_max','salary_unit','status','schedule_type','day_of_week','time_from','time_to','date_from','date_to','page','size','locations'];
 const id=value=>/^[1-9]\d{0,18}$/.test(value)&&BigInt(value)<=9223372036854775807n;
-const date=value=>/^\d{4}-\d{2}-\d{2}$/.test(value)&&!Number.isNaN(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value;
+const date=value=>/^\d{4}-\d{2}-\d{2}$/.test(value)&&value>='0001-01-01'&&!Number.isNaN(Date.parse(value))&&new Date(value).toISOString().slice(0,10)===value;
 const time=value=>/^([01]\d|2[0-3]):[0-5]\d$/.test(value);
 export function compatibleJobSearch(search) {
   const input=new URLSearchParams(search),out=new URLSearchParams();
