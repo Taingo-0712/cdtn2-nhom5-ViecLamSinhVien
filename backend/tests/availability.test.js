@@ -127,9 +127,9 @@ test('D07B clear [] keeps public discovery/detail available; D08 application rem
   assert.equal((await recommendations('&page=2')).body.meta.total_elements,0);
 });
 test('D07B actual schema preserves V001-V012 checksums, availability FK/unique/night support',async()=>{
-  const migrations=await readMigrations(path.join(__dirname,'../migrations'));
+  const migrations=(await readMigrations(path.join(__dirname,'../migrations'))).filter(m=>m.version<='012');
   const rows=(await f.db.query('SELECT version,checksum FROM schema_migrations ORDER BY version')).rows;
-  assert.equal(rows.length,migrations.length);for(const m of migrations)assert.equal(rows.find(r=>r.version===m.version).checksum,m.checksum);
+  assert.ok(rows.length>=migrations.length);for(const m of migrations)assert.equal(rows.find(r=>r.version===m.version).checksum,m.checksum);
   const constraints=(await f.db.query("SELECT contype,pg_get_constraintdef(oid) definition FROM pg_constraint WHERE conrelid='public.student_availability_slots'::regclass")).rows;
   assert.ok(constraints.some(r=>r.contype==='f' && r.definition.includes('student_profiles')));assert.ok(constraints.some(r=>r.contype==='u'));
 });

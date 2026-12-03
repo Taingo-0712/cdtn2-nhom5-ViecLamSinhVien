@@ -124,13 +124,13 @@ test('D05 V012 on clean and historical schemas: defaults, FK, metadata CHECK, pr
   try {
     for(const legacy of [false,true]) {
       await client.query('BEGIN');await client.query('CREATE SCHEMA d05_migration_test');
-      for(const migration of migrations.slice(0,-1))await client.query(migration.sql.replaceAll('public.','d05_migration_test.'));
+      for(const migration of migrations.filter(m=>m.version<'012'))await client.query(migration.sql.replaceAll('public.','d05_migration_test.'));
       if(legacy) {
         await client.query("INSERT INTO d05_migration_test.users(user_id,email,password_hash,role) VALUES(1,'employer@example.invalid','FIXTURE','EMPLOYER'),(2,'student@example.invalid','FIXTURE','STUDENT'),(3,'admin@example.invalid','FIXTURE','ADMIN'); INSERT INTO d05_migration_test.employer_profiles(user_id,display_name) VALUES(1,'Legacy'); INSERT INTO d05_migration_test.student_profiles(user_id,full_name) VALUES(2,'Legacy'); INSERT INTO d05_migration_test.job_categories(category_id,name) VALUES(1,'Legacy'); INSERT INTO d05_migration_test.job_posts(job_id,employer_id,category_id,title,description,work_time,salary_min,salary_max,salary_unit,city,location_detail) VALUES(1,1,1,'Legacy','Legacy','No guessing',1,2,'HOUR','Legacy city','Legacy'); INSERT INTO d05_migration_test.applications(job_id,student_id,cv_storage_key,cv_original_name,cv_mime_type,cv_size_bytes) VALUES(1,2,'fixture/private.pdf','fixture.pdf','application/pdf',12)");
       }
       const before=(await client.query('SELECT row_to_json(j) data FROM d05_migration_test.job_posts j')).rows;
       const apps=(await client.query('SELECT row_to_json(a) data FROM d05_migration_test.applications a')).rows;
-      await client.query(migrations.at(-1).sql.replaceAll('public.','d05_migration_test.'));
+      await client.query(migrations.find(m=>m.version==='012').sql.replaceAll('public.','d05_migration_test.'));
       const after=(await client.query("SELECT to_jsonb(j)-ARRAY['province_code','ward_code','moderation_status','moderation_reason','moderated_at','moderated_by'] data FROM d05_migration_test.job_posts j")).rows;
       assert.deepEqual(after,before);assert.deepEqual((await client.query('SELECT row_to_json(a) data FROM d05_migration_test.applications a')).rows,apps);
       if(legacy) {
