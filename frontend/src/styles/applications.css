@@ -1,0 +1,10 @@
+.application-page { max-width: 900px; padding-block: 32px 64px; overflow-wrap: anywhere; }
+.application-page fieldset { border: 0; padding: 0; margin: 16px 0 28px; min-width: 0; }
+.application-page legend { font-size: 1.15rem; font-weight: 700; }
+.application-page input[type=file] { display: block; max-width: 100%; margin-top: 12px; }
+.application-slots { display: grid; gap: 12px; margin: 18px 0; }
+.application-slots label, .application-confirm { display: flex; align-items: flex-start; gap: 12px; padding: 14px; border: 1px solid #d7e1dd; border-radius: 10px; }
+.application-page input[type=checkbox] { width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px; }
+.application-page .slot-unavailable { color: #69756f; background: #f3f5f4; }
+.application-warning { color: #805200; background: #fff6df; border-radius: 8px; padding: 12px; }
+.application-confirm { margin-bottom: 20px; }

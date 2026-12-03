@@ -21,7 +21,7 @@ export function safeReturnTo(value, role) {
   const editJob=/^\/employer\/jobs\/([1-9]\d{0,18})\/edit$/.exec(url.pathname);
   if(role==='EMPLOYER' && editJob && BigInt(editJob[1])<=9223372036854775807n && !url.search)return url.pathname;
   if (['STUDENT','EMPLOYER'].includes(role) && url.pathname === roleHome[role]+'/profile' && !url.search) return url.pathname;
-  const job = /^\/jobs\/([1-9]\d{0,18})$/.exec(url.pathname);
+  const job = /^\/jobs\/([1-9]\d{0,18})(?:\/apply)?$/.exec(url.pathname);
   if (role === 'STUDENT' && job && BigInt(job[1]) <= 9223372036854775807n && !url.search) return url.pathname;
   return null;
 }
