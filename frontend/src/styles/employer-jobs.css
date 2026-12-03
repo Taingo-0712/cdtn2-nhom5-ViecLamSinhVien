@@ -1,41 +1,58 @@
 .employer-jobs-page { padding-block: 38px 70px; }
 .employer-job-actions, .employer-job-filters, .employer-job-heading, .employer-job-pagination { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
 .employer-job-actions { justify-content: space-between; margin-block: 26px; }
-.employer-panel { background: white; padding: 28px; border: 1px solid #dce5e9; border-radius: 14px; margin-top: 24px; }
+.employer-panel { background: white; padding: 28px; border: 1px solid var(--border-subtle); border-radius: 14px; margin-top: 24px; }
 .employer-jobs-page label { display: grid; gap: 8px; font-weight: 600; }
-.employer-jobs-page input, .employer-jobs-page select, .employer-jobs-page textarea { width: 100%; min-width: 0; padding: 11px; border: 1px solid #afc0c9; border-radius: 7px; font: inherit; background: white; color: #172b39; }
+.employer-jobs-page input, .employer-jobs-page select, .employer-jobs-page textarea { width: 100%; min-width: 0; padding: 11px; border: 1px solid var(--border-subtle); border-radius: 7px; font: inherit; background: white; color: var(--text-primary); }
 .employer-jobs-page textarea { resize: vertical; }
 .employer-jobs-page button:disabled { opacity: .55; cursor: not-allowed; }
 .employer-form-field { display: grid; gap: 8px; }
 .employer-job-filters > .employer-form-field { flex: 1 1 220px; }
+.employer-jobs-toolbar { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: end; }
+.employer-jobs-toolbar > .employer-form-field { min-width: 0; }
+.employer-jobs-toolbar select { min-height: 50px; }
+.employer-jobs-page .employer-job-count { margin: 24px 0 18px; }
+.employer-job-count strong { font-size: 1.15em; font-weight: 700; }
 .employer-job-list { list-style: none; padding: 0; display: grid; gap: 18px; }
-.employer-job-card { padding: 22px; border: 1px solid #dce5e9; border-radius: 10px; overflow-wrap: anywhere; }
+.employer-job-card { padding: 22px; border: 1px solid var(--border-subtle); border-radius: 10px; overflow-wrap: anywhere; }
+.employer-jobs-toolbar ~ .employer-job-list > .employer-job-card { background: var(--bg-accent-soft); }
 .employer-job-heading { justify-content: space-between; }
 .employer-job-heading h2 { margin: 0; font-size: 1.3rem; }
 .employer-job-meta { color: #536976; font-size: .9rem; }
 .employer-job-text, .employer-job-reason { white-space: pre-wrap; }
 .moderation-badge { border-radius: 6px; padding: 7px 10px; font-size: .85rem; font-weight: 600; }
 .moderation-pending { background: #fff2cd; color: #76520d; }
-.moderation-approved { background: #e3f3ec; color: #196348; }
-.moderation-rejected, .employer-job-reason { background: #fff0ef; color: #953d35; }
+.moderation-approved { background: var(--bg-primary-soft); color: var(--color-primary); }
+.moderation-rejected, .employer-job-reason { background: #fff0ef; color: var(--text-danger); }
 .employer-job-reason { padding: 12px; border-radius: 6px; }
 .employer-job-pagination { justify-content: center; }
 .employer-job-pagination button { margin-top: 0; }
 .employer-job-form { max-width: 850px; display: grid; gap: 22px; }
+.create-job-page .employer-job-form { width: 100%; max-width: none; margin-inline: auto; }
+.create-job-page .job-save-success { border-color: var(--status-approved); background: #F0FDF4; }
+.jobs-app .create-job-page .employer-job-form > button[type=submit] { background: var(--color-accent); color: var(--text-primary); font-weight: 700; }
+.jobs-app .create-job-page .employer-job-form > button[type=submit]:hover:not(:disabled) { background: #FBBF24; }
 .employer-job-form button { justify-self: start; margin-top: 0; }
 .employer-salary-fields { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
 .employer-job-notice { max-width: 850px; background: #eaf3f8; padding: 18px; border-radius: 8px; line-height: 1.6; }
 .job-editor-fields { border: 0; padding: 0; margin: 0; min-width: 0; display: grid; gap: 22px; }
 .schedule-editor { display: grid; gap: 16px; min-width: 0; }
 .schedule-editor h2 { margin-bottom: 0; }
+.schedule-options { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: end; gap: 16px; }
+.schedule-options > .employer-form-field { min-width: 0; }
 .schedule-dates, .schedule-slot-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,190px),1fr)); gap: 16px; }
-.schedule-slot { border: 1px solid #afc0c9; border-radius: 8px; min-width: 0; padding: 18px; }
-.schedule-slot button { margin-top: 16px; }
+.schedule-slot { border: 1px solid var(--border-subtle); border-radius: 8px; min-width: 0; padding: 18px; }
+.schedule-slot-actions { display: flex; justify-content: flex-end; gap: 12px; margin-top: 16px; }
+.schedule-slot-actions > button { margin: 0; min-height: 36px; }
 .job-lifecycle-buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
 .job-lifecycle-buttons button { margin: 0; }
-.job-lifecycle-dialog { width: min(560px,calc(100% - 32px)); max-height: calc(100dvh - 48px); overflow: auto; box-sizing: border-box; border: 1px solid #afc0c9; border-radius: 12px; padding: 24px; color: #172b39; }
+.jobs-app .job-lifecycle-buttons .job-complete-button { background:var(--color-accent); color:var(--text-primary); font-weight:700; }
+.jobs-app .job-lifecycle-buttons .job-complete-button:hover:not(:disabled) { background:#FBBF24; }
+.job-lifecycle-dialog { width: min(560px,calc(100% - 32px)); max-height: calc(100dvh - 48px); overflow: auto; box-sizing: border-box; border: 1px solid var(--border-subtle); border-radius: 12px; padding: 24px; color: var(--text-primary); }
 .job-lifecycle-dialog::backdrop { background: #172b3980; }
 .job-lifecycle-dialog form { display: grid; gap: 14px; }
 .job-lifecycle-dialog h2, .job-lifecycle-dialog p { margin: 0; overflow-wrap: anywhere; }
-.job-lifecycle-dialog [role="alert"] { color: #953d35; }
+.job-lifecycle-dialog [role="alert"] { color: var(--text-danger); }
 @media (max-width: 640px) { .employer-panel { padding: 18px; } .employer-job-card { padding: 16px; } .employer-salary-fields { grid-template-columns: 1fr; } .employer-job-pagination { gap: 12px; } }
+@media (max-width: 640px) { .employer-jobs-toolbar { grid-template-columns: minmax(0,1fr); } }
+@media (max-width: 640px) { .schedule-options { grid-template-columns: minmax(0,1fr); } }

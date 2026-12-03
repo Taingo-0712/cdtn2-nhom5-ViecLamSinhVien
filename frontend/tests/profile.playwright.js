@@ -10,10 +10,10 @@ async (page) => {
   const provinces=(await (await page.request.get(api+'/api/locations/provinces')).json()).data;
   const province=provinces[0].province_code,wards=(await (await page.request.get(api+'/api/locations/wards?province_code='+province)).json()).data;
   const employer=await register({role:'EMPLOYER',email:employerEmail,password,display_name:'Đơn vị hồ sơ D04',contact_name:'Người liên hệ',phone:'0901234567',business_type:'COMPANY',industry_id:industries[0].industry_id,province_code:province,ward_code:wards[0].ward_code,address_detail:'Địa chỉ kiểm thử'});
-  async function login(email,destination) {
+  async function login(email,destination=email===studentEmail?'/student':'/employer') {
     await page.goto(base+'/login'+(destination?'?'+new URLSearchParams({return_to:destination}):''));
     await page.getByLabel('Email',{exact:true}).fill(email);await page.getByLabel('Mật khẩu',{exact:true}).fill(password);await page.getByRole('button',{name:'Đăng nhập →',exact:true}).click();
-    await page.waitForURL(base+(destination|| (email===studentEmail?'/student':'/employer')));
+    await page.waitForURL(base+destination);
   }
   async function edit(){await page.getByRole('button',{name:'Chỉnh sửa hồ sơ',exact:true}).click();}
   async function save(){const response=page.waitForResponse(r=>r.request().method()==='PATCH'&&new URL(r.url()).pathname.endsWith('/profile'));await page.getByRole('button',{name:'Lưu thay đổi',exact:true}).click();return response;}
@@ -32,7 +32,7 @@ async (page) => {
   await page.goto(base+'/employer/profile');await page.waitForURL(base+'/student');check('Wrong role route redirects to own home',new URL(page.url()).pathname==='/student');
   await page.getByRole('link',{name:'Hồ sơ cá nhân →',exact:true}).click();await page.waitForURL(base+'/student/profile');check('Account home links to own profile',true);
   await page.setViewportSize({width:390,height:844});await page.getByRole('button',{name:'Chỉnh sửa hồ sơ',exact:true}).waitFor();check('Student mobile no overflow',await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  await page.getByRole('button',{name:'Đăng xuất',exact:true}).click();await login(employerEmail);await page.getByRole('link',{name:'Hồ sơ cá nhân →',exact:true}).click();await page.getByRole('button',{name:'Chỉnh sửa hồ sơ',exact:true}).waitFor();
+  await page.getByRole('button',{name:/^Tài khoản của /}).click();await page.getByRole('button',{name:'Đăng xuất',exact:true}).click();await login(employerEmail);await page.getByRole('link',{name:'Hồ sơ cá nhân →',exact:true}).click();await page.getByRole('button',{name:'Chỉnh sửa hồ sơ',exact:true}).waitFor();
   check('Employer own profile/null tax and logo',(await page.locator('main').innerText()).includes('Đơn vị hồ sơ D04')&&(await page.locator('main').innerText()).includes('Chưa cập nhật logo'));
   await edit();await page.getByLabel('Tên đơn vị',{exact:true}).fill('');
   const writeCount=writes.length;await page.getByRole('button',{name:'Lưu thay đổi',exact:true}).click();check('Blank required name prevented',writes.length===writeCount&&await page.getByLabel('Tên đơn vị',{exact:true}).evaluate(el=>!el.validity.valid));

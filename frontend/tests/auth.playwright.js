@@ -21,17 +21,18 @@ async (page) => {
   await page.getByRole('button', { name: 'Đăng nhập →', exact: true }).click();
   await page.getByRole('alert').waitFor();
   check('Wrong credentials show generic message, stay on login without session', (await page.getByRole('alert').innerText()).includes('Email hoặc mật khẩu không đúng') && new URL(page.url()).pathname === '/login' && await page.evaluate(() => sessionStorage.getItem('student-jobs-v4-session')) === null);
-  async function signIn(role, returnTo = '') {
+  async function signIn(role, returnTo = '?return_to=' + encodeURIComponent('/' + role)) {
     await page.goto(base + '/login' + returnTo); await page.getByLabel('Email', { exact: true }).fill(role + '@d02.example.invalid');
     await page.getByLabel('Mật khẩu', { exact: true }).fill(' D02FixturePassword! ');
     await page.getByRole('button', { name: 'Đăng nhập →', exact: true }).click();
   }
-  async function signOut() { await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click(); await page.getByRole('link', { name: 'Đăng nhập →', exact: true }).waitFor(); }
+  async function signOut() { await page.getByRole('button',{name:/^Tài khoản của /}).click();await page.getByRole('button', { name: 'Đăng xuất', exact: true }).click(); await page.locator('.header-auth a[href="/login"], #login-title').first().waitFor(); }
   for (const role of ['student', 'employer', 'admin']) {
-    await signIn(role); await page.waitForURL(base + '/' + role);
-    check('Correct landing for ' + role, await page.getByRole('heading', { name: 'Đăng nhập thành công', exact: true }).isVisible());
-    await page.reload(); await page.getByRole('heading', { name: 'Đăng nhập thành công', exact: true }).waitFor();
-    check('Reload preserves tab session for ' + role, new URL(page.url()).pathname === '/' + role);
+    const defaultPath=role==='admin'?'/admin/dashboard':role==='employer'?'/employer/jobs':'/';
+    await signIn(role, ''); await page.waitForURL(base + defaultPath);
+    check('Direct login destination for ' + role, new URL(page.url()).pathname === defaultPath);
+    await page.reload(); await page.getByRole('button',{name:/^Tài khoản của /}).waitFor();
+    check('Reload preserves tab session for ' + role, new URL(page.url()).pathname === defaultPath);
     await page.goto(base + (role === 'student' ? '/admin' : '/student')); await page.waitForURL(base + '/' + role);
     check('Wrong role route redirects ' + role + ' to own landing', await page.getByRole('heading', { name: 'Đăng nhập thành công', exact: true }).isVisible());
     await signOut();
@@ -39,11 +40,11 @@ async (page) => {
   }
   await page.goto(base + '/admin'); await page.waitForURL(/\/login\?return_to=/);
   check('Guest protected route requires login and preserves internal path', new URL(page.url()).searchParams.get('return_to') === '/admin');
-  await signIn('student', '?return_to=%2Fadmin'); await page.waitForURL(base + '/student');
-  check('Student cannot use Admin return-to', new URL(page.url()).pathname === '/student'); await signOut();
+  await signIn('student', '?return_to=%2Fadmin'); await page.waitForURL(base + '/');
+  check('Student cannot use Admin return-to', new URL(page.url()).pathname === '/'); await signOut();
   for (const route of ['https://evil.invalid/path', '//evil.invalid', '/%2f%2fevil.invalid', '/login', '/jobs/01']) {
-    await signIn('student', '?return_to=' + encodeURIComponent(route)); await page.waitForURL(base + '/student');
-    check('Reject unsafe return-to ' + route, new URL(page.url()).origin === base && new URL(page.url()).pathname === '/student'); await signOut();
+    await signIn('student', '?return_to=' + encodeURIComponent(route)); await page.waitForURL(base + '/');
+    check('Reject unsafe return-to ' + route, new URL(page.url()).origin === base && new URL(page.url()).pathname === '/'); await signOut();
   }
   await page.goto(base + '/jobs/301'); await page.getByRole('link', { name: 'Đăng nhập để ứng tuyển →', exact: true }).waitFor();
   await page.getByRole('link', { name: 'Đăng nhập để ứng tuyển →', exact: true }).click();
@@ -54,8 +55,8 @@ async (page) => {
   check('Student returns to exact job and re-fetches API-10 with verified Bearer', detail.status() === 200);
   check('Returning never submits CV/application or opens an application form', applications.length === 0 && await page.locator('input[type="file"]').count() === 0);
   await signOut();
-  await signIn('employer', '?return_to=%2Fjobs%2F301'); await page.waitForURL(base + '/employer');
-  check('Employer apply return-to goes to employer landing', new URL(page.url()).pathname === '/employer'); await signOut();
+  await signIn('employer', '?return_to=%2Fjobs%2F301'); await page.waitForURL(base + '/employer/jobs');
+  check('Employer apply return-to goes to job management', new URL(page.url()).pathname === '/employer/jobs'); await signOut();
   // A public visibility change is simulated only in the browser transport.
   await page.route('**/api/jobs/301', route => route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ error: { code: 'JOB_NOT_FOUND', message: 'Tin không còn công khai.', details: [] }, trace_id: 'd02-browser-fixture' }) }));
   await signIn('student', '?return_to=%2Fjobs%2F301'); await page.waitForURL(base + '/jobs/301');

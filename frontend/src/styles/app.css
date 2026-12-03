@@ -1,19 +1,67 @@
-:root { font-family: Inter, "Segoe UI", Arial, sans-serif; color: #172b39; background: #f4f7f8; font-synthesis: none; text-rendering: optimizeLegibility; }
+:root {
+  --bg-page: #FAF9F6;
+  --bg-surface: #FFFFFF;
+  --color-primary: #0F766E;
+  --color-primary-hover: #115E59;
+  --color-accent: #F59E0B;
+  --text-primary: #1E293B;
+  --text-secondary: #64748B;
+  --border-subtle: #E2E8F0;
+  --bg-primary-soft: #F0FDFA;
+  --bg-accent-soft: #FFFBEB;
+  --status-approved: #16A34A;
+  --status-pending: #D97706;
+  --status-danger: #DC2626;
+  --text-danger: #991B1B;
+  --font-heading: "Plus Jakarta Sans", "Segoe UI", sans-serif;
+  --font-body: "Be Vietnam Pro", "Segoe UI", sans-serif;
+  font-family: var(--font-body);
+  color: var(--text-primary);
+  background: var(--bg-page);
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+}
+input, select, textarea, button, table { font-family: inherit; }
+h1, h2, h3, h4 { font-family: var(--font-heading); font-weight: 700; }
 * { box-sizing: border-box; }
 body { margin: 0; min-width: 280px; }
 .foundation { max-width: 780px; margin: 0 auto; padding: 80px 24px 36px; }
-.eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .14em; color: #526b7c; }
+.eyebrow { font-size: .8rem; font-weight: 700; letter-spacing: .14em; color: var(--text-secondary); }
 h1 { font-size: clamp(2rem, 6vw, 3.3rem); line-height: 1.15; letter-spacing: -.035em; margin: 20px 0 14px; }
-.intro { color: #526573; font-size: 1.1rem; line-height: 1.7; }
-.status-card { margin-top: 38px; padding: 32px; background: #fff; border: 1px solid #dce5e9; border-radius: 18px; box-shadow: 0 12px 40px #19374608; }
-.badge { display: inline-block; padding: 7px 11px; border-radius: 6px; background: #edf3f7; color: #38576c; font-size: .8rem; font-weight: 600; }
+.intro { color: var(--text-secondary); font-size: 1.1rem; line-height: 1.7; }
+.status-card { margin-top: 38px; padding: 32px; background: var(--bg-surface); border: 1px solid var(--border-subtle); border-radius: 18px; box-shadow: 0 12px 40px #19374608; }
+.badge { display: inline-block; padding: 7px 11px; border-radius: 6px; background: var(--bg-primary-soft); color: var(--color-primary); font-size: .8rem; font-weight: 600; }
 h2 { font-size: 1.5rem; margin: 24px 0 12px; }
 .status-card > p { line-height: 1.7; }
 .connection { display: flex; gap: 10px; align-items: center; font-weight: 600; margin: 26px 0 0; }
 .dot { width: 9px; height: 9px; border-radius: 50%; background: #738590; flex-shrink: 0; }
-.ready { color: #196348; } .ready .dot { background: #248a64; }
-.error { color: #a13e36; } .error .dot { background: #bc4b40; }
-button { margin-top: 18px; padding: 10px 18px; background: #215e7a; color: white; font: inherit; border: 0; border-radius: 7px; cursor: pointer; }
-button:focus-visible, a:focus-visible { outline: 3px solid #4199c1; outline-offset: 4px; }
-footer { color: #637986; font-size: .85rem; margin-top: 32px; line-height: 1.6; }
+.ready { color: var(--color-primary); } .ready .dot { background: #248a64; }
+.error { color: var(--text-danger); } .error .dot { background: var(--status-danger); }
+button { margin-top: 18px; padding: 10px 18px; background: var(--color-primary); color: white; font: inherit; border: 0; border-radius: 7px; cursor: pointer; }
+button:focus-visible, a:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 4px; }
+footer { color: var(--text-secondary); font-size: .85rem; margin-top: 32px; line-height: 1.6; }
 @media (max-width: 480px) { .foundation { padding-top: 42px; } .status-card { padding: 24px 20px; } .connection { font-size: .9rem; } }
+
+.jobs-app button:hover:not(:disabled), .jobs-app a.primary-button:hover {
+  --color-primary: var(--color-primary-hover);
+  --green: var(--color-primary-hover);
+}
+.jobs-app :is(.moderation-approved, .admin-user-status.is-active) {
+  color: #166534;
+  background: #F0FDF4;
+  border-left: 3px solid var(--status-approved);
+}
+.jobs-app .moderation-pending {
+  color: #92400E;
+  background: var(--bg-accent-soft);
+  border-left: 3px solid var(--status-pending);
+}
+.jobs-app :is(.moderation-rejected, .admin-user-status.is-locked) {
+  color: var(--text-danger);
+  background: #FEF2F2;
+  border-left: 3px solid var(--status-danger);
+}
+.jobs-app :is(.availability-slot, .matched-schedule) {
+  background: var(--bg-accent-soft);
+  border-color: var(--color-accent);
+}

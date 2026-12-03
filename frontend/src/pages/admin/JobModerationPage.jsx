@@ -1,5 +1,5 @@
+import PageHeading from '../../components/PageHeading.jsx';
 import {useEffect,useRef,useState} from 'react';
-import {Link} from 'react-router-dom';
 import {getAdminJobs,getAdminJob,moderateJob} from '../../api/adminApi.js';
 import JobSchedule from '../../components/JobSchedule.jsx';
 import '../../styles/admin-users.css';
@@ -11,7 +11,7 @@ const units = {HOUR:'giờ',DAY:'ngày',SHIFT:'ca',MONTH:'tháng'};
 const date = value=>new Intl.DateTimeFormat('vi-VN',{dateStyle:'short',timeStyle:'short',timeZone:'Asia/Ho_Chi_Minh'}).format(new Date(value));
 function ModerationDetail({id,onClose,onSaved,onChanged}) {
   const dialog = useRef(null), [job,setJob] = useState(null), [loading,setLoading] = useState(true), [error,setError] = useState('');
-  const [reason,setReason] = useState(''), [busy,setBusy] = useState(false), [refresh,setRefresh] = useState(0), [stale,setStale] = useState(false);
+  const [reason,setReason] = useState(''), [busy,setBusy] = useState(false), [stale,setStale] = useState(false);
   const [now,setNow] = useState(new Date());
   useEffect(()=>{const element=dialog.current;element.showModal();return ()=>element.close();},[]);
   useEffect(()=>{
@@ -23,7 +23,7 @@ function ModerationDetail({id,onClose,onSaved,onChanged}) {
       .catch(err=>{if(!controller.signal.aborted)setError(err.message);})
       .finally(()=>{if(!controller.signal.aborted)setLoading(false);});
     return ()=>controller.abort();
-  },[id,refresh]);
+  },[id]);
   async function decide(status) {
     if(busy || stale || !job || job.moderation_status!=='PENDING')return;
     if(status==='REJECTED' && (!reason.trim() || reason.trim().length>1000)) {setError('Nhập lý do từ chối từ 1 đến 1.000 ký tự.');return;}
@@ -34,12 +34,13 @@ function ModerationDetail({id,onClose,onSaved,onChanged}) {
     } catch(err) {
       if(['MODERATION_ALREADY_DECIDED','JOB_NOT_MODERATABLE','JOB_NOT_FOUND'].includes(err.code)) {
         setStale(true);onChanged();
-        setError(err.code==='MODERATION_ALREADY_DECIDED'?'Tin đã có quyết định kiểm duyệt. Tải lại chi tiết để xem kết quả hiện tại.':'Tin không còn đủ điều kiện duyệt hoặc không tồn tại. Tải lại chi tiết trước khi tiếp tục.');
+        setError(err.code==='MODERATION_ALREADY_DECIDED'?'Tin đã có quyết định kiểm duyệt. Đóng và mở lại chi tiết để xem kết quả hiện tại.':'Tin không còn đủ điều kiện duyệt hoặc không tồn tại. Đóng khung chi tiết để xem danh sách đã cập nhật.');
       } else setError(err.message);
     } finally {setBusy(false);}
   }
   return <dialog ref={dialog} className="moderation-dialog" aria-labelledby="moderation-title" onCancel={event=>{event.preventDefault();if(!busy)onClose();}}>
     <div className="moderation-dialog-heading"><h2 id="moderation-title">Chi tiết kiểm duyệt</h2><button className="admin-secondary" disabled={busy} onClick={onClose}>Đóng chi tiết</button></div>
+    <div className="moderation-dialog-body" role="region" aria-label="Nội dung kiểm duyệt" tabIndex={0}>
     {loading?<p role="status">Đang tải chi tiết…</p>:<>
       {job && <article aria-busy={busy}>
         <h3>{job.title}</h3><p><strong>Nhà tuyển dụng: </strong>{job.employer.display_name} · Mã {job.employer.user_id}</p>
@@ -60,8 +61,8 @@ function ModerationDetail({id,onClose,onSaved,onChanged}) {
         </section>}
       </article>}
       {error && <p role="alert" className="admin-error">{error}</p>}
-      <button className="admin-secondary" disabled={busy} onClick={()=>setRefresh(n=>n+1)}>Tải lại chi tiết</button>
     </>}
+    </div>
   </dialog>;
 }
 export default function JobModerationPage() {
@@ -84,17 +85,17 @@ export default function JobModerationPage() {
     return ()=>controller.abort();
   },[filters,refresh]);
   function filter(key,value) {setFilters(current=>({...current,[key]:value,page:1}));setNotice('');}
-  return <main id="main-content" className="site-container employer-jobs-page">
-    <p className="section-kicker">QUẢN TRỊ</p><h1>Kiểm duyệt tin tuyển dụng</h1><p>Xem nội dung và lịch ca trước khi duyệt hoặc từ chối tin.</p><p><Link to="/admin">Về tài khoản quản trị</Link></p>
+  return <main id="main-content" className="site-container employer-jobs-page job-moderation-page">
+    <PageHeading eyebrow="QUẢN TRỊ">Kiểm duyệt tin tuyển dụng</PageHeading>
     <section className="employer-panel" aria-label="Danh sách kiểm duyệt">
-      <div className="employer-job-filters">
+      <div className="employer-job-filters employer-jobs-toolbar">
         <div className="employer-form-field"><label htmlFor="moderation-filter">Kiểm duyệt</label><select id="moderation-filter" value={filters.moderation_status} onChange={e=>filter('moderation_status',e.target.value)}><option value="">Tất cả kết quả kiểm duyệt</option>{Object.entries(moderation).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></div>
         <div className="employer-form-field"><label htmlFor="lifecycle-filter">Trạng thái tuyển dụng</label><select id="lifecycle-filter" value={filters.status} onChange={e=>filter('status',e.target.value)}><option value="">Tất cả trạng thái tuyển dụng</option>{Object.entries(statuses).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></div>
         <button disabled={loading} onClick={()=>setRefresh(n=>n+1)}>Tải lại danh sách</button>
       </div>
       {notice && <p role="status" className="admin-notice">{notice}</p>}
       {loading?<p role="status">Đang tải tin kiểm duyệt…</p>:error?<div role="alert"><p>{error}</p><button onClick={()=>setRefresh(n=>n+1)}>Thử lại danh sách</button></div>:result && <>
-        <p>{result.meta.total_elements} tin tuyển dụng</p>
+        <p className="moderation-job-count">{result.meta.total_elements} tin tuyển dụng</p>
         {!result.data.length?<p>Không có tin tuyển dụng phù hợp.</p>:<ul className="employer-job-list">{result.data.map(job=><li key={job.job_id} className="employer-job-card">
           <div className="employer-job-heading"><h2>{job.title}</h2><span className={'moderation-badge moderation-'+job.moderation_status.toLowerCase()}>{moderation[job.moderation_status]}</span></div>
           <p>{job.employer.display_name} · {job.category.name}</p><p>{statuses[job.status]} · {job.location_detail}, {job.city}</p>
@@ -102,7 +103,7 @@ export default function JobModerationPage() {
           {job.moderation_reason && <p className="employer-job-reason">Lý do từ chối: {job.moderation_reason}</p>}
           <button onClick={()=>{setSelected(job.job_id);setNotice('');}} aria-label={'Xem kiểm duyệt '+job.title}>Xem nội dung và lịch ca</button>
         </li>)}</ul>}
-        <nav className="employer-job-pagination" aria-label="Phân trang kiểm duyệt"><button disabled={filters.page<=1} onClick={()=>setFilters(current=>({...current,page:current.page-1}))}>Trang trước</button><span>Trang {result.meta.page} / {Math.max(1,result.meta.total_pages)}</span><button disabled={filters.page>=result.meta.total_pages} onClick={()=>setFilters(current=>({...current,page:current.page+1}))}>Trang sau</button></nav>
+        <nav className="employer-job-pagination page-pagination" aria-label="Phân trang kiểm duyệt"><button aria-label="Trang trước" disabled={filters.page<=1} onClick={()=>setFilters(current=>({...current,page:current.page-1}))}>←</button><span>Trang {result.meta.page} / {Math.max(1,result.meta.total_pages)}</span><button aria-label="Trang sau" disabled={filters.page>=result.meta.total_pages} onClick={()=>setFilters(current=>({...current,page:current.page+1}))}>→</button></nav>
       </>}
     </section>
     {selected && <ModerationDetail key={selected} id={selected} onClose={()=>setSelected(null)} onChanged={()=>setRefresh(n=>n+1)} onSaved={message=>{setSelected(null);setNotice(message);setRefresh(n=>n+1);}}/>}

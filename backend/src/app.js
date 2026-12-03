@@ -4,7 +4,7 @@ const cors = require('cors');
 const { checkDatabase } = require('./config/db');
 const { ApiError, errorHandler } = require('./middleware/errorHandler');
 
-function createApp({ probe = checkDatabase, locationDb, authDb, jwtSecret, corsOrigin, logoStorage, cvStorage } = {}) {
+function createApp({ probe = checkDatabase, locationDb, authDb, jwtSecret, corsOrigin, logoStorage, cvStorage, demoAutoApproveAdminId = null } = {}) {
   const app = express();
   app.disable('x-powered-by');
   app.use(cors({ origin: corsOrigin || process.env.CORS_ORIGIN || 'http://localhost:5173',exposedHeaders:['Date','X-Job-Edit-Locked'] }));
@@ -26,7 +26,7 @@ function createApp({ probe = checkDatabase, locationDb, authDb, jwtSecret, corsO
   app.use('/api/student', require('./routes/availabilityRoutes').availabilityRoutes({db:authDb,secret:jwtSecret}));
   app.use('/api', require('./routes/applicationRoutes').applicationRoutes({db:authDb,secret:jwtSecret,cvStorage}));
   app.use('/api', require('./routes/workflowRoutes').workflowRoutes({db:authDb,secret:jwtSecret}));
-  app.use('/api', require('./routes/jobRoutes').employerJobRoutes({ db:authDb, secret:jwtSecret }));
+  app.use('/api', require('./routes/jobRoutes').employerJobRoutes({ db:authDb, secret:jwtSecret, demoAutoApproveAdminId }));
   app.use('/api/jobs', require('./routes/jobRoutes')(authDb,{db:authDb,secret:jwtSecret}));
   app.use((req, res, next) => next(new ApiError(404, 'NOT_FOUND', 'Đường dẫn không tồn tại.')));
   app.use(errorHandler);

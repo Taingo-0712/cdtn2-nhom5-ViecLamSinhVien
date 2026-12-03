@@ -1,3 +1,5 @@
+import PageHeading from '../../components/PageHeading.jsx';
+import Breadcrumbs from '../../components/Breadcrumbs.jsx';
 import {useEffect,useRef,useState} from 'react';
 import {Link,useParams} from 'react-router-dom';
 import {getJobById} from '../../api/jobApi.js';
@@ -41,21 +43,23 @@ export default function ApplyPage() {
     catch(e) {setError(e);confirm(false);}
     finally {busy.current=false;setSending(false);}
   }
-  return <main id="main-content" className="site-container application-page"><Link to={'/jobs/'+jobId}>← Chi tiết tin tuyển dụng</Link><h1>Ứng tuyển công việc</h1>
+  return <main id="main-content" className="site-container application-page apply-page"><PageHeading>Ứng tuyển công việc</PageHeading><Breadcrumbs items={[{label:'Trang chủ',to:'/'},{label:'Chi tiết tin tuyển dụng',to:'/jobs/'+jobId},{label:'Ứng tuyển công việc'}]}/>
     {state.loading && <p role="status">Đang tải lại tin và lịch ca…</p>}
     {state.error && <div role="alert"><p>{state.error.message}</p><button className="secondary-button" onClick={()=>retry(n=>n+1)}>Tải lại</button></div>}
-    {result?<section className="detail-panel" role="status"><h2>Đã gửi đơn ứng tuyển</h2><p>Mã đơn: {result.application_id} · Trạng thái: Chờ xét duyệt (PENDING)</p><p>CV: {result.cv?result.cv.original_name:'Không nộp CV'}</p><JobSchedule job={{...job,time_slots:result.selected_slots}} now={now}/><p><Link className="primary-button" to={`/student/applications/${result.application_id}`}>Xem kết quả đơn ứng tuyển</Link></p><Link className="primary-button" to="/">Khám phá cơ hội khác</Link></section>:job && <><h2>{job.title}</h2>
-      {!open?<div role="alert" className="detail-panel"><p>Tin hiện không còn nhận đơn ứng tuyển.</p><button className="secondary-button" onClick={()=>retry(n=>n+1)}>Tải lại tin và ca</button></div>:<form className="detail-panel" onSubmit={submit}>
-        <fieldset disabled={sending}><legend>1. Chọn ca đăng ký</legend><p>Chọn một hoặc nhiều ca còn đăng ký. Bạn có thể ứng tuyển chỉ một phần lịch.</p>
-          {job.schedule_type==='WEEKLY' && <p>Hiệu lực từ {job.schedule_start_date}{job.schedule_end_date?' đến '+job.schedule_end_date:' · Không giới hạn ngày kết thúc'}. Giờ Việt Nam (UTC+07).</p>}
+    {result?<section className="detail-panel" role="status"><h2>Đã gửi đơn ứng tuyển</h2>
+      <div className="apply-result-info"><p>Mã đơn: {result.application_id}</p><p>Trạng thái: Chờ xét duyệt (PENDING)</p><p>CV: {result.cv?result.cv.original_name:'Không nộp CV'}</p></div>
+      <JobSchedule job={{...job,time_slots:result.selected_slots}} now={now}/>
+      <div className="apply-result-actions"><Link className="primary-button" to={`/student/applications/${result.application_id}`}>Xem kết quả đơn ứng tuyển</Link><Link className="primary-button" to="/">Khám phá cơ hội khác</Link></div>
+    </section>:job && <><h2 className="apply-job-title">{job.title}</h2>
+      {!open?<div role="alert" className="detail-panel"><p>Tin hiện không còn nhận đơn ứng tuyển.</p><button className="secondary-button" onClick={()=>retry(n=>n+1)}>Tải lại tin và ca</button></div>:<form className="detail-panel apply-form" onSubmit={submit}>
+        <fieldset disabled={sending}><legend>1. Chọn ca đăng ký</legend><p className="application-hint">Chọn một hoặc nhiều ca còn đăng ký. Bạn có thể ứng tuyển chỉ một phần lịch.</p>
           {!job.time_slots.length && <p>Tin cũ chưa có lịch ca cấu trúc. Bạn vẫn có thể ứng tuyển mà không chọn ca.</p>}
           <div className="application-slots">{job.time_slots.map(s=>{const enabled=canChooseSlot(job,s,now);return <label key={s.job_slot_id} className={!enabled?'slot-unavailable':''}><input type="checkbox" checked={ids.includes(s.job_slot_id)} disabled={!enabled} onChange={e=>{setIds(old=>e.target.checked?[...old,s.job_slot_id]:old.filter(id=>id!==s.job_slot_id));confirm(false);}}/><span>{slotLabel(job,s)}{!enabled && <strong> · Đã bắt đầu hoặc hết hiệu lực</strong>}</span></label>;})}</div>
           {invalid && <div role="alert"><p>Có ca vừa hết giờ đăng ký. Vui lòng tải lại tin để chọn ca tương lai.</p><button type="button" className="secondary-button" onClick={()=>retry(n=>n+1)}>Tải lại tin và ca</button></div>}
           {(mismatch || allMismatch) && <p className="application-warning">{mismatch?'Ca đã chọn không khớp trọn lịch rảnh của bạn. Bạn vẫn được gửi đơn nếu có thể sắp xếp thời gian.':'Lịch rảnh của bạn chưa khớp tất cả ca của tin. Bạn vẫn có thể chọn một phần lịch và gửi đơn.'}</p>}
           {availability===null && <p>Chưa tải được lịch rảnh để đối chiếu. Bạn vẫn có thể chủ động chọn ca và ứng tuyển.</p>}
-          {availability?.length===0 && <p>Bạn chưa khai lịch rảnh. Điều này không cản trở ứng tuyển.</p>}
         </fieldset>
-        <fieldset disabled={sending}><legend>2. CV PDF (tùy chọn)</legend><label htmlFor="cv">Có thể bỏ qua CV · PDF không rỗng, tối đa 5 MiB</label><input ref={fileInput} id="cv" name="cv" type="file" accept="application/pdf,.pdf" onChange={pickFile}/>{file && <p>{file.name} <button type="button" className="secondary-button" onClick={()=>{setFile(null);fileInput.current.value='';confirm(false);}}>Bỏ CV</button></p>}</fieldset>
+        <fieldset disabled={sending}><legend>2. CV PDF (tùy chọn)</legend><label className="application-hint" htmlFor="cv">Có thể bỏ qua CV · PDF không rỗng, tối đa 5 MiB</label><input ref={fileInput} id="cv" name="cv" type="file" accept="application/pdf,.pdf" onChange={pickFile}/>{file && <p>{file.name} <button type="button" className="secondary-button" onClick={()=>{setFile(null);fileInput.current.value='';confirm(false);}}>Bỏ CV</button></p>}</fieldset>
         <label className="application-confirm"><input type="checkbox" checked={confirmed} disabled={sending} onChange={e=>confirm(e.target.checked)}/><span>Tôi xác nhận các ca đăng ký và {file?'CV đã chọn':'gửi đơn không kèm CV'}.</span></label>
         {error && <div role="alert"><p>{error.message}</p>{['SHIFT_ALREADY_STARTED','JOB_NOT_RECRUITING','JOB_NOT_FOUND'].includes(error.code) && <button type="button" className="secondary-button" onClick={()=>retry(n=>n+1)}>Tải lại tin và ca</button>}</div>}
         <button className="primary-button" disabled={sending || !confirmed || invalid || (job.time_slots.length>0 && !ids.length) || error?.code==='APPLICATION_ALREADY_EXISTS'}>{sending?'Đang gửi đơn…':'Gửi đơn ứng tuyển'}</button>

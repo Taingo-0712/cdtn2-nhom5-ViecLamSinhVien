@@ -9,7 +9,7 @@ async (page,{base,api,fixture:f,password},{inspect}={})=>{
     await page.goto(base+'/login?'+new URLSearchParams({return_to:to}));
     await page.getByLabel('Email',{exact:true}).fill(user.email);await page.getByLabel('Mật khẩu',{exact:true}).fill(password);await page.getByRole('button',{name:'Đăng nhập →',exact:true}).click();await page.waitForURL(base+to);
   }
-  const logout=async()=>{await page.getByRole('button',{name:'Đăng xuất',exact:true}).click();await page.getByRole('link',{name:'Đăng nhập →',exact:true}).waitFor();};
+  const logout=async()=>{await page.getByRole('button',{name:/^Tài khoản của /}).click();await page.getByRole('button',{name:'Đăng xuất',exact:true}).click();await page.locator('.header-auth a[href="/login"], #login-title').first().waitFor();};
   await page.setViewportSize({width:1440,height:1000});await page.goto(url);await page.waitForURL(/\/login\?return_to=/);
   check(new URL(page.url()).searchParams.get('return_to')==='/admin/dashboard','Guest returns to exact dashboard after login');
   let dashboardRequests=0;page.on('request',r=>{if(r.url()===pattern)dashboardRequests++;});
@@ -23,11 +23,14 @@ async (page,{base,api,fixture:f,password},{inspect}={})=>{
   const fmt=new Intl.NumberFormat('vi-VN'),initial=await expected();
   check(await page.locator('.dashboard-metric').count()===5,'Exactly five cards');
   for(const [key,value] of Object.entries(initial))check(await metric(key).innerText()===fmt.format(value),'Real PostgreSQL count '+key);
-  await page.getByRole('link',{name:'Về tài khoản',exact:true}).click();await page.getByRole('link',{name:'Dashboard Admin →',exact:true}).click();await loaded();
-  check(new URL(page.url()).pathname==='/admin/dashboard','Account link opens dashboard');
+  const navigation=page.getByRole('navigation',{name:'Điều hướng chính',exact:true});
+  await navigation.getByRole('link',{name:'Quản lý tài khoản',exact:true}).click();await page.waitForURL(base+'/admin/users');
+  await navigation.getByRole('link',{name:'Thống kê',exact:true}).click();await loaded();
+  check(new URL(page.url()).pathname==='/admin/dashboard','Top navigation opens dashboard');
+  check(await page.getByRole('main').getByRole('link').count()===0,'Dashboard has no duplicate navigation links');
   if(inspect)await inspect({label:'D15D desktop',bytes:await page.screenshot({fullPage:true})});
   for(const [name,path] of [['Quản lý tài khoản','/admin/users'],['Kiểm duyệt tin','/admin/jobs'],['Quản lý danh mục','/admin/job-categories']]) {
-    await page.getByRole('navigation',{name:'Quản trị',exact:true}).getByRole('link',{name,exact:true}).click();await page.waitForURL(base+path);check(true,'Dashboard link '+path);await page.goto(url);await loaded();
+    await navigation.getByRole('link',{name,exact:true}).click();await page.waitForURL(base+path);check(true,'Top navigation link '+path);await page.goto(url);await loaded();
   }
   // Pause a real HTTP response to inspect loading and cancel it by navigating.
   let release,arrive;const held=new Promise(r=>release=r),ready=new Promise(r=>arrive=r);let first=true;
@@ -36,8 +39,8 @@ async (page,{base,api,fixture:f,password},{inspect}={})=>{
   check(await page.getByRole('status').filter({hasText:'Đang tải số liệu'}).isVisible(),'Loading shown for pending real response');
   check(await page.getByRole('button',{name:'Tải lại số liệu',exact:true}).isDisabled(),'Refresh disabled during load');
   check(await page.locator('.dashboard-metric').count()===0,'Loading does not display stale or fabricated zero counts');
-  await page.getByRole('link',{name:'Về tài khoản',exact:true}).click();await page.waitForURL(base+'/admin');
-  await page.getByRole('link',{name:'Dashboard Admin →',exact:true}).click();await loaded();release();await page.unroute(pattern);
+  await navigation.getByRole('link',{name:'Quản lý tài khoản',exact:true}).click();await page.waitForURL(base+'/admin/users');
+  await navigation.getByRole('link',{name:'Thống kê',exact:true}).click();await loaded();release();await page.unroute(pattern);
   check(await page.locator('.dashboard-metric').count()===5,'Navigation abort leaves new dashboard response intact');
   await page.route(pattern,route=>route.abort('failed'));await page.getByRole('button',{name:'Tải lại số liệu',exact:true}).click();await page.getByRole('alert').waitFor();
   check(await page.locator('.dashboard-metric').count()===0,'Network failure does not show false zero or stale counts');

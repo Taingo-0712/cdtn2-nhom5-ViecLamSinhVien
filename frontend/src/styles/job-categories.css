@@ -1,8 +1,8 @@
-.category-card { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 20px; padding: 22px 0; border-bottom: 1px solid #e4eaee; }
+.category-card { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 20px; padding: 22px 0; border-bottom: 1px solid var(--border-subtle); }
 .category-actions { display: flex; gap: 10px; flex-wrap: wrap; }
 .category-actions button { margin: 0; }
-.category-dialog input { width: 100%; margin-top: 10px; padding: 12px; border: 1px solid #9cabb5; border-radius: 7px; font: inherit; }
-.category-dialog #category-name-help { color: #526573; font-size: .9rem; }
+.category-dialog input { width: 100%; margin-top: 10px; padding: 12px; border: 1px solid var(--border-subtle); border-radius: 7px; font: inherit; }
+.category-dialog #category-name-help { margin-top: 16px; color: var(--text-secondary); font-size: .9rem; }
 @media (max-width: 760px) {
   .category-card { grid-template-columns: minmax(0,1fr) auto; gap: 14px; }
   .category-actions { grid-column: 1 / -1; }

@@ -31,5 +31,9 @@ export function safeReturnTo(value, role) {
   if (role === 'STUDENT' && job && BigInt(job[1]) <= 9223372036854775807n && !url.search) return url.pathname;
   return null;
 }
-export function loginDestination(value, role) { return safeReturnTo(value, role) || roleHome[role] || '/'; }
+export function loginDestination(value, role) {
+  const defaultPath = {STUDENT:'/',ADMIN:'/admin/dashboard',EMPLOYER:'/employer/jobs'}[role];
+  if (!value) return defaultPath || '/';
+  return safeReturnTo(value, role) || defaultPath || roleHome[role] || '/';
+}
 export function loginUrl(returnTo) { return '/login?' + new URLSearchParams({ return_to: returnTo }); }

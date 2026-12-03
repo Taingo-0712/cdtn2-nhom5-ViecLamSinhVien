@@ -6,13 +6,13 @@ async (page) => {
   const errors = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(base + '/dev/locations');
-  const single = page.getByRole('group', { name: 'Địa bàn đơn', exact: true });
-  const multi = page.getByRole('group', { name: 'Nhóm địa bàn', exact: true });
+  const single = page.getByRole('group', { name: 'Khu vực đơn', exact: true });
+  const multi = page.getByRole('group', { name: 'Nhóm khu vực', exact: true });
   const sp = single.getByLabel('Tỉnh/thành phố', {exact:true});
   const sw = single.getByLabel('Phường/xã/đặc khu', {exact:true});
   const mp = multi.getByLabel('Tỉnh/thành phố', {exact:true});
-  const singleValue = async () => JSON.parse(await page.getByLabel('Giá trị địa bàn đơn').innerText());
-  const groups = async () => JSON.parse(await page.getByLabel('Giá trị nhóm địa bàn').innerText());
+  const singleValue = async () => JSON.parse(await page.getByLabel('Giá trị khu vực đơn').innerText());
+  const groups = async () => JSON.parse(await page.getByLabel('Giá trị nhóm khu vực').innerText());
   await sp.locator('option[value="01"]').waitFor({state:'attached'});
   check('34 provinces loaded from real API', await sp.locator('option').count() === 35);
   check('Ward disabled before province', await sw.isDisabled());
@@ -36,14 +36,14 @@ async (page) => {
   check('Late response does not replace current province wards', await sp.inputValue() === '08' && await sw.locator('option[value="00004"]').count() === 0);
   await page.unrouteAll({behavior:'wait'});
 
-  await mp.selectOption('01'); await multi.getByRole('button',{name:'Thêm địa bàn',exact:true}).click();
+  await mp.selectOption('01'); await multi.getByRole('button',{name:'Thêm khu vực',exact:true}).click();
   await mp.selectOption('04');
   await multi.getByRole('checkbox',{name:'Toàn tỉnh/thành',exact:true}).uncheck();
   const mw = multi.getByLabel('Phường/xã/đặc khu (chọn nhiều)',{exact:true});
   await page.waitForFunction(() => { const s=document.querySelector('select[multiple]'); return s && !s.disabled && s.options.length > 1; });
   const codes = await mw.locator('option').evaluateAll(options=>options.slice(0,2).map(option=>option.value));
-  check('Incomplete specific ward group cannot be committed', await multi.getByRole('button',{name:'Thêm địa bàn',exact:true}).isDisabled());
-  await mw.selectOption(codes); await multi.getByRole('button',{name:'Thêm địa bàn',exact:true}).click();
+  check('Incomplete specific ward group cannot be committed', await multi.getByRole('button',{name:'Thêm khu vực',exact:true}).isDisabled());
+  await mw.selectOption(codes); await multi.getByRole('button',{name:'Thêm khu vực',exact:true}).click();
   const selected = await groups();
   check('Province A whole plus two wards in province B retained as groups', JSON.stringify(selected) === JSON.stringify([{province_code:'01',ward_codes:[]},{province_code:'04',ward_codes:codes}]));
   check('Duplicate province is disabled', await mp.locator('option[value="01"]').isDisabled());
@@ -56,11 +56,11 @@ async (page) => {
   check('Mobile without horizontal overflow', await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth));
   await page.screenshot({path:'docs/testing/d07c-ui-mobile.png',fullPage:true});
   await multi.getByRole('button',{name:'Sửa Thành phố Hà Nội',exact:true}).click();
-  await mp.selectOption('08'); await multi.getByRole('button',{name:'Cập nhật địa bàn',exact:true}).click();
+  await mp.selectOption('08'); await multi.getByRole('button',{name:'Cập nhật khu vực',exact:true}).click();
   check('Editing group changes parent and clears wards', (await groups()).some(g=>g.province_code==='08' && g.ward_codes.length===0) && !(await groups()).some(g=>g.province_code==='01'));
   await multi.getByRole('button',{name:'Bỏ Tỉnh Cao Bằng',exact:true}).click();
   check('Remove one group', (await groups()).length === 1);
-  await multi.getByRole('button',{name:'Bỏ toàn bộ địa bàn',exact:true}).click();
+  await multi.getByRole('button',{name:'Bỏ toàn bộ khu vực',exact:true}).click();
   check('Reset all groups', (await groups()).length === 0 && await mp.inputValue() === '');
 
   // Boundary tests use clearly artificial ward codes, never inserted into PostgreSQL.
@@ -69,21 +69,21 @@ async (page) => {
   await mw.locator('option[value="FIX_200"]').waitFor({state:'attached'});
   const fixtures = Array.from({length:201},(_,i)=>`FIX_${i}`);
   await mw.selectOption(fixtures);
-  check('201 wards rejected (network fixture)', await multi.getByRole('button',{name:'Thêm địa bàn',exact:true}).isDisabled());
+  check('201 wards rejected (network fixture)', await multi.getByRole('button',{name:'Thêm khu vực',exact:true}).isDisabled());
   await mw.selectOption(fixtures.slice(0,200));
-  await multi.getByRole('button',{name:'Thêm địa bàn',exact:true}).click();
+  await multi.getByRole('button',{name:'Thêm khu vực',exact:true}).click();
   check('Exactly 200 wards accepted (network fixture)', (await groups())[0].ward_codes.length===200);
   await mp.selectOption('04'); await multi.getByRole('checkbox',{name:'Toàn tỉnh/thành',exact:true}).uncheck();
   await mw.locator('option[value="FIX_0"]').waitFor({state:'attached'}); await mw.selectOption('FIX_0');
-  check('200 limit is across groups (network fixture)', await multi.getByRole('button',{name:'Thêm địa bàn',exact:true}).isDisabled());
-  await multi.getByRole('button',{name:'Bỏ toàn bộ địa bàn',exact:true}).click();
+  check('200 limit is across groups (network fixture)', await multi.getByRole('button',{name:'Thêm khu vực',exact:true}).isDisabled());
+  await multi.getByRole('button',{name:'Bỏ toàn bộ khu vực',exact:true}).click();
   const provinceCodes = await mp.locator('option').evaluateAll(options=>options.map(o=>o.value).filter(Boolean));
   for (const code of provinceCodes) {
-    await mp.selectOption(code); await multi.getByRole('button',{name:'Thêm địa bàn',exact:true}).click();
+    await mp.selectOption(code); await multi.getByRole('button',{name:'Thêm khu vực',exact:true}).click();
   }
   check('34 distinct province groups accepted', (await groups()).length===34);
-  check('34 group limit displayed and addition disabled', await multi.getByText('Đã chọn tối đa 34 tỉnh/thành phố.').isVisible() && await multi.getByRole('button',{name:'Thêm địa bàn',exact:true}).isDisabled());
-  await multi.getByRole('button',{name:'Bỏ toàn bộ địa bàn',exact:true}).click();
+  check('34 group limit displayed and addition disabled', await multi.getByText('Đã chọn tối đa 34 tỉnh/thành phố.').isVisible() && await multi.getByRole('button',{name:'Thêm khu vực',exact:true}).isDisabled());
+  await multi.getByRole('button',{name:'Bỏ toàn bộ khu vực',exact:true}).click();
   await page.unrouteAll({behavior:'wait'});
 
   // UI states below use explicit network mocks; no real catalog is modified.

@@ -5,10 +5,20 @@ test('D02 FE return-to allowlist: đúng role/ID; chặn redirect ngoài, encode
   const { safeReturnTo, loginDestination } = await import('../../frontend/src/auth/returnTo.js');
   assert.equal(safeReturnTo('/jobs/301', 'STUDENT'), '/jobs/301');
   assert.equal(safeReturnTo('/?keyword=abc&evil=1', 'STUDENT'), '/?keyword=abc');
-  for (const role of ['STUDENT', 'EMPLOYER', 'ADMIN']) assert.equal(loginDestination(null, role), '/' + role.toLowerCase());
+  for (const role of ['STUDENT', 'EMPLOYER', 'ADMIN']) {
+    const defaultPath = role === 'ADMIN' ? '/admin/dashboard' : role === 'EMPLOYER' ? '/employer/jobs' : '/';
+    assert.equal(loginDestination(null, role), defaultPath);
+    assert.equal(loginDestination('', role), defaultPath);
+    assert.equal(loginDestination('/' + role.toLowerCase(), role), '/' + role.toLowerCase());
+    assert.equal(loginDestination('//evil.invalid', role), defaultPath);
+  }
   for (const value of ['https://evil.invalid', '//evil.invalid', '/\\evil.invalid', '/%2f%2fevil.invalid', '/jobs/01', '/jobs/0', '/jobs/9223372036854775808', '/jobs/301?return_url=https://evil.invalid', '/login', '/register', '/admin', '/jobs/301#apply', '/jobs/../admin', '\n/admin']) assert.equal(safeReturnTo(value, 'STUDENT'), null, value);
-  assert.equal(loginDestination('/jobs/301', 'EMPLOYER'), '/employer');
-  assert.equal(loginDestination('/jobs/301', 'ADMIN'), '/admin');
+  assert.equal(loginDestination('/jobs/301', 'EMPLOYER'), '/employer/jobs');
+  for(const path of ['/jobs/301','/jobs/301/apply','/student/applications','/student/availability','/student/recommendations','/student/recommendations?category_id=12&size=5'])assert.equal(loginDestination(path,'STUDENT'),path);
+  for(const path of ['/admin','/employer/jobs/new','https://evil.invalid','/jobs/01'])assert.equal(loginDestination(path,'STUDENT'),'/');
+  for (const path of ['/employer','/employer/jobs','/employer/jobs/new','/employer/profile','/employer/jobs/301/edit','/employer/jobs/301/applications','/employer/applications/401','/employer/applications/401/reviews']) assert.equal(loginDestination(path,'EMPLOYER'),path);
+  assert.equal(loginDestination('/jobs/301', 'ADMIN'), '/admin/dashboard');
+  for (const path of ['/admin','/admin/dashboard','/admin/users','/admin/jobs','/admin/job-categories']) assert.equal(loginDestination(path,'ADMIN'),path);
   assert.equal(safeReturnTo('/student/profile','STUDENT'),'/student/profile');
   assert.equal(safeReturnTo('/student/availability','STUDENT'),'/student/availability');
   assert.equal(safeReturnTo('/student/notifications','STUDENT'),'/student/notifications');
