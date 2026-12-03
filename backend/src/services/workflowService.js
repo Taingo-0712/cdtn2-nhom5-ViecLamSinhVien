@@ -54,6 +54,17 @@ function workflowService({db,clock=databaseClock}={}) {
     }
   }
   return {
+    async notifications(claims,q) {
+      const client=await pool().connect();
+      try {
+        await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+        const auth=assertCurrentUser(await applicationRepository(client).currentUser(claims.sub),claims);
+        if(auth.role!=='STUDENT')throw new ApiError(403,'ROLE_FORBIDDEN','Chỉ sinh viên được xem thông báo của mình.');
+        const result=await workflowRepository(client).notifications(auth.user_id,q);
+        await client.query('COMMIT');return result;
+      } catch(error){await client.query('ROLLBACK').catch(()=>{});throw error;}
+      finally {client.release();}
+    },
     async reviews(claims,id) {
       const client=await pool().connect();
       try {

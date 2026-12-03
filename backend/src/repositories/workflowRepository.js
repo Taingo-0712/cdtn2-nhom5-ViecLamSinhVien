@@ -1,6 +1,13 @@
 'use strict';
 function workflowRepository(db) {
   return {
+    async notifications(recipient,q) {
+      const total=Number((await db.query('SELECT count(*) FROM notifications WHERE recipient_id=$1',[recipient])).rows[0].count);
+      const rows=(await db.query(`SELECT notification_id,application_id,recipient_id,message,created_at FROM notifications
+        WHERE recipient_id=$1 ORDER BY created_at DESC,notification_id DESC LIMIT $2 OFFSET $3`,[recipient,q.size,(q.page-1)*q.size])).rows;
+      return {data:rows.map(row=>({...row,created_at:new Date(row.created_at).toISOString()})),
+        meta:{page:q.page,size:q.size,total_elements:total,total_pages:Math.ceil(total/q.size)}};
+    },
     async reviewContext(id) {
       return (await db.query(`SELECT a.application_id,a.job_id,a.student_id,a.status,j.employer_id,j.status AS job_status
         FROM applications a JOIN job_posts j USING(job_id) WHERE a.application_id=$1`,[id])).rows[0];

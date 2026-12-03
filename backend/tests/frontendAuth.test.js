@@ -11,6 +11,9 @@ test('D02 FE return-to allowlist: đúng role/ID; chặn redirect ngoài, encode
   assert.equal(loginDestination('/jobs/301', 'ADMIN'), '/admin');
   assert.equal(safeReturnTo('/student/profile','STUDENT'),'/student/profile');
   assert.equal(safeReturnTo('/student/availability','STUDENT'),'/student/availability');
+  assert.equal(safeReturnTo('/student/notifications','STUDENT'),'/student/notifications');
+  for(const role of ['EMPLOYER','ADMIN'])assert.equal(safeReturnTo('/student/notifications',role),null);
+  assert.equal(safeReturnTo('/student/notifications?recipient_id=1','STUDENT'),null);
   for(const url of ['/student/applications','/student/applications/401']) {
     assert.equal(safeReturnTo(url,'STUDENT'),url);
     for(const role of ['EMPLOYER','ADMIN'])assert.equal(safeReturnTo(url,role),null);

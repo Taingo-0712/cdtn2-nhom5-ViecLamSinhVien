@@ -1,0 +1,11 @@
+.site-container.notifications-page { padding-block: 42px 64px; max-width: 920px; }
+.notification-controls, .notification-pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-block: 24px; }
+.notification-controls label { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.jobs-app .notification-controls select, .jobs-app .notification-controls button, .jobs-app .notification-pagination button, .jobs-app .notifications-page [role="alert"] button { padding: 10px 16px; border: 1px solid #b9c9c1; border-radius: 8px; background: white; color: #174534; font: inherit; cursor: pointer; }
+.notifications-page button:disabled { opacity: .5; cursor: default; }
+.notification-list { list-style: none; padding: 0; display: grid; gap: 16px; }
+.notification-card { padding: 24px; background: white; border: 1px solid #dce5df; border-radius: 12px; overflow-wrap: anywhere; }
+.notification-card time { color: #56675f; font-size: .9rem; }
+.notification-message { white-space: pre-wrap; line-height: 1.65; margin-block: 12px 18px; }
+.notification-card a { color: #185b42; font-weight: 600; }
+@media (max-width: 600px) { .site-container.notifications-page { padding-block: 28px 40px; } .notification-card { padding: 18px; } .notification-pagination { gap: 10px; } }
