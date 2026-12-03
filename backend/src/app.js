@@ -23,6 +23,7 @@ function createApp({ probe = checkDatabase, locationDb, authDb, jwtSecret, corsO
   app.use('/api', require('./routes/profileRoutes').profileRoutes({ db:authDb, secret:jwtSecret, storage:logoStorage }));
   app.use('/api/admin', require('./routes/adminRoutes').adminRoutes({ db:authDb, secret:jwtSecret }));
   app.use('/api/job-categories', require('./routes/jobCategoryRoutes').jobCategoryRoutes({ db:authDb }));
+  app.use('/api/student', require('./routes/availabilityRoutes').availabilityRoutes({db:authDb,secret:jwtSecret}));
   app.use('/api', require('./routes/jobRoutes').employerJobRoutes({ db:authDb, secret:jwtSecret }));
   app.use('/api/jobs', require('./routes/jobRoutes')(authDb,{db:authDb,secret:jwtSecret}));
   app.use((req, res, next) => next(new ApiError(404, 'NOT_FOUND', 'Đường dẫn không tồn tại.')));

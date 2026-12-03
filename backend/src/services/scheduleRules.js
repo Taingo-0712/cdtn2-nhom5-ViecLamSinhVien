@@ -84,4 +84,18 @@ function matchesSchedule(job,q) {
     return true;
   });
 }
-module.exports={validateSchedule,matchesSchedule,validDate};
+function validateAvailability(input) {
+  const bad=reason=>{throw new ApiError(400,'VALIDATION_ERROR','Vui lòng kiểm tra lịch rảnh.',[{field:'slots',reason}]);};
+  if(!input || typeof input!=='object' || Array.isArray(input) || Object.keys(input).some(k=>k!=='slots') || !Array.isArray(input.slots) || input.slots.length>21)bad('Nhập từ 0 đến 21 khoảng rảnh, chỉ dùng trường slots.');
+  const slots=input.slots.map(s=>{
+    if(!s || typeof s!=='object' || Array.isArray(s) || Object.keys(s).some(k=>!['day_of_week','start_time','end_time'].includes(k)) || !Number.isInteger(s.day_of_week) || s.day_of_week<1 || s.day_of_week>7 || !clock(s.start_time) || !clock(s.end_time) || s.start_time===s.end_time)bad('Thứ/giờ không hợp lệ; không dùng 24:00 hoặc giờ bắt đầu bằng kết thúc.');
+    return {day_of_week:s.day_of_week,start_time:s.start_time,end_time:s.end_time};
+  });
+  const ranges=slots.map(weeklyRange);
+  for(let i=0;i<ranges.length;i++)for(let j=0;j<i;j++)for(const shift of [-WEEK,0,WEEK]) {
+    const [a,b]=ranges[i],[c,d]=ranges[j];
+    if(a<d+shift && c+shift<b)bad('Các khoảng rảnh bị trùng hoặc chồng lấn, kể cả Chủ nhật qua Thứ Hai.');
+  }
+  return slots;
+}
+module.exports={validateSchedule,matchesSchedule,validDate,validateAvailability,weeklyRange};
