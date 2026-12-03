@@ -1,10 +1,10 @@
 import { compatibleJobSearch } from '../api/jobSearchParams.js';
 export const roleHome = { STUDENT: '/student', EMPLOYER: '/employer', ADMIN: '/admin' };
 export function safeReturnTo(value, role) {
-  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || /[\\\s%#]/.test(value.split('?')[0])) return null;
+  if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//') || /[\x00-\x1f\x7f]/.test(value) || /[\\\s%#]/.test(value.split('?')[0])) return null;
   let url;
   try { url = new URL(value, 'https://internal.invalid'); } catch { return null; }
-  if (url.origin !== 'https://internal.invalid' || url.hash) return null;
+  if (url.origin !== 'https://internal.invalid' || url.hash || url.pathname !== value.split('?')[0]) return null;
   if (url.pathname === '/') {
     const search = compatibleJobSearch(url.search);
     return '/' + (search.size ? '?' + search : '');
@@ -25,6 +25,8 @@ export function safeReturnTo(value, role) {
   const applications=/^\/employer\/(?:jobs\/([1-9]\d{0,18})\/applications|applications\/([1-9]\d{0,18}))$/.exec(url.pathname);
   if(role==='EMPLOYER' && applications && BigInt(applications[1]||applications[2])<=9223372036854775807n && !url.search)return url.pathname;
   if (['STUDENT','EMPLOYER'].includes(role) && url.pathname === roleHome[role]+'/profile' && !url.search) return url.pathname;
+  const review = /^\/(student|employer)\/applications\/([1-9]\d{0,18})\/reviews$/.exec(url.pathname);
+  if (review && review[1].toUpperCase() === role && BigInt(review[2]) <= 9223372036854775807n && !url.search) return url.pathname;
   const job = /^\/jobs\/([1-9]\d{0,18})(?:\/apply)?$/.exec(url.pathname);
   if (role === 'STUDENT' && job && BigInt(job[1]) <= 9223372036854775807n && !url.search) return url.pathname;
   return null;

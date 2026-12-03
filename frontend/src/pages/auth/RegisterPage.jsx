@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { businessIndustries, register } from '../../api/authApi.js';
 import { useAuth } from '../../auth/AuthContext.jsx';
-import { roleHome, safeReturnTo } from '../../auth/returnTo.js';
+import { loginDestination, safeReturnTo } from '../../auth/returnTo.js';
 import LocationSelector from '../../components/LocationSelector.jsx';
 import '../../styles/auth.css';
 
@@ -17,6 +17,8 @@ export default function RegisterPage() {
   const [industries,setIndustries] = useState({status:'loading',data:[]}), [attempt,setAttempt] = useState(0);
   const [busy,setBusy] = useState(false), [failure,setFailure] = useState(null);
   const pending = useRef(false), fileInput = useRef(null);
+  const request = useRef(null);
+  useEffect(() => () => request.current?.abort(), []);
   const returnTo = query.getAll('return_to').length === 1 ? safeReturnTo(query.get('return_to'),'STUDENT') : null;
   const loginPath = '/login' + (returnTo ? '?' + new URLSearchParams({return_to:returnTo}) : '');
   useEffect(() => {
@@ -30,7 +32,7 @@ export default function RegisterPage() {
     if (!logo) { setPreview(''); return; }
     const url = URL.createObjectURL(logo); setPreview(url); return () => URL.revokeObjectURL(url);
   },[logo]);
-  if (user) return <Navigate replace to={roleHome[user.role]} />;
+  if (user) return <Navigate replace to={loginDestination(returnTo,user.role)} />;
   const employer = role === 'EMPLOYER', details = failure?.details || [];
   function field(name,label,maxLength,{required = false,type = 'text',...props} = {}) {
     const reason = details.find(item => item.field === name)?.reason;
@@ -49,14 +51,18 @@ export default function RegisterPage() {
     for (const name of employer ? ['display_name','contact_name','phone','business_type','tax_code','industry_id','address_detail','website_url','introduction'] : ['full_name','phone','introduction']) profile[name] = values[name];
     if (employer) Object.assign(profile,location);
     pending.current = true; setBusy(true); setFailure(null);
+    const controller = new AbortController(); request.current = controller;
+    const source = window.location.pathname + window.location.search;
     try {
-      await register(profile,employer ? logo : null);
+      await register(profile,employer ? logo : null,{signal:controller.signal});
+      if (controller.signal.aborted || source !== window.location.pathname + window.location.search) return;
       setValues(current=>({...current,password:''})); setLogo(null);
       navigate(employer ? '/login' : loginPath,{replace:true,state:{registered:true}});
     } catch (error) {
+      if (controller.signal.aborted) return;
       setFailure({message:messages[error.code] || 'Chưa thể đăng ký. Vui lòng thử lại.',details:error.details});
       requestAnimationFrame(()=>document.getElementById('register-error')?.focus());
-    } finally { pending.current = false; setBusy(false); }
+    } finally { if (!controller.signal.aborted) { request.current = null; pending.current = false; setBusy(false); } }
   }
   return <main id="main-content" className="site-container auth-page register-page">
     <section className="auth-intro"><p className="section-kicker">VIỆC LÀM SINH VIÊN</p><h1>Bắt đầu từ<br/> cơ hội mới<span className="green-dot">.</span></h1><p>Tạo tài khoản để tìm việc phù hợp hoặc kết nối với sinh viên.</p><Link to="/">← Khám phá cơ hội việc làm</Link></section>

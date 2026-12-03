@@ -35,6 +35,17 @@ test('D02 FE return-to allowlist: đúng role/ID; chặn redirect ngoài, encode
   assert.equal(safeReturnTo('/admin/users?user_id=1','ADMIN'),null);
   for (const value of ['/employer/profile','/student/profile?user_id=1','/admin/profile']) assert.equal(safeReturnTo(value,'STUDENT'),null);
 });
+test('D16 FE return-to: review đúng role, không chuẩn hóa traversal/control thành route hợp lệ', async () => {
+  const {safeReturnTo,loginDestination}=await import('../../frontend/src/auth/returnTo.js');
+  for(const role of ['STUDENT','EMPLOYER']) {
+    const path='/'+role.toLowerCase()+'/applications/401/reviews';
+    assert.equal(safeReturnTo(path,role),path);
+    for(const other of ['STUDENT','EMPLOYER','ADMIN'].filter(value=>value!==role))assert.equal(safeReturnTo(path,other),null);
+    for(const bad of [path+'?user_id=1',path.replace('401','01'),path.replace('401','9223372036854775808')])assert.equal(safeReturnTo(bad,role),null);
+  }
+  for(const [value,role] of [['/jobs/../student','STUDENT'],['/./admin/dashboard','ADMIN'],['/employer/jobs/../profile','EMPLOYER'],['/student\t/profile','STUDENT'],['/student/profile?x=\n','STUDENT']])assert.equal(safeReturnTo(value,role),null,value);
+  assert.equal(loginDestination('/jobs/401/apply','STUDENT'),'/jobs/401/apply');
+});
 test('D02 FE session: hết hạn/sai shape, logout, response token cũ không xóa session mới', async () => {
   const { getSession, setSession, clearSessionForToken } = await import('../../frontend/src/auth/session.js');
   const make = exp => ({ access_token: 'fixture.' + Buffer.from(JSON.stringify({ sub: '101', role: 'STUDENT', exp })).toString('base64url') + '.fixture', user: { user_id: '101', role: 'STUDENT', account_status: 'ACTIVE' } });
