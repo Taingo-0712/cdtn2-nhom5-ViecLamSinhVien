@@ -5,10 +5,27 @@ const { userRepository } = require('../repositories/userRepository');
 const { adminRepository } = require('../repositories/adminRepository');
 const { assertCurrentUser } = require('./authService');
 const { jobCategoryRepository } = require('../repositories/jobCategoryRepository');
-const { employerJobRepository,ownerDetail } = require('../repositories/jobRepository');
-const { hasFutureSlot } = require('./jobVisibility');
+const { employerJobRepository,ownerDetail,jobRepository } = require('../repositories/jobRepository');
+const { hasFutureSlot,eligibleForList } = require('./jobVisibility');
 function adminService({db} = {}) {
   return {
+    async dashboard(claims) {
+      const client = await (db || getPool()).connect();
+      try {
+        await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+        const actor = assertCurrentUser(await userRepository(client).findById(claims.sub),claims);
+        if (actor.role !== 'ADMIN') throw new ApiError(403,'ROLE_FORBIDDEN','Chỉ quản trị viên được xem Dashboard.');
+        const now = (await client.query('SELECT transaction_timestamp() AS now')).rows[0].now;
+        const counts = await adminRepository(client).dashboardCounts();
+        // Read the same candidates and apply the same time predicate as API-09.
+        // All reads use one snapshot, even when moderation/locking commits midway.
+        const jobs = await jobRepository(client).read({page:1});
+        const recruiting_jobs = jobs.filter(job=>eligibleForList(job,'RECRUITING',now)).length;
+        await client.query('COMMIT');
+        return {...counts,recruiting_jobs};
+      } catch (error) { await client.query('ROLLBACK');throw error; }
+      finally { client.release(); }
+    },
     listJobs: query => adminRepository(db).listJobs(query),
     async jobDetail(id) {
       const job = await employerJobRepository(db || getPool()).find(id);

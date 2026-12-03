@@ -10,6 +10,7 @@ const { categoryRead } = require('./jobCategoryRoutes');
 function adminRoutes(options) {
   const router = express.Router(), controller = adminController(options);
   const guards = [requireAuth(options),requireRole('ADMIN')];
+  router.get('/dashboard',...guards,noQuery,controller.dashboard);
   const categories = jobCategoryController(options);
   const categoryJson = (req,res,next)=>{
     if (!req.is('application/json')) return next(new ApiError(415,'UNSUPPORTED_MEDIA_TYPE','Yêu cầu dùng JSON.'));
