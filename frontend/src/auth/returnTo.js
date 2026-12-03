@@ -20,6 +20,8 @@ export function safeReturnTo(value, role) {
   if (role === 'EMPLOYER' && ['/employer/jobs','/employer/jobs/new'].includes(url.pathname) && !url.search) return url.pathname;
   const editJob=/^\/employer\/jobs\/([1-9]\d{0,18})\/edit$/.exec(url.pathname);
   if(role==='EMPLOYER' && editJob && BigInt(editJob[1])<=9223372036854775807n && !url.search)return url.pathname;
+  const applications=/^\/employer\/(?:jobs\/([1-9]\d{0,18})\/applications|applications\/([1-9]\d{0,18}))$/.exec(url.pathname);
+  if(role==='EMPLOYER' && applications && BigInt(applications[1]||applications[2])<=9223372036854775807n && !url.search)return url.pathname;
   if (['STUDENT','EMPLOYER'].includes(role) && url.pathname === roleHome[role]+'/profile' && !url.search) return url.pathname;
   const job = /^\/jobs\/([1-9]\d{0,18})(?:\/apply)?$/.exec(url.pathname);
   if (role === 'STUDENT' && job && BigInt(job[1]) <= 9223372036854775807n && !url.search) return url.pathname;

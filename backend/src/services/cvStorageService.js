@@ -20,6 +20,22 @@ function cvStorageService(root=process.env.APP_STORAGE_DIR) {
   }
   const remove=async key=>{await fs.unlink(filename(key)).catch(e=>{if(e.code!=='ENOENT')throw e;});};
   return {
+    async read(key,expectedSize) {
+      try {
+        // Historical server-generated filenames need not be UUIDs. Keep reads
+        // within the private cv directory and reject links and path syntax.
+        if(!root || typeof key!=='string' || !/^(?:cv\/)?[A-Za-z0-9_-][A-Za-z0-9_.-]*\.pdf$/.test(key))throw Error();
+        const directory=path.resolve(root,'cv'),target=path.resolve(directory,key.startsWith('cv/')?key.slice(3):key);
+        if(path.dirname(target)!==directory)throw Error();
+        const parent=await fs.lstat(directory);
+        if(!parent.isDirectory() || parent.isSymbolicLink())throw Error();
+        const stat=await fs.lstat(target);
+        if(!stat.isFile() || stat.isSymbolicLink() || stat.size!==expectedSize || stat.size<1 || stat.size>MAX_CV_BYTES)throw Error();
+        const buffer=await fs.readFile(target);
+        if(buffer.length!==expectedSize || !/^%PDF-/.test(buffer.toString('ascii',0,5)))throw Error();
+        return buffer;
+      } catch {throw new ApiError(500,'CV_UNAVAILABLE','Chưa đọc được CV đã nộp. Vui lòng thử lại.');}
+    },
     async save(file) {
       validateCv(file);
       const key=`cv/${randomUUID()}.pdf`;let created=false;

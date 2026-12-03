@@ -5,7 +5,23 @@ function applicationDto(row,selected_slots) {
     applied_at:new Date(row.applied_at).toISOString(),decided_at:row.decided_at?new Date(row.decided_at).toISOString():null};
 }
 function applicationRepository(db) {
+  const readSql=`SELECT a.*,p.full_name,j.title,j.status AS job_status,j.employer_id,
+    j.schedule_type,j.schedule_start_date::text,j.schedule_end_date::text,
+    COALESCE((SELECT jsonb_agg(CASE WHEN j.schedule_type='ONE_TIME' THEN
+      jsonb_build_object('job_slot_id',s.job_slot_id::text,'start_at',s.start_at,'end_at',s.end_at)
+      ELSE jsonb_build_object('job_slot_id',s.job_slot_id::text,'day_of_week',s.day_of_week,'start_time',to_char(s.start_time,'HH24:MI'),'end_time',to_char(s.end_time,'HH24:MI')) END
+      ORDER BY s.day_of_week,s.start_time,s.start_at,s.job_slot_id)
+      FROM application_selected_slots x JOIN job_time_slots s USING(job_slot_id)
+      WHERE x.application_id=a.application_id AND s.job_id=a.job_id),'[]'::jsonb) AS selected_slots
+    FROM applications a JOIN job_posts j USING(job_id) JOIN student_profiles p ON p.user_id=a.student_id`;
   return {
+    async currentUser(id) {return (await db.query('SELECT user_id,role,account_status,token_version FROM users WHERE user_id=$1',[id])).rows[0];},
+    async find(id) {return (await db.query(readSql+' WHERE a.application_id=$1',[id])).rows[0];},
+    async list(id,q) {
+      const total=Number((await db.query('SELECT count(*) FROM applications WHERE job_id=$1 AND ($2::text IS NULL OR status=$2)',[id,q.status??null])).rows[0].count);
+      const rows=(await db.query(readSql+' WHERE a.job_id=$1 AND ($2::text IS NULL OR a.status=$2) ORDER BY a.applied_at DESC,a.application_id DESC LIMIT $3 OFFSET $4',[id,q.status??null,q.size,(q.page-1)*q.size])).rows;
+      return {rows,meta:{page:q.page,size:q.size,total_elements:total,total_pages:Math.ceil(total/q.size)}};
+    },
     async employer(jobId) {return (await db.query('SELECT employer_id FROM job_posts WHERE job_id=$1',[jobId])).rows[0]?.employer_id;},
     async lockUsers(ids) {return (await db.query('SELECT user_id,role,account_status,token_version FROM users WHERE user_id=ANY($1::bigint[]) ORDER BY user_id FOR UPDATE',[ids])).rows;},
     async insert(job,student,key,file,slots,now) {
