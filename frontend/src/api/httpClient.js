@@ -29,7 +29,9 @@ export async function httpClient(path, options = {}) {
     error.code = payload?.error?.code;
     error.details = payload?.error?.details || [];
     error.traceId = payload?.trace_id;
-    if (token && ['AUTH_REQUIRED', 'INVALID_TOKEN', 'ACCOUNT_LOCKED'].includes(error.code)) clearSessionForToken(token);
+    // API-18 can report the applicant's lock while the employer session is valid.
+    const applicantLocked=error.code==='ACCOUNT_LOCKED' && error.details.some(detail=>detail.field==='student_id');
+    if (token && !applicantLocked && ['AUTH_REQUIRED', 'INVALID_TOKEN', 'ACCOUNT_LOCKED'].includes(error.code)) clearSessionForToken(token);
     throw error;
   }
 

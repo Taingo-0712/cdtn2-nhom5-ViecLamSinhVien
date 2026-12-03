@@ -92,7 +92,7 @@ test('D08 waits for sorted users then rechecks token version and locked owner; n
   try {
     await blocker.query('BEGIN');await blocker.query('SELECT user_id FROM users WHERE user_id=$1 FOR UPDATE',[f.a.user_id]);
     let start;const waiting=new Promise(r=>{start=r;});
-    const db={async connect(){const c=await f.db.connect();return {query(sql,v){if(sql.includes('ORDER BY user_id FOR UPDATE'))start();return c.query(sql,v);},release(){c.release();}};}};
+    const db={async connect(){const c=await f.db.connect();return {query(sql,v){if(sql.includes('ORDER BY user_id FOR NO KEY UPDATE'))start();return c.query(sql,v);},release(){c.release();}};}};
     const pending=applicationService({db}).apply(claims(f.a),id,ids);await waiting;await blocker.query('UPDATE users SET token_version=token_version+1 WHERE user_id=$1',[f.a.user_id]);await blocker.query('COMMIT');
     await assert.rejects(pending,e=>e.code==='INVALID_TOKEN');f.a.token_version++;assert.equal(await count(id),0);
   }finally{await blocker.query('ROLLBACK');blocker.release();}

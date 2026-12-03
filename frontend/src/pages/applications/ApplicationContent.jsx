@@ -29,7 +29,7 @@ export default function ApplicationContent({application:a,now}) {
       {a.status==='PENDING' && past && future && <p role="status" className="application-warning">Cảnh báo duyệt muộn: có ca đã bắt đầu và ca còn trong tương lai. Ca đã qua trước khi duyệt sẽ không có hiệu lực.</p>}
       {a.status==='PENDING' && a.selected_slots.some(s=>s.day_of_week) && <p className="application-warning">Duyệt muộn lịch tuần: các lần đã bắt đầu trước khi duyệt không có hiệu lực; chỉ các lần bắt đầu sau thời điểm duyệt mới có hiệu lực.</p>}
       {a.job?.schedule_type==='WEEKLY' && <p>Lịch hằng tuần từ {a.job.schedule_start_date}{a.job.schedule_end_date?` đến ${a.job.schedule_end_date}`:' · Không giới hạn ngày kết thúc'}.</p>}
-      <ul className="application-slot-history">{a.selected_slots.map(s=><li key={s.job_slot_id}>
+      <ul className="application-slot-history">{a.selected_slots.map(s=><li key={s.job_slot_id} className={s.approval_effect==='PASSED_BEFORE_APPROVAL'?'application-slot-passed':undefined}>
         {s.start_at?<><strong>{applicationDate(s.start_at)}</strong> — {applicationDate(s.end_at)}<p>{s.approval_effect==='PASSED_BEFORE_APPROVAL'?'Đã qua trước khi duyệt':s.approval_effect==='EFFECTIVE'?'Có hiệu lực sau khi duyệt':Date.parse(s.start_at)<=now?'Đã bắt đầu · Chưa được duyệt':'Chưa được duyệt'}</p></>:<>
           <strong>{days[s.day_of_week-1]} · {s.start_time} – {s.end_time}</strong>{s.end_time<s.start_time && ' · Qua đêm, kết thúc ngày kế tiếp'}
           <p>{a.status==='APPROVED'?`Chỉ các lần bắt đầu sau ${applicationDate(a.decided_at)} có hiệu lực. Các lần đã qua trước khi duyệt không có hiệu lực.`:'Lịch tuần giữ nguyên; hiệu lực từng lần phụ thuộc thời điểm duyệt.'}</p>

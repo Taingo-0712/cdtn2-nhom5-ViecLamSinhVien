@@ -1,5 +1,5 @@
 'use strict';
-const {Router}=require('express'),multer=require('multer');
+const {Router,json}=require('express'),multer=require('multer');
 const {ApiError}=require('../middleware/errorHandler');
 const {requireAuth}=require('../middleware/requireAuth');
 const {requireRole}=require('../middleware/requireRole');
@@ -23,6 +23,10 @@ function applicationBody(req,res,next) {
 function applicationRoutes(options) {
   const router=Router(),controller=applicationController(options);
   const authenticate=requireAuth(options);
+  router.patch('/applications/:applicationId/status',authenticate,requireRole('EMPLOYER'),noQuery,(req,res,next)=>{
+    if(!req.is('application/json'))throw new ApiError(415,'UNSUPPORTED_MEDIA_TYPE','Yêu cầu dùng JSON.');
+    next();
+  },json({limit:'4kb'}),controller.decide);
   router.get('/jobs/:jobId/applications',authenticate,requireRole('EMPLOYER'),(req,res,next)=>{
     res.set('Cache-Control','private, no-store');
     if(req.headers['transfer-encoding'] || req.headers['content-length'] && req.headers['content-length']!=='0')throw new ApiError(400,'INVALID_QUERY','GET không nhận body.');

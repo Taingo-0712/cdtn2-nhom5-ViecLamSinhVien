@@ -26,4 +26,12 @@ function applicationQuery(params) {
   if(!Number.isSafeInteger((q.page-1)*q.size))invalid();
   return q;
 }
-module.exports={applicationInput,applicationQuery};
+function applicationDecision(body) {
+  if(!body || typeof body!=='object' || Array.isArray(body))throw new ApiError(400,'VALIDATION_ERROR','Quyết định phải là JSON object.');
+  if(Object.keys(body).some(k=>!['status','confirm_late_approval'].includes(k)))throw new ApiError(400,'FIELD_NOT_ALLOWED','Chỉ nhận status và confirm_late_approval.');
+  if(!Object.keys(body).length)throw new ApiError(400,'EMPTY_PATCH','Chưa có quyết định.');
+  if(!['APPROVED','REJECTED'].includes(body.status) || (Object.hasOwn(body,'confirm_late_approval') && (typeof body.confirm_late_approval!=='boolean' || body.status==='REJECTED')))
+    throw new ApiError(400,'VALIDATION_ERROR','Chọn APPROVED hoặc REJECTED; cờ xác nhận boolean chỉ dùng khi duyệt.');
+  return body;
+}
+module.exports={applicationInput,applicationQuery,applicationDecision};
