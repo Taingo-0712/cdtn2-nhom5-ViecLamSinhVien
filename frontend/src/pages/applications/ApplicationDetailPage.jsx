@@ -55,6 +55,7 @@ export default function ApplicationDetailPage() {
       {!student && <Link to={`/employer/jobs/${data.job_id}/applications`}>Về danh sách ứng viên</Link>}
       {student && <p><button onClick={()=>setReload(n=>n+1)}>Tải lại đơn</button></p>}<ApplicationContent key={'content-'+data.application_id} application={data} now={now}/>
       {notice && <p role="status">{notice}</p>}
+      <p><Link to={`/${student?'student':'employer'}/applications/${data.application_id}/reviews`}>{data.status==='APPROVED' && data.job.status==='COMPLETED'?'Đánh giá hai chiều':'Xem đánh giá'}</Link></p>
       {!student && <ApplicationDecision key={'decision-'+data.application_id} application={data} onReload={()=>setReload(n=>n+1)} onSaved={value=>{setData(value);setNotice(value.status==='APPROVED'?'Đã duyệt đơn ứng tuyển.':'Đã từ chối đơn ứng tuyển.');}}/>}
     </>}
   </main>;
