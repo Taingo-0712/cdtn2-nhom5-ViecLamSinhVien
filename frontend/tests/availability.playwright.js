@@ -66,11 +66,15 @@ async function run(page,{base,api,fixture:f,password},{inspect}={}) {
   await filterToggle.click();check(await page.getByLabel('Ngành nghề',{exact:true}).inputValue()===f.category.category_id,'Opening filter preserves selected category');
   const firstMatch=page.locator('.recommendation-item').first();await firstMatch.locator('.recommendation-shifts summary').focus();await page.keyboard.press('Enter');
   check(await firstMatch.locator('.recommendation-shifts').getAttribute('open')!==null && await firstMatch.locator('.slot-list li').count()===recommendationData.data[0].matched_slots_count,'Matched shifts expand by keyboard using actual matched slots');await firstMatch.locator('.recommendation-shifts summary').click();
-  // Historical categories remain valid filters even after deactivation.
+  // Historical API filters remain valid, but selectors offer active categories only.
   await f.db.query('UPDATE job_categories SET is_active=false WHERE category_id=$1',[f.category.category_id]);
   await page.reload();
+  await page.waitForFunction(()=>!new URL(location.href).searchParams.has('category_id'));
+  check(await page.getByLabel('Ngành nghề',{exact:true}).locator(`option[value="${f.category.category_id}"]`).count()===0 && await page.getByLabel('Ngành nghề',{exact:true}).inputValue()==='','Inactive category is hidden and removed from recommendation URL');
+  check((await apiCall('/api/student/job-recommendations?category_id='+f.category.category_id)).status===200,'Historical API category filtering remains available');
+  await f.db.query('UPDATE job_categories SET is_active=true WHERE category_id=$1',[f.category.category_id]);
+  await page.goto(base+'/student/recommendations?category_id='+f.category.category_id);
   await page.getByLabel('Ngành nghề',{exact:true}).locator(`option[value="${f.category.category_id}"]`).waitFor({state:'attached'});
-  check(await page.getByLabel('Ngành nghề',{exact:true}).inputValue()===f.category.category_id,'Inactive historical category remains selected');
   await page.getByRole('heading',{name:'Khớp 50% · 1/2 ca',exact:true}).waitFor();
   check(await page.getByLabel('Tỉnh/thành phố',{exact:true}).isHidden() && await page.locator('.filter-disclosure').count()===0,'Recommendations share collapsed location filter without unsupported salary or schedule');
   await page.locator('.location-trigger').click();await page.getByLabel('Tỉnh/thành phố',{exact:true}).selectOption(f.location.province_code);

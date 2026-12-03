@@ -94,12 +94,17 @@ test('D05 content limits, exact decimal, allowlist and missing schedule never wr
 test('D05 category and province/ward checks; stale choices and city spoofing are rejected',async()=>{
   assert.equal((await request('/api/jobs',{body:input({category_id:'9223372036854775807'})})).body.error.code,'CATEGORY_NOT_FOUND');
   for(const patch of [{ward_code:otherWard},{province_code:'NO_SUCH_PROVINCE'},{ward_code:'NO_SUCH_WARD'},{city:'Spoofed city'}])assert.equal((await request('/api/jobs',{body:input(patch)})).body.error.code,'INVALID_LOCATION');
-  const p='D05P'+process.pid,w='D05W'+process.pid;
-  await db.query("INSERT INTO administrative_provinces(province_code,name,source_version) VALUES($1,'Fixture D05','TEST_ONLY')",[p]);
-  await db.query("INSERT INTO administrative_wards(ward_code,province_code,name,source_version,is_active) VALUES($1,$2,'Fixture D05','TEST_ONLY',false)",[w,p]);
-  assert.equal((await request('/api/jobs',{body:input({province_code:p,ward_code:w})})).body.error.code,'INVALID_LOCATION');
-  await db.query('UPDATE administrative_wards SET is_active=true WHERE ward_code=$1',[w]);await db.query('UPDATE administrative_provinces SET is_active=false WHERE province_code=$1',[p]);
-  assert.equal((await request('/api/jobs',{body:input({province_code:p,ward_code:w})})).body.error.code,'INVALID_LOCATION');
+  const suffix=require('node:crypto').randomBytes(5).toString('hex'),p='D05P'+suffix,w='D05W'+suffix;
+  try {
+    await db.query("INSERT INTO administrative_provinces(province_code,name,source_version) VALUES($1,'Fixture D05','TEST_ONLY')",[p]);
+    await db.query("INSERT INTO administrative_wards(ward_code,province_code,name,source_version,is_active) VALUES($1,$2,'Fixture D05','TEST_ONLY',false)",[w,p]);
+    assert.equal((await request('/api/jobs',{body:input({province_code:p,ward_code:w})})).body.error.code,'INVALID_LOCATION');
+    await db.query('UPDATE administrative_wards SET is_active=true WHERE ward_code=$1',[w]);await db.query('UPDATE administrative_provinces SET is_active=false WHERE province_code=$1',[p]);
+    assert.equal((await request('/api/jobs',{body:input({province_code:p,ward_code:w})})).body.error.code,'INVALID_LOCATION');
+  } finally {
+    await db.query('DELETE FROM administrative_wards WHERE ward_code=$1 AND province_code=$2',[w,p]);
+    await db.query("DELETE FROM administrative_provinces WHERE province_code=$1 AND source_version='TEST_ONLY'",[p]);
+  }
 });
 test('D05 rechecks actor after user lock; category deactivation wins lock race; SQL error releases transaction',async()=>{
   const actor=await user('EMPLOYER'),blocker=await db.connect();let writer;

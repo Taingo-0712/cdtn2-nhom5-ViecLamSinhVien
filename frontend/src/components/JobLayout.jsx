@@ -42,5 +42,5 @@ export default function JobLayout() {
       </nav>
       {!authPage && <div className="header-auth">{user?<AccountDropdown key={token}/>:<><Link className="employer-post-cta" to={loginUrl('/employer/jobs/new')}>Đăng tuyển ngay</Link><NavLink to="/login">Đăng nhập →</NavLink></>}</div>}
     </div></header>
-    <Outlet/><footer className="site-footer"><div className="site-container footer-inner"><div><strong className="brand-wordmark"><span className="brand-job">Job</span><span className="brand-ranh">Rảnh</span></strong><p>Cơ hội nhỏ hôm nay. Hành trình lớn ngày mai.</p></div><p>CDTN2 · Nhóm 5<br/>Kết nối sinh viên và nhà tuyển dụng</p></div></footer></div>;
+    <Outlet/><footer className="site-footer"><div className="site-container footer-inner"><div><strong className="brand-wordmark"><span className="brand-job">Job</span><span className="brand-ranh">Rảnh</span></strong><p>Cơ hội nhỏ hôm nay. Hành trình lớn ngày mai.</p></div></div></footer></div>;
 }

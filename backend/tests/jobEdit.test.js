@@ -110,16 +110,21 @@ test('D06 allowlist, invalid final salary/location/category and schedule validat
   await db.query('UPDATE job_categories SET is_active=true WHERE category_id=$1',[alternate.category_id]);assert.deepEqual(await history(j.job_id),old);
 });
 test('D06 inactive saved category/location can be retained, but inactive new choices are rejected',async()=>{
-  const j=await create(),p='D06P'+process.pid,w='D06W'+process.pid;
-  await db.query("INSERT INTO administrative_provinces(province_code,name,source_version) VALUES($1,'D06 fixture','TEST_ONLY')",[p]);
-  await db.query("INSERT INTO administrative_wards(ward_code,province_code,name,source_version) VALUES($1,$2,'D06 fixture','TEST_ONLY')",[w,p]);
-  await db.query('UPDATE job_posts SET province_code=$2,ward_code=$3 WHERE job_id=$1',[j.job_id,p,w]);
+  const j=await create(),suffix=require('node:crypto').randomBytes(5).toString('hex'),p='D06P'+suffix,w='D06W'+suffix;
   try {
+    await db.query("INSERT INTO administrative_provinces(province_code,name,source_version) VALUES($1,'D06 fixture','TEST_ONLY')",[p]);
+    await db.query("INSERT INTO administrative_wards(ward_code,province_code,name,source_version) VALUES($1,$2,'D06 fixture','TEST_ONLY')",[w,p]);
+    await db.query('UPDATE job_posts SET province_code=$2,ward_code=$3 WHERE job_id=$1',[j.job_id,p,w]);
     await db.query('UPDATE job_categories SET is_active=false WHERE category_id=$1',[category.category_id]);await db.query('UPDATE administrative_wards SET is_active=false WHERE ward_code=$1',[w]);
     const r=await edit(j.job_id,{title:'Giữ dữ liệu cũ',category_id:category.category_id});assert.equal(r.status,200);assert.equal(r.body.data.province_code,p);assert.equal(r.body.data.ward_code,w);assert.deepEqual(r.body.data.time_slots,j.time_slots);
     const old=await history(j.job_id);assert.equal((await edit(j.job_id,{province_code:p,ward_code:w})).body.error.code,'INVALID_LOCATION');assert.deepEqual(await history(j.job_id),old);
     await db.query('UPDATE administrative_wards SET is_active=true WHERE ward_code=$1',[w]);await db.query('UPDATE administrative_provinces SET is_active=false WHERE province_code=$1',[p]);assert.equal((await edit(j.job_id,{province_code:p,ward_code:w})).body.error.code,'INVALID_LOCATION');
-  }finally{await db.query('UPDATE job_categories SET is_active=true WHERE category_id=$1',[category.category_id]);}
+  }finally{
+    await db.query('UPDATE job_categories SET is_active=true WHERE category_id=$1',[category.category_id]);
+    await db.query('UPDATE job_posts SET province_code=$2,ward_code=$3 WHERE job_id=$1',[j.job_id,j.province_code,j.ward_code]);
+    await db.query('DELETE FROM administrative_wards WHERE ward_code=$1 AND province_code=$2',[w,p]);
+    await db.query("DELETE FROM administrative_provinces WHERE province_code=$1 AND source_version='TEST_ONLY'",[p]);
+  }
 });
 test('D06 legacy content edits preserve empty schedule/null codes and can add explicit schedule later',async()=>{
   const j=await create();await db.query('DELETE FROM job_time_slots WHERE job_id=$1',[j.job_id]);await db.query("UPDATE job_posts SET schedule_type=NULL,schedule_start_date=NULL,province_code=NULL,ward_code=NULL,city='Legacy city' WHERE job_id=$1",[j.job_id]);

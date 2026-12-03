@@ -196,6 +196,8 @@ Các giá trị trong dấu `<...>` là placeholder, không phải thông tin x�
 
 ### 6.4. Cài dependency, migration và chạy Backend
 
+**Cấu hình hiện hành (02/12/2026):** dùng `DEMO_AUTO_APPROVE_JOBS=false`, khởi động lại backend sau khi đổi cờ. Tin mới phải chờ Admin duyệt trước khi công khai, gợi ý hoặc nhận đơn; không tự đổi trạng thái các tin đã duyệt. Yêu cầu này thay thế việc bật chế độ demo trước đây; `render.yaml` cũng giữ cờ `false`.
+
 **Chế độ trải nghiệm QR (ngoại lệ demo, 27/11/2026):** trong `backend/.env`, đặt `DEMO_AUTO_APPROVE_JOBS=true` và `DEMO_MODERATOR_USER_ID=<ID tài khoản ADMIN ACTIVE>`, sau đó khởi động lại backend. Tin **mới tạo hợp lệ** được tự duyệt cùng giao dịch lưu tin/ca, lưu Admin được cấu hình và thời điểm duyệt. Client không được gửi trạng thái/actor duyệt. Tin chờ duyệt cũ giữ nguyên; sửa tin vẫn về PENDING theo BR46. Xác thực, khóa tài khoản, quyền, validation, điều kiện ca tương lai/công khai/Matching/ứng tuyển tiếp tục được áp dụng. Không cần migration hay chạy script duyệt hàng loạt.
 
 Đặt `DEMO_AUTO_APPROVE_JOBS=false` và khởi động lại backend để trở về kiểm duyệt thủ công cho tin tạo sau đó. Tùy chọn mặc định tắt; không thay đổi trạng thái các tin đã tạo. Nếu ID Admin thiếu/không hợp lệ hoặc tài khoản không còn hoạt động, chế độ demo không tự gán một người duyệt khác.

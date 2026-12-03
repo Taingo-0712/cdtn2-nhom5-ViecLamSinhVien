@@ -41,7 +41,8 @@ test('D07: contract query shapes and keyword filtering',async()=>{
   const valid=['keyword=ban','salary_min=0&salary_unit=HOUR','locations=[]','date_from=2026-11-24&date_to=2026-11-25&time_from=22:00&time_to=02:00'];
   for(const q of valid) assert.doesNotThrow(()=>jobQuery(new URLSearchParams(q)));
   for(const q of ['date_from=2026-02-30&date_to=2026-03-01','locations=[]&city=HaNoi','salary_min=20&salary_max=10&salary_unit=HOUR','time_from=24:00&time_to=02:00&day_of_week=7','locations='+encodeURIComponent(JSON.stringify([{province_code:'01',ward_codes:['00004','00004']}]))]) assert.throws(()=>jobQuery(new URLSearchParams(q)));
-  const r=await get('/api/jobs?keyword=ban');assert.equal(r.status,200);assert.deepEqual(r.body.data,[]);
+  const r=await get('/api/jobs?keyword=ban');assert.equal(r.status,200);assert.deepEqual(r.body.data.map(job=>job.job_id),['303','301']);
+  const accented=await get('/api/jobs?keyword='+encodeURIComponent('bán'));assert.deepEqual(accented.body.data.map(job=>job.job_id),r.body.data.map(job=>job.job_id));
 });
 test('D01: weekly effective dates, exact start boundary, Sunday night and future opportunities',()=>{
   const now=new Date('2026-11-29T15:00:00Z'); // Sunday 22:00 Vietnam
