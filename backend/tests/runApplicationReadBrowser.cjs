@@ -2,14 +2,16 @@
 const {once}=require('node:events'),{spawn}=require('node:child_process'),fs=require('node:fs/promises'),path=require('node:path');
 const {chromium}=require('playwright');
 const {openApplicationFixture,pdfBytes}=require('./helpers/applicationFixture');
+const {openLifecycleFixture}=require('./helpers/lifecycleFixture');
 const {applicationService}=require('../src/services/applicationService');
+const {workflowService}=require('../src/services/workflowService');
 const {createApp}=require('../src/app'),{SECRET}=require('./helpers/registrationFixture');
 const {hashPassword}=require('../src/services/authService');
 async function runApplicationReadBrowser({inspect,scenario='read'}={}) {
   if(process.env.NODE_ENV!=='test')throw Error('D09 browser runner requires NODE_ENV=test.');
   let fixture,server,vite,browser,page;const extra=[];
   try {
-    fixture=await openApplicationFixture();const f=fixture,password='FixtureD09!2026',hash=await hashPassword(password);
+    fixture=await (['student','lifecycle'].includes(scenario)?openLifecycleFixture():openApplicationFixture());const f=fixture,password='FixtureD09!2026',hash=await hashPassword(password);
     f.other=(await f.db.query("INSERT INTO users(email,password_hash,role) VALUES($1,$2,'EMPLOYER') RETURNING *",['d09-browser-'+Date.now()+'@example.invalid',hash])).rows[0];extra.push(f.other.user_id);
     await f.db.query("INSERT INTO employer_profiles(user_id,display_name) VALUES($1,'D09 Other employer')",[f.other.user_id]);
     await f.db.query('UPDATE users SET password_hash=$1 WHERE user_id=ANY($2::bigint[])',[hash,[f.a.user_id,f.b.user_id,f.owner.user_id,f.admin.user_id]]);
@@ -42,14 +44,26 @@ async function runApplicationReadBrowser({inspect,scenario='read'}={}) {
       f.studentRejected=(await service.apply(claims(f.a),f.ids.day,await f.slots(f.ids.day))).data;
       await service.decide(claims(f.owner),f.studentRejected.application_id,{status:'REJECTED'});
       f.studentExpired=(await service.apply(claims(f.a),f.ids.monday,await f.slots(f.ids.monday))).data;
-      await f.db.query("UPDATE applications SET status='JOB_EXPIRED' WHERE application_id=$1",[f.studentExpired.application_id]);
-      await f.db.query("UPDATE job_posts SET status='EXPIRED' WHERE job_id=$1",[f.ids.monday]);
+      await f.db.query("UPDATE job_posts SET schedule_end_date='2099-01-31' WHERE job_id=$1",[f.ids.monday]);
+      await workflowService({db:f.db,clock:async()=>new Date('2100-01-01T00:00Z')}).reconcile(f.ids.monday);
       f.studentCancelled=(await service.apply(claims(f.a),f.ids.any,await f.slots(f.ids.any))).data;
       await service.decide(claims(f.owner),f.studentCancelled.application_id,{status:'APPROVED'});
-      await f.db.query("UPDATE applications SET status='JOB_CANCELLED',status_before_cancel='APPROVED' WHERE application_id=$1",[f.studentCancelled.application_id]);
-      await f.db.query("UPDATE job_posts SET status='CANCELLED',cancelled_at=now(),cancel_reason='D11 NTD hủy lịch tuyển dụng' WHERE job_id=$1",[f.ids.any]);
+      await workflowService({db:f.db}).changeStatus(claims(f.owner),f.ids.any,{status:'CANCELLED',cancel_reason:'D11 NTD hủy lịch tuyển dụng'});
       await service.decide(claims(f.owner),f.mixedApp,{status:'APPROVED',confirm_late_approval:true});
-      await f.db.query("UPDATE job_posts SET status='FILLED' WHERE job_id=$1",[f.mixedJob]);
+      await workflowService({db:f.db}).changeStatus(claims(f.owner),f.mixedJob,{status:'FILLED'});
+    }
+    if(scenario==='lifecycle') {
+      f.lifecycle={};
+      for(const name of ['close','cancel','none','today','auto']) {
+        const date=name==='today'?new Date(Date.now()+7*3600000).toISOString().slice(0,10):'2099-01-04';
+        const job=await f.job('D12 '+name,{type:'ONE_TIME',slots:[{start_at:date+'T22:00+07',end_at:(name==='today'?date:'2099-01-04')+'T23:00+07'}]});
+        f.lifecycle[name]={id:job,title:'D12 '+name};
+        if(['close','cancel','auto'].includes(name)) {
+          const row=(await service.apply(claims(f.a),job,await f.slots(job))).data;
+          f.lifecycle[name].application=row.application_id;
+          if(name!=='close')await service.decide(claims(f.owner),row.application_id,{status:'APPROVED'});
+        }
+      }
     }
     const app=createApp({authDb:f.db,locationDb:f.db,jwtSecret:SECRET,probe:async()=>{},cvStorage:f.storage,corsOrigin:'http://localhost:5188'});
     server=app.listen(8100,'127.0.0.1');await once(server,'listening');
@@ -57,7 +71,8 @@ async function runApplicationReadBrowser({inspect,scenario='read'}={}) {
     vite=spawn(process.execPath,[path.join(frontend,'node_modules/vite/bin/vite.js'),'--host','127.0.0.1','--port','5188','--strictPort'],{cwd:frontend,env:{...process.env,VITE_API_BASE_URL:'http://localhost:8100'},stdio:'pipe',windowsHide:true});
     await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Vite did not start.')),15000);vite.stdout.on('data',chunk=>{if(String(chunk).includes('http://127.0.0.1:5188')){clearTimeout(timer);resolve();}});vite.once('exit',code=>{clearTimeout(timer);reject(Error('Vite exited: '+code));});});
     browser=await chromium.launch({channel:'msedge',headless:true});page=await browser.newPage();page.setDefaultTimeout(10000);
-    const run=eval('('+await fs.readFile(path.join(frontend,scenario==='student'?'tests/studentApplications.playwright.js':scenario==='decision'?'tests/applicationDecision.playwright.js':'tests/applicationRead.playwright.js'),'utf8')+')');
+    const script={student:'studentApplications',decision:'applicationDecision',lifecycle:'jobLifecycle',read:'applicationRead'}[scenario];
+    const run=eval('('+await fs.readFile(path.join(frontend,`tests/${script}.playwright.js`),'utf8')+')');
     return await run(page,{base:'http://localhost:5188',api:'http://localhost:8100',fixture:f,password,pdf:pdfBytes('D09 browser')},{inspect});
   }catch(error){if(page)console.error((await page.locator('main').innerText().catch(()=>'' )).slice(-1600));throw error;}
   finally {
@@ -73,4 +88,4 @@ async function runApplicationReadBrowser({inspect,scenario='read'}={}) {
   }
 }
 module.exports={runApplicationReadBrowser};
-if(require.main===module)runApplicationReadBrowser({scenario:process.argv.includes('--student')?'student':process.argv.includes('--decision')?'decision':'read'}).then(result=>console.log(JSON.stringify(result))).catch(error=>{console.error(error.stack);process.exitCode=1;});
+if(require.main===module)runApplicationReadBrowser({scenario:process.argv.includes('--lifecycle')?'lifecycle':process.argv.includes('--student')?'student':process.argv.includes('--decision')?'decision':'read'}).then(result=>console.log(JSON.stringify(result))).catch(error=>{console.error(error.stack);process.exitCode=1;});

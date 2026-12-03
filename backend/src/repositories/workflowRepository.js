@@ -1,0 +1,34 @@
+'use strict';
+function workflowRepository(db) {
+  return {
+    // Lock first, then read the joined job/slots with a fresh READ COMMITTED
+    // snapshot. A concurrent schedule edit must not leave stale bounds.
+    async lockJob(id) {await db.query('SELECT job_id FROM job_posts WHERE job_id=$1 FOR UPDATE',[id]);},
+    async lockApplications(id) {
+      return (await db.query('SELECT * FROM applications WHERE job_id=$1 ORDER BY application_id FOR UPDATE',[id])).rows;
+    },
+    async selectedSlots(id) {
+      return (await db.query('SELECT application_id,job_slot_id FROM application_selected_slots WHERE application_id IN (SELECT application_id FROM applications WHERE job_id=$1)',[id])).rows;
+    },
+    async candidates(after,size) {
+      return (await db.query(`SELECT job_id FROM job_posts j WHERE job_id>$1 AND status='RECRUITING'
+        AND (schedule_type='ONE_TIME' OR schedule_type='WEEKLY' AND schedule_end_date IS NOT NULL)
+        AND EXISTS(SELECT 1 FROM job_time_slots s WHERE s.job_id=j.job_id)
+        ORDER BY job_id LIMIT $2`,[after,size])).rows;
+    },
+    async status(id,status,now,reason=null) {
+      return (await db.query(`UPDATE job_posts SET status=$2::varchar,updated_at=$3::timestamptz,
+        completed_at=CASE WHEN $2='COMPLETED' THEN $3::timestamptz ELSE NULL END,
+        cancelled_at=CASE WHEN $2='CANCELLED' THEN $3::timestamptz ELSE NULL END,
+        cancel_reason=CASE WHEN $2='CANCELLED' THEN $4 ELSE NULL END
+        WHERE job_id=$1 RETURNING job_id,status,completed_at,cancelled_at,cancel_reason,updated_at`,[id,status,now,reason])).rows[0];
+    },
+    async cancel(row) {
+      await db.query("UPDATE applications SET status_before_cancel=status,status='JOB_CANCELLED' WHERE application_id=$1",[row.application_id]);
+    },
+    async notify(row,message,now) {
+      await db.query('INSERT INTO notifications(application_id,recipient_id,message,created_at) VALUES($1,$2,$3,$4)',[row.application_id,row.student_id,message,now]);
+    },
+  };
+}
+module.exports={workflowRepository};

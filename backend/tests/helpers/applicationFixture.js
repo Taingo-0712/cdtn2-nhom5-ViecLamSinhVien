@@ -24,8 +24,8 @@ async function ensureOptionalCv(db) {
     await c.query('COMMIT');
   } catch(e){await c.query('ROLLBACK');throw e;}finally{c.release();}
 }
-async function openApplicationFixture() {
-  const f=await openAvailabilityFixture();let root;const close=f.close;
+async function openApplicationFixture(options) {
+  const f=await openAvailabilityFixture(options);let root;const close=f.close;
   f.close=async()=>{
     try {
       await f.db.query('DELETE FROM notifications WHERE application_id IN (SELECT application_id FROM applications WHERE student_id=ANY($1::bigint[]))',[[f.a.user_id,f.b.user_id]]);

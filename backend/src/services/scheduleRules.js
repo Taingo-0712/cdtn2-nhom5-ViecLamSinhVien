@@ -98,4 +98,30 @@ function validateAvailability(input) {
   }
   return slots;
 }
-module.exports={validateSchedule,matchesSchedule,validDate,validateAvailability,weeklyRange};
+const vietnamDate=value=>new Date(new Date(value).getTime()+7*3600000).toISOString().slice(0,10);
+// Bounds use actual occurrences, including the end of an overnight final shift.
+// A missing bound stays unknown; legacy free text is never interpreted as a date.
+function lifecycleBounds(job) {
+  if(!job.time_slots.length)return {firstStart:null,lastEnd:null};
+  if(job.schedule_type==='ONE_TIME')return {
+    firstStart:new Date(Math.min(...job.time_slots.map(s=>Date.parse(s.start_at)))),
+    lastEnd:new Date(Math.max(...job.time_slots.map(s=>Date.parse(s.end_at)))),
+  };
+  if(job.schedule_type!=='WEEKLY' || !job.schedule_start_date)return {firstStart:null,lastEnd:null};
+  const starts=[],ends=[];
+  for(const slot of job.time_slots) {
+    const first=new Date(job.schedule_start_date+'T00:00:00Z');
+    first.setUTCDate(first.getUTCDate()+(slot.day_of_week-(first.getUTCDay()||7)+7)%7);
+    const date=first.toISOString().slice(0,10);
+    if(job.schedule_end_date && date>job.schedule_end_date)continue;
+    starts.push(Date.parse(date+'T'+slot.start_time+':00+07:00'));
+    if(job.schedule_end_date) {
+      const last=new Date(job.schedule_end_date+'T00:00:00Z');
+      last.setUTCDate(last.getUTCDate()-((last.getUTCDay()||7)-slot.day_of_week+7)%7);
+      const [a,b]=weeklyRange(slot);
+      ends.push(Date.parse(last.toISOString().slice(0,10)+'T'+slot.start_time+':00+07:00')+(b-a)*MINUTE);
+    }
+  }
+  return {firstStart:starts.length?new Date(Math.min(...starts)):null,lastEnd:ends.length?new Date(Math.max(...ends)):null};
+}
+module.exports={validateSchedule,matchesSchedule,validDate,validateAvailability,weeklyRange,lifecycleBounds,vietnamDate};
