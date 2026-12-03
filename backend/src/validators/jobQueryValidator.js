@@ -26,7 +26,7 @@ function jobQuery(params) {
   for (const [key,values] of [['salary_unit',['HOUR','DAY','SHIFT','MONTH']],['status',['RECRUITING','FILLED','COMPLETED','EXPIRED','CANCELLED']],['schedule_type',['WEEKLY','ONE_TIME']]])
     if (q[key] !== undefined && !values.includes(q[key])) invalid();
   if (q.day_of_week !== undefined && !/^[1-7]$/.test(q.day_of_week)) invalid();
-  for (const key of ['date_from','date_to']) if (q[key] !== undefined && (!/^\d{4}-\d{2}-\d{2}$/.test(q[key]) || Number.isNaN(Date.parse(q[key])) || new Date(q[key]).toISOString().slice(0,10)!==q[key])) invalid();
+  for (const key of ['date_from','date_to']) if (q[key] !== undefined && (!/^\d{4}-\d{2}-\d{2}$/.test(q[key]) || q[key]<'0001-01-01' || Number.isNaN(Date.parse(q[key])) || new Date(q[key]).toISOString().slice(0,10)!==q[key])) invalid();
   if (!!q.date_from !== !!q.date_to || (q.date_from && q.date_from>q.date_to)) invalid();
   for (const key of ['time_from','time_to']) if (q[key] !== undefined && !/^([01]\d|2[0-3]):[0-5]\d$/.test(q[key])) invalid();
   if (!!q.time_from !== !!q.time_to || (q.time_from && (!q.day_of_week && !q.date_from || q.time_from===q.time_to))) invalid();

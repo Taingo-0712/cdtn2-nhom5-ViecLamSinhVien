@@ -1,7 +1,8 @@
 'use strict';
-// Shared job DTOs; public read adapter remains in the D01 test harness.
+// Shared public and employer job DTOs.
 // Employer management reads are mounted separately; no legacy writes.
 const iso=value=>value ? new Date(value).toISOString() : null;
+const {ApiError}=require('../middleware/errorHandler');
 function summary(row) {
   return {
     job_id:row.job_id, employer:{user_id:row.employer_id,display_name:row.display_name,logo_url:row.logo_url},
@@ -16,20 +17,40 @@ function summary(row) {
 function detail(row) { return {...summary(row),description:row.description,schedule_mode:row.schedule_mode,time_slots:row.time_slots,cancel_reason:row.status==='CANCELLED'?row.cancel_reason:null}; }
 function jobRepository(db) {
   return {
-    async read() {
-      // Repeatable snapshot for jobs+slots; callers own a single pg client/transaction.
+    async validateLocations(groups) {
+      if(!groups?.length)return;
+      const {rows:[row]}=await db.query(`SELECT NOT EXISTS (
+        SELECT 1 FROM jsonb_to_recordset($1::jsonb) AS g(province_code text,ward_codes jsonb)
+        WHERE NOT EXISTS (SELECT 1 FROM administrative_provinces p WHERE p.province_code=g.province_code AND p.is_active)
+        OR EXISTS (SELECT 1 FROM jsonb_array_elements_text(g.ward_codes) AS code(value)
+          WHERE NOT EXISTS (SELECT 1 FROM administrative_wards w WHERE w.ward_code=code.value AND w.province_code=g.province_code AND w.is_active))
+      ) AS valid`,[JSON.stringify(groups)]);
+      if(!row.valid)throw new ApiError(400,'INVALID_QUERY','Địa bàn tìm kiếm không hợp lệ.');
+    },
+    async read(q={}) {
+      // One statement keeps jobs, owner visibility, slots and stable ordering in
+      // the same snapshot, including when the adapter receives a pg Pool.
       const {rows:jobs}=await db.query(`SELECT j.*,j.job_id::text,j.employer_id::text,j.category_id::text,
-        j.schedule_start_date::text,j.schedule_end_date::text,e.display_name,e.logo_url,
-        c.name AS category_name,u.role AS employer_role,u.account_status
+        j.schedule_start_date::text,j.schedule_end_date::text,e.display_name,
+        CASE WHEN e.logo_storage_key IS NOT NULL THEN '/api/employers/' || e.user_id || '/logo' ELSE NULL END AS logo_url,
+        c.name AS category_name,u.role AS employer_role,u.account_status,
+        COALESCE((SELECT jsonb_agg(CASE WHEN j.schedule_type='ONE_TIME' THEN
+          jsonb_build_object('job_slot_id',s.job_slot_id::text,'start_at',s.start_at,'end_at',s.end_at)
+          ELSE jsonb_build_object('job_slot_id',s.job_slot_id::text,'day_of_week',s.day_of_week,'start_time',to_char(s.start_time,'HH24:MI'),'end_time',to_char(s.end_time,'HH24:MI')) END
+          ORDER BY s.day_of_week,s.start_time,s.start_at,s.job_slot_id) FROM job_time_slots s WHERE s.job_id=j.job_id),'[]'::jsonb) AS time_slots
         FROM job_posts j JOIN employer_profiles e ON e.user_id=j.employer_id
         JOIN users u ON u.user_id=j.employer_id JOIN job_categories c USING(category_id)
-        ORDER BY j.created_at DESC,j.job_id DESC`);
-      const {rows:slots}=await db.query(`SELECT job_id::text,job_slot_id::text,day_of_week,
-        to_char(start_time,'HH24:MI') AS start_time,to_char(end_time,'HH24:MI') AS end_time,start_at,end_at
-        FROM job_time_slots ORDER BY day_of_week,start_time,start_at,job_slot_id`);
-      return jobs.map(job=>({...job,time_slots:slots.filter(s=>s.job_id===job.job_id).map(s=>job.schedule_type==='ONE_TIME'
-        ? {job_slot_id:s.job_slot_id,start_at:iso(s.start_at),end_at:iso(s.end_at)}
-        : {job_slot_id:s.job_slot_id,day_of_week:s.day_of_week,start_time:s.start_time,end_time:s.end_time})}));
+        WHERE ($1::bigint IS NULL OR j.category_id=$1)
+          AND ($2::text IS NULL OR j.salary_unit=$2)
+          AND ($3::numeric IS NULL OR j.salary_max >= $3)
+          AND ($4::numeric IS NULL OR j.salary_min <= $4)
+          AND ($5::jsonb IS NULL OR $5::jsonb='[]'::jsonb OR EXISTS (
+            SELECT 1 FROM jsonb_to_recordset($5::jsonb) AS g(province_code text,ward_codes jsonb)
+            WHERE j.province_code=g.province_code AND (g.ward_codes='[]'::jsonb OR g.ward_codes ? j.ward_code)))
+          AND ($6::text IS NULL OR (j.status=$6 AND j.moderation_status='APPROVED' AND u.role='EMPLOYER' AND u.account_status='ACTIVE'))
+        ORDER BY j.created_at DESC,j.job_id DESC`,[q.category_id??null,q.salary_unit??null,q.salary_min??null,q.salary_max??null,q.locations?JSON.stringify(q.locations):null,q.page!==undefined?(q.status||'RECRUITING'):null]);
+      return jobs.map(job=>({...job,time_slots:job.time_slots.map(s=>job.schedule_type==='ONE_TIME'
+        ? {...s,start_at:iso(s.start_at),end_at:iso(s.end_at)} : s)}));
     },
   };
 }

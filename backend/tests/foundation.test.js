@@ -42,11 +42,11 @@ test('Health thất bại trả 503 và không lộ lỗi DB (probe giả lập)
   });
 });
 
-test('Chưa mount API các đợt sau hoặc route xác minh NTD', async () => {
+test('D07 mở API-09, vẫn chặn query bypass và route xác minh NTD', async () => {
   await withServer(async () => {}, async base => {
-    for (const [method, route] of [['GET', '/api/jobs'],
-      ['GET','/api/jobs?preview=true&internal=true'],
-      ['GET', '/api/admin/employers']]) {
+    const list=await fetch(base+'/api/jobs');assert.equal(list.status,200);assert.ok(Array.isArray((await list.json()).data));
+    const invalid=await fetch(base+'/api/jobs?preview=true&internal=true');assert.equal(invalid.status,400);assert.equal((await invalid.json()).error.code,'INVALID_QUERY');
+    for (const [method, route] of [['GET', '/api/admin/employers']]) {
       const res = await fetch(base + route, { method });
       assert.equal(res.status, 404);
       assert.equal((await res.json()).error.code, 'NOT_FOUND');

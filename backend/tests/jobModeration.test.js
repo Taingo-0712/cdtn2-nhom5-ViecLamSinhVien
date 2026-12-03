@@ -42,7 +42,7 @@ before(async()=>{
   server=registrationApp(db).listen(0,'127.0.0.1');await once(server,'listening');base='http://127.0.0.1:'+server.address().port;
   // API-09 adapter is exercised in isolation until D07 completes advanced filters.
   // Every row comes from real SQL; there are no mocked moderation results.
-  const app=express(),controller=jobController(jobService({read:async()=>Promise.all(ids.map(detail))}));
+  const app=express(),controller=jobController(jobService({validateLocations:async()=>{},read:async()=>Promise.all(ids.map(detail))}));
   app.get('/api/jobs',controller.list);app.use(errorHandler);
   publicServer=app.listen(0,'127.0.0.1');await once(publicServer,'listening');publicBase='http://127.0.0.1:'+publicServer.address().port;
 });

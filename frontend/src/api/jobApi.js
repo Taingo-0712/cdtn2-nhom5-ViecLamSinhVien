@@ -10,9 +10,8 @@ export function getEmployerJobs({page=1,size=20,status,moderation_status}={},opt
   if (moderation_status) query.set('moderation_status',moderation_status);
   return httpClient('/api/employer/jobs?'+query,options);
 }
-export function getJobs({page=1,size=6,status,signal}={}) {
-  const query=new URLSearchParams({page:String(page),size:String(size)});
-  if (status) query.set('status',status);
+export function getJobs({params=new URLSearchParams(),signal}={}) {
+  const query=new URLSearchParams(params);
   return httpClient(`/api/jobs?${query}`,{signal});
 }
 export async function getJobById(jobId,{signal}={}) {

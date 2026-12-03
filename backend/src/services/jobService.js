@@ -6,10 +6,14 @@ const {validateSchedule,matchesSchedule}=require('./scheduleRules');
 function jobService(repository) {
   return {
     async list(q) {
-      // D07 will implement full query evaluation. Do not silently ignore filters.
-      if (Object.keys(q).some(key=>!['page','size','status','schedule_type','day_of_week','time_from','time_to','date_from','date_to'].includes(key)))
-        throw new ApiError(400,'INVALID_QUERY','Bộ lọc nâng cao chưa sẵn sàng trong bản kiểm thử nền.');
-      const all=(await repository.read()).filter(job=>eligibleForList(job,q.status) && matchesSchedule(job,q));
+      await repository.validateLocations(q.locations);
+      const jobs=await repository.read(q);
+      const now=new Date();
+      // C-collation PostgreSQL databases do not fold Vietnamese uppercase.
+      const keyword=q.keyword?.toLocaleLowerCase('vi'),city=q.city?.toLocaleLowerCase('vi');
+      const all=jobs.filter(job=>eligibleForList(job,q.status,now) &&
+        (!keyword || job.title.toLocaleLowerCase('vi').includes(keyword) || job.description.toLocaleLowerCase('vi').includes(keyword)) &&
+        (!city || job.city.toLocaleLowerCase('vi')===city) && matchesSchedule(job,q));
       return {data:all.slice((q.page-1)*q.size,q.page*q.size).map(summary),meta:{page:q.page,size:q.size,total_elements:all.length,total_pages:Math.ceil(all.length/q.size)}};
     },
     async detail(id) {

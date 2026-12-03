@@ -37,11 +37,11 @@ test('D01 PostgreSQL + HTTP: IDs, pagination, duplicate/unknown query, GET body 
   for(const path of ['/api/jobs','/api/jobs/301']){const r=await get(path,{headers:{Authorization:'Bearer invalid'}});assert.equal(r.status,401);assert.equal(r.body.error.code,'INVALID_TOKEN');}
   const http=require('node:http');await new Promise((resolve,reject)=>{const req=http.request(base+'/api/jobs',{method:'GET',headers:{'Content-Length':'2'}},res=>{assert.equal(res.statusCode,400);res.resume();res.on('end',resolve);});req.on('error',reject);req.end('{}');});
 });
-test('D01: contract query shapes validated; advanced filtering explicitly deferred, never silently ignored',async()=>{
+test('D07: contract query shapes and keyword filtering',async()=>{
   const valid=['keyword=ban','salary_min=0&salary_unit=HOUR','locations=[]','date_from=2026-11-24&date_to=2026-11-25&time_from=22:00&time_to=02:00'];
   for(const q of valid) assert.doesNotThrow(()=>jobQuery(new URLSearchParams(q)));
   for(const q of ['date_from=2026-02-30&date_to=2026-03-01','locations=[]&city=HaNoi','salary_min=20&salary_max=10&salary_unit=HOUR','time_from=24:00&time_to=02:00&day_of_week=7','locations='+encodeURIComponent(JSON.stringify([{province_code:'01',ward_codes:['00004','00004']}]))]) assert.throws(()=>jobQuery(new URLSearchParams(q)));
-  const r=await get('/api/jobs?keyword=ban');assert.equal(r.status,400);assert.equal(r.body.error.code,'INVALID_QUERY');
+  const r=await get('/api/jobs?keyword=ban');assert.equal(r.status,200);assert.deepEqual(r.body.data,[]);
 });
 test('D01: weekly effective dates, exact start boundary, Sunday night and future opportunities',()=>{
   const now=new Date('2026-11-29T15:00:00Z'); // Sunday 22:00 Vietnam
