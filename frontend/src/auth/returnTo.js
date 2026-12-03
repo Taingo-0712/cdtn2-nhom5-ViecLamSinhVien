@@ -10,7 +10,7 @@ export function safeReturnTo(value, role) {
     return '/' + (search.size ? '?' + search : '');
   }
   if (url.pathname === roleHome[role] && !url.search) return url.pathname;
-  if (role === 'STUDENT' && url.pathname==='/student/availability' && !url.search) return url.pathname;
+  if (role === 'STUDENT' && ['/student/availability','/student/notifications'].includes(url.pathname) && !url.search) return url.pathname;
   const studentApplication=/^\/student\/applications(?:\/([1-9]\d{0,18}))?$/.exec(url.pathname);
   if(role==='STUDENT' && studentApplication && (!studentApplication[1] || BigInt(studentApplication[1])<=9223372036854775807n) && !url.search)return url.pathname;
   if (role === 'STUDENT' && url.pathname==='/student/recommendations') {

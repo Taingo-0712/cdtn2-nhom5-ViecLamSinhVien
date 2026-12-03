@@ -19,4 +19,17 @@ function reviewInput(body) {
     throw new ApiError(400,'VALIDATION_ERROR','Chọn điểm nguyên từ 1 đến 5; nhận xét tối đa 2000 ký tự.');
   return {rating:body.rating,comment:body.comment??null};
 }
-module.exports={jobStatusInput,reviewInput};
+function notificationQuery(params) {
+  const q={},invalid=()=>{throw new ApiError(400,'INVALID_QUERY','Chỉ nhận page nguyên dương và size từ 1 đến 100.');};
+  for(const [key,value] of params) {
+    if(!['page','size'].includes(key) || Object.hasOwn(q,key) || /[\x00-\x1f\x7f]/.test(value))invalid();
+    q[key]=value.trim();
+  }
+  for(const [key,fallback,max] of [['page',1,Number.MAX_SAFE_INTEGER],['size',20,100]]) {
+    if(q[key]!==undefined && (!/^[1-9]\d*$/.test(q[key]) || !Number.isSafeInteger(Number(q[key])) || Number(q[key])>max))invalid();
+    q[key]=Number(q[key]??fallback);
+  }
+  if(!Number.isSafeInteger((q.page-1)*q.size))invalid();
+  return q;
+}
+module.exports={jobStatusInput,reviewInput,notificationQuery};
