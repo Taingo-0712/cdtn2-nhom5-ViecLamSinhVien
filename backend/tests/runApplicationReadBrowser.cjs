@@ -36,13 +36,28 @@ async function runApplicationReadBrowser({inspect,scenario='read'}={}) {
       await historical('weeklyLateApp',{start:'2000-01-01'});
       f.legacyApp=(await service.apply(claims(f.a),f.ids.legacy,[])).data.application_id;
     }
+    if(scenario==='student') {
+      f.studentCv=(await service.apply(claims(f.a),f.ids.night,await f.slots(f.ids.night),{buffer:pdfBytes('D11 browser'),mimetype:'application/pdf',originalname:'CV sinh viên.pdf'})).data;
+      await service.decide(claims(f.owner),f.studentCv.application_id,{status:'APPROVED'});
+      f.studentRejected=(await service.apply(claims(f.a),f.ids.day,await f.slots(f.ids.day))).data;
+      await service.decide(claims(f.owner),f.studentRejected.application_id,{status:'REJECTED'});
+      f.studentExpired=(await service.apply(claims(f.a),f.ids.monday,await f.slots(f.ids.monday))).data;
+      await f.db.query("UPDATE applications SET status='JOB_EXPIRED' WHERE application_id=$1",[f.studentExpired.application_id]);
+      await f.db.query("UPDATE job_posts SET status='EXPIRED' WHERE job_id=$1",[f.ids.monday]);
+      f.studentCancelled=(await service.apply(claims(f.a),f.ids.any,await f.slots(f.ids.any))).data;
+      await service.decide(claims(f.owner),f.studentCancelled.application_id,{status:'APPROVED'});
+      await f.db.query("UPDATE applications SET status='JOB_CANCELLED',status_before_cancel='APPROVED' WHERE application_id=$1",[f.studentCancelled.application_id]);
+      await f.db.query("UPDATE job_posts SET status='CANCELLED',cancelled_at=now(),cancel_reason='D11 NTD hủy lịch tuyển dụng' WHERE job_id=$1",[f.ids.any]);
+      await service.decide(claims(f.owner),f.mixedApp,{status:'APPROVED',confirm_late_approval:true});
+      await f.db.query("UPDATE job_posts SET status='FILLED' WHERE job_id=$1",[f.mixedJob]);
+    }
     const app=createApp({authDb:f.db,locationDb:f.db,jwtSecret:SECRET,probe:async()=>{},cvStorage:f.storage,corsOrigin:'http://localhost:5188'});
     server=app.listen(8100,'127.0.0.1');await once(server,'listening');
     const frontend=path.resolve(__dirname,'../../frontend');
     vite=spawn(process.execPath,[path.join(frontend,'node_modules/vite/bin/vite.js'),'--host','127.0.0.1','--port','5188','--strictPort'],{cwd:frontend,env:{...process.env,VITE_API_BASE_URL:'http://localhost:8100'},stdio:'pipe',windowsHide:true});
     await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error('Vite did not start.')),15000);vite.stdout.on('data',chunk=>{if(String(chunk).includes('http://127.0.0.1:5188')){clearTimeout(timer);resolve();}});vite.once('exit',code=>{clearTimeout(timer);reject(Error('Vite exited: '+code));});});
     browser=await chromium.launch({channel:'msedge',headless:true});page=await browser.newPage();page.setDefaultTimeout(10000);
-    const run=eval('('+await fs.readFile(path.join(frontend,scenario==='decision'?'tests/applicationDecision.playwright.js':'tests/applicationRead.playwright.js'),'utf8')+')');
+    const run=eval('('+await fs.readFile(path.join(frontend,scenario==='student'?'tests/studentApplications.playwright.js':scenario==='decision'?'tests/applicationDecision.playwright.js':'tests/applicationRead.playwright.js'),'utf8')+')');
     return await run(page,{base:'http://localhost:5188',api:'http://localhost:8100',fixture:f,password,pdf:pdfBytes('D09 browser')},{inspect});
   }catch(error){if(page)console.error((await page.locator('main').innerText().catch(()=>'' )).slice(-1600));throw error;}
   finally {
@@ -58,4 +73,4 @@ async function runApplicationReadBrowser({inspect,scenario='read'}={}) {
   }
 }
 module.exports={runApplicationReadBrowser};
-if(require.main===module)runApplicationReadBrowser({scenario:process.argv.includes('--decision')?'decision':'read'}).then(result=>console.log(JSON.stringify(result))).catch(error=>{console.error(error.stack);process.exitCode=1;});
+if(require.main===module)runApplicationReadBrowser({scenario:process.argv.includes('--student')?'student':process.argv.includes('--decision')?'decision':'read'}).then(result=>console.log(JSON.stringify(result))).catch(error=>{console.error(error.stack);process.exitCode=1;});

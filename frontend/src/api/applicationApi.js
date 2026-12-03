@@ -1,4 +1,9 @@
 import {httpClient} from './httpClient.js';
+export function getStudentApplications(filters,options) {
+  const query=new URLSearchParams();
+  for(const [key,value] of Object.entries(filters))if(value!=='')query.set(key,value);
+  return httpClient(`/api/student/applications?${query}`,options);
+}
 export function getJobApplications(jobId,filters,options) {
   const query=new URLSearchParams();
   for(const [key,value] of Object.entries(filters))if(value!=='')query.set(key,value);

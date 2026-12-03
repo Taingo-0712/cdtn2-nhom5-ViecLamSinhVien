@@ -23,15 +23,17 @@ function applicationBody(req,res,next) {
 function applicationRoutes(options) {
   const router=Router(),controller=applicationController(options);
   const authenticate=requireAuth(options);
+  const listQuery=(req,res,next)=>{
+    res.set('Cache-Control','private, no-store');
+    if(req.headers['transfer-encoding'] || req.headers['content-length'] && req.headers['content-length']!=='0')throw new ApiError(400,'INVALID_QUERY','GET không nhận body.');
+    next();
+  };
+  router.get('/student/applications',authenticate,requireRole('STUDENT'),listQuery,controller.listStudent);
   router.patch('/applications/:applicationId/status',authenticate,requireRole('EMPLOYER'),noQuery,(req,res,next)=>{
     if(!req.is('application/json'))throw new ApiError(415,'UNSUPPORTED_MEDIA_TYPE','Yêu cầu dùng JSON.');
     next();
   },json({limit:'4kb'}),controller.decide);
-  router.get('/jobs/:jobId/applications',authenticate,requireRole('EMPLOYER'),(req,res,next)=>{
-    res.set('Cache-Control','private, no-store');
-    if(req.headers['transfer-encoding'] || req.headers['content-length'] && req.headers['content-length']!=='0')throw new ApiError(400,'INVALID_QUERY','GET không nhận body.');
-    next();
-  },controller.list);
+  router.get('/jobs/:jobId/applications',authenticate,requireRole('EMPLOYER'),listQuery,controller.list);
   router.get('/applications/:applicationId',authenticate,noQuery,controller.detail);
   router.get('/applications/:applicationId/cv',authenticate,noQuery,controller.cv);
   router.post('/jobs/:jobId/applications',requireAuth(options),requireRole('STUDENT'),noQuery,(req,res,next)=>{jobId(req.params.jobId);next();},applicationBody,controller.apply);

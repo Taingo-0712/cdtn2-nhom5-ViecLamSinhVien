@@ -11,6 +11,8 @@ export function safeReturnTo(value, role) {
   }
   if (url.pathname === roleHome[role] && !url.search) return url.pathname;
   if (role === 'STUDENT' && url.pathname==='/student/availability' && !url.search) return url.pathname;
+  const studentApplication=/^\/student\/applications(?:\/([1-9]\d{0,18}))?$/.exec(url.pathname);
+  if(role==='STUDENT' && studentApplication && (!studentApplication[1] || BigInt(studentApplication[1])<=9223372036854775807n) && !url.search)return url.pathname;
   if (role === 'STUDENT' && url.pathname==='/student/recommendations') {
     const clean=compatibleJobSearch(url.search);
     for(const key of [...clean.keys()])if(!['category_id','city','locations','page','size'].includes(key))clean.delete(key);

@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {getApplicationCv} from '../../api/applicationApi.js';
 export const applicationStatuses={PENDING:'Chờ xét duyệt',APPROVED:'Đã được duyệt',REJECTED:'Đã bị từ chối',JOB_EXPIRED:'Đơn đã hết hạn',JOB_CANCELLED:'Công việc đã hủy'};
+export const jobStatuses={RECRUITING:'Đang tuyển',FILLED:'Đã đóng tuyển',COMPLETED:'Đã hoàn thành',EXPIRED:'Đã hết hạn',CANCELLED:'Đã hủy'};
 export const applicationDate=value=>new Intl.DateTimeFormat('vi-VN',{dateStyle:'medium',timeStyle:'short',timeZone:'Asia/Ho_Chi_Minh'}).format(new Date(value));
 const days=['Thứ Hai','Thứ Ba','Thứ Tư','Thứ Năm','Thứ Sáu','Thứ Bảy','Chủ nhật'];
 export default function ApplicationContent({application:a,now}) {
@@ -24,6 +25,11 @@ export default function ApplicationContent({application:a,now}) {
     <p><strong>Trạng thái đơn: {applicationStatuses[a.status]}</strong></p>
     <p>Nộp lúc {applicationDate(a.applied_at)}{a.decided_at && <> · Quyết định lúc {applicationDate(a.decided_at)}</>}</p>
     {a.status==='JOB_CANCELLED' && a.status_before_cancel && <p>Trước khi hủy: {applicationStatuses[a.status_before_cancel]}</p>}
+    {a.job?.status==='CANCELLED' && <div className="application-warning">
+      {a.job.cancelled_at && <p>Hủy lúc {applicationDate(a.job.cancelled_at)}</p>}
+      {a.job.cancel_reason && <p>Lý do hủy: {a.job.cancel_reason}</p>}
+      <p>Công việc đã hủy; các ca đăng ký được giữ để xem lịch sử và không còn hiệu lực.</p>
+    </div>}
     <h3>Ca đã đăng ký</h3>
     {!a.selected_slots.length?<p>Tin cũ chưa có lịch ca cấu trúc.</p>:<>
       {a.status==='PENDING' && past && future && <p role="status" className="application-warning">Cảnh báo duyệt muộn: có ca đã bắt đầu và ca còn trong tương lai. Ca đã qua trước khi duyệt sẽ không có hiệu lực.</p>}
