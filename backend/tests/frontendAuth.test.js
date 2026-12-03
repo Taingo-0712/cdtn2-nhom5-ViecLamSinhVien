@@ -28,6 +28,9 @@ test('D02 FE return-to allowlist: đúng role/ID; chặn redirect ngoài, encode
   }
   for(const url of ['/employer/jobs/01/applications','/employer/applications/9223372036854775808','/employer/applications/401?download=true'])assert.equal(safeReturnTo(url,'EMPLOYER'),null);
   assert.equal(safeReturnTo('/admin/users','ADMIN'),'/admin/users');
+  assert.equal(safeReturnTo('/admin/dashboard','ADMIN'),'/admin/dashboard');
+  for(const role of ['STUDENT','EMPLOYER'])assert.equal(safeReturnTo('/admin/dashboard',role),null);
+  assert.equal(safeReturnTo('/admin/dashboard?role=ADMIN','ADMIN'),null);
   for (const role of ['STUDENT','EMPLOYER']) assert.equal(safeReturnTo('/admin/users',role),null);
   assert.equal(safeReturnTo('/admin/users?user_id=1','ADMIN'),null);
   for (const value of ['/employer/profile','/student/profile?user_id=1','/admin/profile']) assert.equal(safeReturnTo(value,'STUDENT'),null);

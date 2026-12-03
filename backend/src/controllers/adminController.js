@@ -6,6 +6,7 @@ const { moderationQuery,moderationInput } = require('../validators/jobModeration
 function adminController(options) {
   const service = adminService(options);
   return {
+    async dashboard(req,res) { res.json({data:await service.dashboard(req.authClaims)}); },
     async listJobs(req,res) { res.json(await service.listJobs(moderationQuery(new URL(req.originalUrl,'http://localhost').searchParams))); },
     async jobDetail(req,res) { res.json({data:await service.jobDetail(jobId(req.params.job_id))}); },
     async moderateJob(req,res) { res.json({data:await service.moderateJob(req.authClaims,jobId(req.params.job_id),moderationInput(req.body))}); },

@@ -4,6 +4,15 @@ const statusFields = 'user_id,role,account_status,locked_at,locked_by,lock_reaso
 function adminRepository(db) {
   const query = (sql,values) => (db || getPool()).query(sql,values);
   return {
+    async dashboardCounts() {
+      // Independent base-table counts cannot multiply jobs by slots/applications.
+      const {rows:[row]} = await query(`SELECT
+        (SELECT count(*) FROM users WHERE role='STUDENT') AS total_students,
+        (SELECT count(*) FROM users WHERE role='EMPLOYER') AS total_employers,
+        (SELECT count(*) FROM job_posts WHERE moderation_status='PENDING') AS pending_jobs,
+        (SELECT count(*) FROM applications) AS total_applications`);
+      return Object.fromEntries(Object.entries(row).map(([key,value])=>[key,Number(value)]));
+    },
     async listJobs({moderation_status,status,page,size}) {
       const { ownerSummary } = require('./jobRepository');
       const {rows} = await query(`WITH filtered AS (

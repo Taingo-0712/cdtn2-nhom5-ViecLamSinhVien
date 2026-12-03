@@ -1,4 +1,7 @@
 import { httpClient } from './httpClient.js';
+export function getAdminDashboard(options = {}) {
+  return httpClient('/api/admin/dashboard',options);
+}
 export function getAdminJobs(filters,options = {}) {
   const query = new URLSearchParams();
   for (const [key,value] of Object.entries(filters)) if (value !== '') query.set(key,String(value));
