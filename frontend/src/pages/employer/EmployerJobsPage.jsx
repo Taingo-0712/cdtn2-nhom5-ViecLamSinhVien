@@ -1,6 +1,7 @@
 import {useEffect,useRef,useState} from 'react';
 import {Link} from 'react-router-dom';
 import {getEmployerJobs} from '../../api/jobApi.js';
+import JobLifecycleActions from './JobLifecycleActions.jsx';
 import '../../styles/employer-jobs.css';
 const statuses = {RECRUITING:'Đang tuyển',FILLED:'Đã đóng tuyển',COMPLETED:'Đã hoàn thành',EXPIRED:'Đã hết hạn',CANCELLED:'Đã hủy'};
 const moderation = {PENDING:'Chờ kiểm duyệt',APPROVED:'Đã duyệt',REJECTED:'Bị từ chối'};
@@ -11,6 +12,8 @@ export default function EmployerJobsPage() {
   const [filters,setFilters] = useState({status:'',moderation_status:'',page:1,size:20});
   const [result,setResult] = useState(null),[loading,setLoading] = useState(true),[error,setError] = useState(''),[refresh,setRefresh] = useState(0);
   const sequence = useRef(0);
+  const [notice,setNotice]=useState('');
+  const changed=message=>{setNotice(message);setRefresh(n=>n+1);};
   useEffect(()=>{
     const controller = new AbortController(),request = ++sequence.current;
     setLoading(true);setError('');
@@ -28,6 +31,7 @@ export default function EmployerJobsPage() {
     <p className="section-kicker">NHÀ TUYỂN DỤNG</p><h1>Tin tuyển dụng của tôi</h1>
     <p>Tin mới cần được kiểm duyệt trước khi xuất hiện công khai.</p>
     <div className="employer-job-actions"><Link to="/employer">Về tài khoản</Link><Link className="primary-button" to="/employer/jobs/new">Tạo tin tuyển dụng</Link></div>
+    {notice && <p role="status" className="employer-job-notice">{notice}</p>}
     <section className="employer-panel" aria-label="Danh sách tin của tôi">
       <div className="employer-job-filters"><div className="employer-form-field"><label htmlFor="employer-job-status">Trạng thái tuyển dụng</label><select id="employer-job-status" value={filters.status} onChange={e=>filter('status',e.target.value)}><option value="">Tất cả trạng thái tuyển dụng</option>{Object.entries(statuses).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></div>
         <div className="employer-form-field"><label htmlFor="employer-job-moderation">Kiểm duyệt</label><select id="employer-job-moderation" value={filters.moderation_status} onChange={e=>filter('moderation_status',e.target.value)}><option value="">Tất cả kết quả kiểm duyệt</option>{Object.entries(moderation).map(([key,label])=><option key={key} value={key}>{label}</option>)}</select></div>
@@ -44,6 +48,7 @@ export default function EmployerJobsPage() {
           {job.moderated_at && <p>Kiểm duyệt: {date(job.moderated_at)}</p>}
           <p className="employer-job-meta">Mã tin {job.job_id} · Tạo lúc {date(job.created_at)}</p>
           <Link to={'/jobs/'+job.job_id}>Xem chi tiết và lịch ca</Link> · <Link to={'/employer/jobs/'+job.job_id+'/applications'}>Xem ứng viên</Link>{job.status==='RECRUITING' && <> · <Link to={'/employer/jobs/'+job.job_id+'/edit'}>Sửa tin</Link></>}
+          <JobLifecycleActions job={job} onChanged={changed}/>
         </li>)}</ul>}
         <nav className="employer-job-pagination" aria-label="Phân trang tin tuyển dụng"><button disabled={filters.page<=1} onClick={()=>setFilters(current=>({...current,page:current.page-1}))}>Trang trước</button><span>Trang {result.meta.page} / {Math.max(1,result.meta.total_pages)}</span><button disabled={filters.page>=result.meta.total_pages} onClick={()=>setFilters(current=>({...current,page:current.page+1}))}>Trang sau</button></nav>
       </>}

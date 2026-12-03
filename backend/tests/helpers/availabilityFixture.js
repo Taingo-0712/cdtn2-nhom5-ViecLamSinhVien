@@ -2,8 +2,8 @@
 const {openRegistrationFixture,registrationApp,SECRET}=require('./registrationFixture');
 const {signToken}=require('../../src/config/jwt');
 const weeklySlot=(day=7,start='22:00',end='02:00')=>({day_of_week:day,start_time:start,end_time:end});
-async function openAvailabilityFixture() {
-  const db=await openRegistrationFixture(),prefix='d07b-'+Date.now()+'-'+process.pid;
+async function openAvailabilityFixture({openDb=openRegistrationFixture}={}) {
+  const db=await openDb(),prefix='d07b-'+Date.now()+'-'+process.pid;
   const users=[],jobs=[];let category;
   async function user(role) {
     const row=(await db.query("INSERT INTO users(email,password_hash,role) VALUES($1,'FIXTURE_NO_PASSWORD',$2) RETURNING *",[prefix+'-'+users.length+'@example.invalid',role])).rows[0];users.push(row);

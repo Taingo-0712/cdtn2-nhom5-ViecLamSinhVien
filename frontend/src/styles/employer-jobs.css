@@ -31,4 +31,11 @@
 .schedule-dates, .schedule-slot-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,190px),1fr)); gap: 16px; }
 .schedule-slot { border: 1px solid #afc0c9; border-radius: 8px; min-width: 0; padding: 18px; }
 .schedule-slot button { margin-top: 16px; }
+.job-lifecycle-buttons { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+.job-lifecycle-buttons button { margin: 0; }
+.job-lifecycle-dialog { width: min(560px,calc(100% - 32px)); max-height: calc(100dvh - 48px); overflow: auto; box-sizing: border-box; border: 1px solid #afc0c9; border-radius: 12px; padding: 24px; color: #172b39; }
+.job-lifecycle-dialog::backdrop { background: #172b3980; }
+.job-lifecycle-dialog form { display: grid; gap: 14px; }
+.job-lifecycle-dialog h2, .job-lifecycle-dialog p { margin: 0; overflow-wrap: anywhere; }
+.job-lifecycle-dialog [role="alert"] { color: #953d35; }
 @media (max-width: 640px) { .employer-panel { padding: 18px; } .employer-job-card { padding: 16px; } .employer-salary-fields { grid-template-columns: 1fr; } .employer-job-pagination { gap: 12px; } }
