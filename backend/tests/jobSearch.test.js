@@ -20,6 +20,21 @@ test('D07 keyword searches title OR description ignoring case, trims, literal wi
   assert.deepEqual(await ids({keyword:"' OR true --"}),[]);assert.deepEqual(await ids({keyword:'   '}),await ids({}));
   assert.deepEqual(await ids({keyword:'Alpha',category_id:'201'}),['701']);assert.deepEqual(await ids({keyword:'Alpha',category_id:'202'}),['702']);
 });
+
+test('D07 Vietnamese keyword search folds accents, decomposed Unicode and đ in title and description',async()=>{
+  assert.deepEqual(await ids({keyword:'pha che'}),['701']);
+  assert.deepEqual(await ids({keyword:'PHA CHE'}),['701']);
+  assert.deepEqual(await ids({keyword:'PHA CHẾ'.normalize('NFD')}),['701']);
+  await fixture.db.query('SAVEPOINT keyword_accents');
+  try {
+    await fixture.db.query("UPDATE job_posts SET title='Tuyển nhân viên phụ bếp',description='Nhận phiếu order từ thu ngân; pha chế nước chấm; hỗ trợ đóng gói.' WHERE job_id=701");
+    for(const keyword of ['thu ngan','THU NGÂN','pha che','dong goi','đóng gói'.normalize('NFD')])assert.deepEqual(await ids({keyword}),['701'],keyword);
+    assert.deepEqual(await ids({keyword:'khong lien quan'}),[]);
+    assert.deepEqual(await ids({keyword:'thu ngan',category_id:'202'}),[]);
+    const result=await read({keyword:'dong goi'});
+    assert.equal(result.body.data[0].title,'Tuyển nhân viên phụ bếp');
+  }finally{await fixture.db.query('ROLLBACK TO keyword_accents');}
+});
 test('D07 grouped locations OR, AND other filters; whole province includes known province legacy only',async()=>{
   assert.deepEqual(await ids({locations:groups}),['704','703','702','701']);
   assert.deepEqual(await ids({locations:groups,keyword:'alpha',category_id:201}),['701']);

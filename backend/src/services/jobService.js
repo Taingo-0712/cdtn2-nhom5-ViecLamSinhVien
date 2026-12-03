@@ -3,16 +3,17 @@ const {ApiError}=require('../middleware/errorHandler');
 const {summary,detail}=require('../repositories/jobRepository');
 const {eligibleForList,canReadPublicDetail,hasFutureSlot}=require('./jobVisibility');
 const {validateSchedule,matchesSchedule}=require('./scheduleRules');
+const keywordText=value=>value.normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('vi').replace(/đ/g,'d');
 function jobService(repository) {
   return {
     async list(q) {
       await repository.validateLocations(q.locations);
       const jobs=await repository.read(q);
       const now=new Date();
-      // C-collation PostgreSQL databases do not fold Vietnamese uppercase.
-      const keyword=q.keyword?.toLocaleLowerCase('vi'),city=q.city?.toLocaleLowerCase('vi');
+      // Fold Vietnamese case/diacritics without changing the displayed content.
+      const keyword=q.keyword===undefined?undefined:keywordText(q.keyword),city=q.city?.toLocaleLowerCase('vi');
       const all=jobs.filter(job=>eligibleForList(job,q.status,now) &&
-        (!keyword || job.title.toLocaleLowerCase('vi').includes(keyword) || job.description.toLocaleLowerCase('vi').includes(keyword)) &&
+        (!keyword || keywordText(job.title).includes(keyword) || keywordText(job.description).includes(keyword)) &&
         (!city || job.city.toLocaleLowerCase('vi')===city) && matchesSchedule(job,q));
       return {data:all.slice((q.page-1)*q.size,q.page*q.size).map(summary),meta:{page:q.page,size:q.size,total_elements:all.length,total_pages:Math.ceil(all.length/q.size)}};
     },

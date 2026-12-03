@@ -14,15 +14,22 @@ function FilterIcon({calendar=false}) {
 function Choices({name,label,options,value,onChange}) {
   return <fieldset className="filter-choice-group"><legend>{label}</legend><div className="filter-choices">{options.map(([code,text])=><label className="filter-choice" key={code}><input type="radio" name={name} value={code} checked={value===code} onChange={onChange}/><span>{text}</span></label>)}</div></fieldset>;
 }
-export default function JobFilters({params,onApply,onReset,advanced=true}) {
+export default function JobFilters({params,onApply,onReset,onUnavailableCategory,advanced=true}) {
   const id=useId();
   const [values,setValues]=useState(()=>Object.fromEntries(fields.map(key=>[key,params.get(key)||''])));
   const [locations,setLocations]=useState(()=>JSON.parse(compatibleJobSearch(params).get('locations')||'[]'));
   const [catalog,setCatalog]=useState({loading:true,data:[],error:false}),[attempt,retry]=useState(0);
   const [error,setError]=useState(''),[locationVersion,setLocationVersion]=useState(0);
   useEffect(()=>{const controller=new AbortController();setCatalog({loading:true,data:[],error:false});
-    getJobCategories({scope:'filter',signal:controller.signal}).then(({data})=>{if(!controller.signal.aborted)setCatalog({loading:false,data,error:false});}).catch(()=>{if(!controller.signal.aborted)setCatalog({loading:false,data:[],error:true});});
+    getJobCategories({scope:'selection',signal:controller.signal}).then(({data})=>{if(!controller.signal.aborted)setCatalog({loading:false,data:data.filter(category=>category.is_active),error:false});}).catch(()=>{if(!controller.signal.aborted)setCatalog({loading:false,data:[],error:true});});
     return()=>controller.abort();},[attempt]);
+  useEffect(()=>{
+    const selected=params.get('category_id');
+    if(selected!==compatibleJobSearch(params).get('category_id'))return;
+    if(catalog.loading||catalog.error||!selected||catalog.data.some(category=>category.category_id===selected))return;
+    setValues(current=>({...current,category_id:''}));
+    onUnavailableCategory?.(selected);
+  },[catalog,params,onUnavailableCategory]);
   const change=event=>{const {name,value}=event.target;setValues(current=>({...current,[name]:value}));setError('');};
   function reset() {
     setValues(Object.fromEntries(fields.map(key=>[key,''])));setLocations([]);setError('');setLocationVersion(n=>n+1);onReset();
@@ -43,7 +50,7 @@ export default function JobFilters({params,onApply,onReset,advanced=true}) {
   return <aside className="filters-panel shared-job-filters" aria-labelledby={`${id}-title`}>
     <div className="filter-heading"><div className="filter-heading-copy"><span className="filter-heading-icon"><FilterIcon/></span><div><h3 id={`${id}-title`}>Bộ lọc công việc</h3><p>Tìm cơ hội phù hợp với nhu cầu của bạn</p></div></div><button type="button" className="filter-reset" aria-label="Bỏ toàn bộ bộ lọc" onClick={reset}><span aria-hidden="true">↶</span> Đặt lại</button></div>
     <form className="job-filters" onSubmit={submit} aria-label="Bộ lọc công việc">
-      <div className="filter-basics"><label><span className="filter-section-title">Ngành nghề</span><select aria-label="Ngành nghề" name="category_id" value={values.category_id} onChange={change} disabled={catalog.loading||catalog.error}><option value="">Tất cả ngành nghề</option>{values.category_id&&!catalog.data.some(c=>c.category_id===values.category_id)&&<option value={values.category_id}>Mã ngành {values.category_id}</option>}{catalog.data.map(c=><option key={c.category_id} value={c.category_id}>{c.name}{c.is_active===false?' (ngừng dùng)':''}</option>)}</select></label>
+      <div className="filter-basics"><label><span className="filter-section-title">Ngành nghề</span><select aria-label="Ngành nghề" name="category_id" value={catalog.data.some(category=>category.category_id===values.category_id)?values.category_id:''} onChange={change} disabled={catalog.loading||catalog.error}><option value="">Tất cả ngành nghề</option>{catalog.data.map(c=><option key={c.category_id} value={c.category_id}>{c.name}</option>)}</select></label>
         <LocationSelector key={locationVersion} mode="multiple" collapsible label="Khu vực làm việc" value={locations} onChange={setLocations}/>
       </div>
       {catalog.loading&&<p role="status">Đang tải ngành nghề…</p>}{catalog.error&&<p role="alert">Không tải được ngành nghề. <button type="button" onClick={()=>retry(n=>n+1)}>Thử lại ngành nghề</button></p>}

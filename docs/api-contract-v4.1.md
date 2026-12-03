@@ -2,9 +2,9 @@ HỢP ĐỒNG API THỐNG NHẤT • FULL E2E • ĐỊA BÀN • QUẢN TRỊ
 
 # API CONTRACT — NHÓM 5
 
-Phiên bản 4.1 | 24/11/2026 | SRS v2.1 — Phạm vi v4.1
+Phiên bản 4.1 | Hiệu chỉnh 01/12/2026 | SRS v2.1 — Phạm vi v4.1
 
-TRẠNG THÁI: HỢP ĐỒNG MỤC TIÊU v4.1 — đồng bộ quyết định phạm vi và BR đã duyệt. Chưa phải bằng chứng API chạy. 26 mã/method/URL nền giữ nguyên; 12 API mới còn phạm vi (27–29,34–42); API-30–33 ngoài MVP. Kiểm chứng kỹ thuật mục 9 trước code.
+TRẠNG THÁI: HỢP ĐỒNG v4.1, giữ phạm vi/method/URL. Tại caff94c có 38 cặp method/URL trong code và bằng chứng test local theo checkpoint; chưa phải nghiệm thu mọi DTO/lỗi/AC/cloud. API-30–33 ngoài MVP, API-41 SHOULD.
 
 | Chỉ tiêu | Giá trị |
 | --- | --- |
@@ -27,7 +27,7 @@ TRẠNG THÁI: HỢP ĐỒNG MỤC TIÊU v4.1 — đồng bộ quyết định p
 
 ### 1.1. Căn cứ chính
 
-Căn cứ SRS v2.1 (phạm vi v4.1), Backlog v4.1, Schema v4.1 và quyết định D00. Tích hợp trực tiếp thay đổi, giữ các quy tắc nền còn phù hợp; hợp đồng mục tiêu không phải API đã triển khai.
+Căn cứ SRS v2.1 (phạm vi v4.1), Backlog v4.1, Schema v4.1 và quyết định D00. Tích hợp trực tiếp thay đổi, giữ các quy tắc nền còn phù hợp; hợp đồng quy định hành vi; tiến độ/kết quả thực tế ở mục 7 và Backlog.
 
 Giữ URL, HTTP method và mã API-01–26. Giữ mã/method/URL 27–29,34–42 theo BR50; 30–33 không đăng ký route, không gọi FE. Đối chiếu DTO/lỗi/schema thực tế, không tự đổi hợp đồng ngoài phạm vi.
 
@@ -35,9 +35,9 @@ Giữ URL, HTTP method và mã API-01–26. Giữ mã/method/URL 27–29,34–42
 
 MUST: đăng nhập/hồ sơ, đăng/sửa/tìm/lọc, lịch ca, lịch rảnh, Matching, ứng tuyển CV, duyệt muộn, hết hạn, đóng tuyển/hoàn thành/hủy, thông báo, đánh giá; địa bàn, kiểm duyệt tin, khóa/mở khóa SV/NTD, quản lý danh mục. SHOULD: US49 Dashboard. WON’T: US23–34, US46 xác minh NTD. Không chat, thanh toán, tính lương, chấm công, kho CV, rút đơn, hạn mức người hoặc tự COMPLETED.
 
-### 1.3. Hợp đồng mới nhưng chưa có trong migration hiện tại
+### 1.3. Hợp đồng dữ liệu và migration hiện có
 
-Schema v4.1 giữ 11 bảng nền và cột lịch/hủy, mở rộng users, employer_profiles, job_posts, job_categories; thêm 2 bảng địa bàn, tổng 13. Dùng chung job_categories cho lĩnh vực NTD. DB đích student_jobs_nhom5_v4 sao chép từ DB nguồn student_jobs_nhom5; không tự APPROVED tin legacy hoặc sửa V001–V006 đã chạy.
+Schema v4.1 đã có V001–V013 trong repository, bằng chứng theo môi trường ở Schema mục 8. Giữ 11 bảng nền và cột lịch/hủy, mở rộng users, employer_profiles, job_posts, job_categories; thêm 2 bảng địa bàn, tổng 13. Dùng chung job_categories cho lĩnh vực NTD. DB đích student_jobs_nhom5_v4 sao chép từ DB nguồn student_jobs_nhom5; không tự APPROVED tin legacy hoặc sửa V001–V006 đã chạy.
 
 ## 2. Quy ước giao tiếp chung
 
@@ -487,7 +487,9 @@ Request:
 
 Không body. Query scope=selection|filter; mặc định selection. Chỉ query này được nhận.
 
-scope=selection trả danh mục is_active=true (form tạo/đổi danh mục); scope=filter trả cả danh mục ngừng dùng để vẫn lọc tin còn hợp lệ theo ngành cũ. Sort name ASC, category_id ASC; [] nếu rỗng. API quản trị ghi riêng 38–40, không DELETE cứng. Tin đã dùng danh mục ngừng hoạt động vẫn giữ liên kết; API-11 không ép đổi danh mục nếu không đổi category_id.
+scope=selection trả danh mục is_active=true (form tạo/đổi danh mục và bộ chọn ngành Trang chủ/Gợi ý); scope=filter trả cả danh mục ngừng dùng để vẫn lọc tin còn hợp lệ theo ngành cũ. Sort name ASC, category_id ASC; [] nếu rỗng. API quản trị ghi riêng 38–40, không DELETE cứng. Tin đã dùng danh mục ngừng hoạt động vẫn giữ liên kết; API-11 không ép đổi danh mục nếu không đổi category_id.
+
+UI sau BUG-D07-001 chỉ cung cấp lựa chọn active. URL chọn ID ngành hợp lệ nhưng không khả dụng: bỏ riêng category_id, về trang 1, giữ lọc khác; catalog lỗi giữ query đến khi retry thành công. API scope=filter vẫn hỗ trợ lịch sử, không xóa tin/liên kết cũ; query sai định dạng vẫn nhận lỗi API.
 
 Thành công: HTTP 200.
 
@@ -602,7 +604,7 @@ Kết quả: 200 data = JobSummary[] + meta.
 
 | Query | Kiểu | Quy tắc |
 | --- | --- | --- |
-| keyword | string <=200 | Trim; rỗng bỏ lọc; tìm title OR description không phân biệt hoa/thường. |
+| keyword | string <=200 | Trim; rỗng bỏ lọc; tìm chuỗi con trong title OR description không phân biệt hoa/thường và dấu tiếng Việt (chuẩn hóa Unicode NFD, bỏ dấu tổ hợp, đ/Đ tương đương d). Nội dung hiển thị giữ nguyên. |
 | category_id | BIGINT string | Lọc ngành. |
 | city | string <=100 | Tương thích legacy: tên thành phố khớp toàn bộ, không phân biệt hoa/thường; không dùng cùng locations. |
 | salary_min, salary_max | money | Khoảng lương giao nhau và cùng đơn vị. |
@@ -662,6 +664,8 @@ Nhóm ca có thể được chọn ứng tuyển: FE lấy time_slots và giờ 
 | --- | --- | --- |
 | 400 | INVALID_ID | ID sai định dạng/phạm vi. |
 | 404 | JOB_NOT_FOUND | Không có tin. |
+
+Header bổ sung cho chủ tin đọc chi tiết: X-Job-Edit-Locked có giá trị "true" hoặc "false", cho biết đã có bất kỳ đơn nào và khóa sửa nội dung theo BR46. FE đọc header để khóa form; PATCH vẫn kiểm quyền/trạng thái sau khóa transaction. Không dùng header tiết lộ đơn cho guest/người không liên quan. Date và X-Job-Edit-Locked được expose qua CORS; FE dùng giờ server hiển thị ca, BE quyết định thời điểm cuối cùng.
 
 ### 4.11. API-11 — NTD sửa tin và khóa sửa nội dung sau khi có đơn
 
@@ -1530,7 +1534,11 @@ Giao dịch v4.1: đăng ký user/profile/logo bù trừ file; khóa users theo 
 
 13 US WON’T (US23–34, US46) không tạo endpoint/schema hoặc nghiệm thu. 38 API mục tiêu, API-41 SHOULD và API-42 hỗ trợ tùy chọn. 115 AC áp dụng, 4 AC lịch sử. Các AC về FE/điều hướng cần test browser.
 
-## 7. Bộ kịch bản nghiệm thu API (chưa chạy)
+## 7. Kịch bản nghiệm thu API và trạng thái bằng chứng
+
+Hiệu chỉnh ngày 01/12/2026, giữ phạm vi v4.1. Mốc code đối chiếu: main, caff94cedaf2e2798a135d87a45d4404a27bb8ec. Kết quả dưới đây kế thừa bằng chứng 24–30/11; không chạy lại ứng dụng, migration hoặc truy cập cloud trong lượt biên tập này.
+
+Các mã kịch bản dưới đây giữ làm đặc tả nghiệm thu. Có test local theo checkpoint nhưng chưa lập mapping PASS riêng từng kịch bản/AC; không đánh dấu tất cả PASS từ số test tổng.
 
 | SRS | API | Tình huống | Kết quả bắt buộc |
 | --- | --- | --- | --- |
@@ -1622,6 +1630,21 @@ Không tính lương/chấm công; NTD không xác nhận COMPLETED thì chưa r
 | Database & migration | Đối chiếu Schema v4.1 và DB/migration thực tế; kiểm chứng các điều kiện; không tự coi tồn tại. |
 | Kiểm thử sau code | Chạy API/BE/PostgreSQL thực tế, lưu Postman/node:test/SQL, báo PASS/FAIL theo bằng chứng. |
 | Git | Chỉ xác nhận commit/push/merge sau khi kiểm tra terminal hoặc GitHub; mô tả commit bằng tiếng Việt. |
-| Bàn giao Dxx | Sau test đạt, xác minh checkpoint, tạo FullBackup và ChangedFiles theo AGENTS.md; manifest file mới/sửa/xóa, ghi chức năng, SHA và ngày. Không chứa secret/PII/file CV/file cá nhân thật. |
+| Bàn giao Dxx | Từ 25/11 không bắt buộc ZIP/backup script. Cập nhật tiến độ/bằng chứng; commit/push/merge khi được yêu cầu; giữ bảo vệ DB/storage/secret/PII. |
 
-API Contract v4.1 — 24/11/2026. Thiết kế tích hợp theo SRS v2.1 / Phạm vi v4.1; chưa sửa code, chạy migration, test runtime hay commit mới.
+API Contract v4.1 — hiệu chỉnh 01/12/2026, giữ SRS v2.1/phạm vi v4.1 và mã lịch sử.
+
+| Mốc đã ghi nhận | Bằng chứng và giới hạn |
+| --- | --- |
+| D00–D02/D07C, 24–25/11 | Checkpoint và log dùng chung tại docs/planning, docs/testing; giữ kết quả lịch sử. |
+| D03–D16, 25–26/11 | Checkpoint Git và mã test từng đợt; kết quả kế thừa nhật ký triển khai của Tài. Roadmap/Backlog ghi SHA và test tương ứng; không phải lượt chạy mới 01/12. |
+| D17, 29/11, 6b85878 | Backend 242/242 PASS; frontend build 92 modules; chuỗi HTTP/PostgreSQL thật trong backend/tests/businessFlow.test.js; 18 suite Edge gồm UX 108, review 74, student 62, dashboard 33 SHOULD đều PASS. Có ca giả lập lỗi mạng/race theo suite, không mock thành công nghiệp vụ. |
+| Chuẩn bị deploy, 30/11, d0762ef | Backend 243/243 PASS, build 92 modules; kiểm bản build/SPA/health/API localhost. Cloud sau restore mới có HTTP smoke; chưa phải E2E cloud. |
+| BUG-D07-001, 30/11, caff94c | Edge tìm/lọc 75/75 PASS (3 lỗi API giả lập có chủ đích), Matching 60/60 PASS (mockedApi=0), build 92 modules. Hồi quy: frontend/tests/job-search.playwright.js và availability.playwright.js; chưa xác minh bản sửa cloud. |
+| Kiểm tài liệu, 01/12 | 38 cặp method/URL có route; 13 bảng/107 tên cột khớp khai báo migration và ERD. Kiểm tĩnh không chứng minh toàn bộ DTO/lỗi/constraint/AC runtime. |
+
+D17 tại 6b85878 là kiểm trước deploy local, chưa có đối chiếu PASS riêng cho 113 AC MUST, 2 AC SHOULD và toàn bộ NFR. Theo ghi nhận 30/11, preview tại d0762ef đã có HTTP smoke và restore DB; chưa có nghiệm thu browser/ghi nghiệp vụ cloud. Bytes 1 CV/1 logo cũ chưa được ghi nhận chuyển lên, storage preview chưa có phương án bền và rule inbound import tạm chưa xác nhận đóng. Bản sửa bộ lọc caff94c đã PASS local, chưa có bằng chứng deploy/hồi quy cloud.
+
+Sau đăng nhập: STUDENT mặc định /; EMPLOYER /employer/jobs; ADMIN /admin/dashboard. Ưu tiên return_to nội bộ hợp lệ đúng role, tải lại tin/ca; không tự nộp đơn hoặc gửi CV. Đăng ký không tự login.
+
+Cập nhật 02/12/2026: tắt ngoại lệ tự duyệt tin mới. DEMO_AUTO_APPROVE_JOBS=false ở local và service Render, đã khởi động lại bằng bản deploy c658c13. Tin mới RECRUITING/PENDING; Admin duyệt qua API-36 trước khi công khai, Matching hoặc nhận đơn nếu đủ điều kiện. Không đổi endpoint/DTO, trạng thái tin cũ hoặc nghiệp vụ sửa tin BR46. Luồng tạo tin mới chờ Admin duyệt chưa được thử lại trên bản deploy này.

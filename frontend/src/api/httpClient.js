@@ -1,5 +1,5 @@
 import { getSession, clearSessionForToken } from '../auth/session.js';
-const baseUrl = new URL(import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080');
+const baseUrl = new URL(import.meta.env.VITE_API_BASE_URL || (import.meta.env.PROD ? window.location.origin : 'http://localhost:8080'));
 
 export async function httpClient(path, options = {}) {
   const { token: explicitToken, skipAuth = false, json, responseType = 'json', onResponse, ...request } = options;

@@ -1,0 +1,42 @@
+# Preview only. Free Postgres expires after 30 days; uploaded files are ephemeral.
+services:
+  - type: web
+    name: vieclam-sinhvien-preview
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --prefix backend && npm ci --include=dev --prefix frontend && npm run build --prefix frontend
+    startCommand: npm run db:migrate --prefix backend && npm start --prefix backend
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.12.0
+      - key: NODE_ENV
+        value: production
+      - key: TZ
+        value: Asia/Ho_Chi_Minh
+      - key: SERVE_FRONTEND
+        value: "true"
+      - key: VITE_API_BASE_URL
+        value: ""
+      - key: APP_STORAGE_DIR
+        value: /tmp/job-ranh-storage
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DEMO_AUTO_APPROVE_JOBS
+        value: "false"
+      - key: DB_URL
+        fromDatabase:
+          name: vieclam-sinhvien-preview-db
+          property: connectionString
+
+databases:
+  - name: vieclam-sinhvien-preview-db
+    plan: free
+    region: singapore
+    postgresMajorVersion: "16"
+    databaseName: student_jobs_nhom5_v4
+    user: student_jobs_preview
+    ipAllowList: []
